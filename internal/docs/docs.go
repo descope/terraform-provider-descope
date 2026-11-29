@@ -334,15 +334,16 @@ var docsAuthAccessRule = map[string]string{
 }
 
 var docsAuthAccessCondition = map[string]string{
-	"key": "The attribute the condition checks. One of `request.ip`, `request.country`, `user.email`, " +
-		"`user.emailDomain`, `user.loginId` or `user.phone`.",
+	"key": "The attribute the condition checks. One of `request.ip`, `request.country`, `request.asn`, " +
+		"`user.email`, `user.emailDomain`, `user.loginId` or `user.phone`.",
 	"operator": "How the attribute is compared with the values. One of `equal`, `notEqual`, `in`, `notIn`, " +
 		"`inCidr` or `notInCidr`. The CIDR operators are only supported with the `request.ip` key.",
 	"values": "The values to compare with. The `equal`, `notEqual`, `inCidr` and `notInCidr` operators " +
 		"take exactly one value. With `equal` and `notEqual` the value may instead be a reference of " +
 		"the form `{{jwtClaims.<name>}}`, which compares the attribute with that custom claim of the " +
 		"token the user presented. An absent claim never matches. Values must be in canonical form: lowercase emails and domains, uppercase " +
-		"country codes, phone numbers in E.164 form and IP addresses in their shortest form.",
+		"country codes, phone numbers in E.164 form, IP addresses in their shortest form and " +
+		"autonomous system numbers as positive numbers without leading zeros, e.g., `13335`.",
 }
 
 var docsAbuseIPDBConnector = map[string]string{
@@ -2400,6 +2401,14 @@ var docsAuthAccessPolicy = map[string]string{
 		"of each rule resource (e.g., `descope_auth_access_rule.example.id`) so that Terraform orders " +
 		"the operations correctly, and avoid `create_before_destroy` on rule resources, which makes " +
 		"Terraform update the order before a removed rule is deleted.",
+}
+
+var docsEmailVerificationSettings = map[string]string{
+	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
+		"to be deleted and recreated.",
+	"enabled": "Whether flows can sign users in with an email verification token, a proof from the user's email provider " +
+		"that the browser hands the flow instead of a code. Email verification is in beta and can only be " +
+		"enabled for projects it is available to.",
 }
 
 var docsEmbeddedLinkSettings = map[string]string{
