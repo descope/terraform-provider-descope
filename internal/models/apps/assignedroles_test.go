@@ -50,7 +50,9 @@ func TestAppAssignedRoleIDs(t *testing.T) {
 			nullAppModel(t, tc.schema, tc.model)
 
 			tc.model.SetValues(h, map[string]any{"id": "app1", "assignedRoleIds": []any{"role1", "role2"}})
-			assert.ElementsMatch(t, []string{"role1", "role2"}, tc.model.Values(h)["assignedRoleIds"].([]string))
+			roleIDs, ok := tc.model.Values(h)["assignedRoleIds"].([]string)
+			require.True(t, ok)
+			assert.ElementsMatch(t, []string{"role1", "role2"}, roleIDs)
 
 			tc.model.SetValues(h, map[string]any{"id": "app1"})
 			assert.Equal(t, []string{}, tc.model.Values(h)["assignedRoleIds"])
