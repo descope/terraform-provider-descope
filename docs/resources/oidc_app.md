@@ -23,6 +23,7 @@ Manages a single OIDC federated application where Descope acts as the identity p
 ### Optional
 
 - `approved_redirect_urls` (Set of String) A list of approved redirect URLs for this application (supports `*` wildcards). When set, redirect URIs are validated against this per-app list; when empty, validation falls back to the project's approved/trusted domains.
+- `assigned_role_ids` (Set of String) The IDs of project-level roles that grant access to this application. Users holding any of these roles can access the application, in addition to users assigned to it directly or through their tenant. Reference the `id` attribute of `descope_role` resources (e.g., `descope_role.example.id`). Tenant-scoped roles are not supported.
 - `authorization_code_disabled` (Boolean) Disables the `authorization_code` grant type for this application.
 - `backchannel_logout_url` (String) The URL that Descope notifies with a logout token when the user's session ends, as per the [OIDC Back-Channel Logout](https://openid.net/specs/openid-connect-backchannel-1_0.html) specification. Leave empty to disable back-channel logout notifications for this application.
 - `claims` (List of String) A list of supported claims. e.g. `sub`, `email`, `exp`.

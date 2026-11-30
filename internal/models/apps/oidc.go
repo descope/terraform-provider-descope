@@ -27,6 +27,7 @@ var OIDCAppAttributes = map[string]schema.Attribute{
 	"description":         stringattr.Default("", stringvalidator.LengthAtMost(100000)),
 	"logo":                stringattr.Default(""),
 	"disabled":            boolattr.Default(false),
+	"assigned_role_ids":   strsetattr.Default(),
 
 	"login_page_url":                      stringattr.Optional(),
 	"claims":                              strlistattr.Default(),
@@ -59,6 +60,7 @@ type OIDCAppModel struct {
 	Description        stringattr.Type `tfsdk:"description"`
 	Logo               stringattr.Type `tfsdk:"logo"`
 	Disabled           boolattr.Type   `tfsdk:"disabled"`
+	AssignedRoleIDs    strsetattr.Type `tfsdk:"assigned_role_ids"`
 
 	LoginPageURL                   stringattr.Type  `tfsdk:"login_page_url"`
 	Claims                         strlistattr.Type `tfsdk:"claims"`
@@ -83,6 +85,7 @@ type OIDCAppModel struct {
 
 func (m *OIDCAppModel) Values(h *helpers.Handler) map[string]any {
 	data := sharedAppValues(h, m.ID, m.Name, m.Description, m.Logo, m.Disabled)
+	strsetattr.Get(m.AssignedRoleIDs, data, "assignedRoleIds", h)
 	stringattr.Get(m.LoginPageURL, data, "loginPageUrl")
 	strlistattr.Get(m.Claims, data, "claims", h)
 	boolattr.Get(m.ForceAuthentication, data, "forceAuthentication")
@@ -108,6 +111,7 @@ func (m *OIDCAppModel) Values(h *helpers.Handler) map[string]any {
 
 func (m *OIDCAppModel) SetValues(h *helpers.Handler, data map[string]any) {
 	setSharedAppValues(h, data, &m.ID, &m.Name, &m.Description, &m.Logo, &m.Disabled)
+	strsetattr.Set(&m.AssignedRoleIDs, data, "assignedRoleIds", h)
 	if settings, ok := data["oidcSettings"].(map[string]any); ok {
 		stringattr.Set(&m.LoginPageURL, settings, "loginPageUrl")
 		strlistattr.Set(&m.Claims, settings, "claims", h)
