@@ -10,6 +10,7 @@ import (
 )
 
 func TestCompanyNewRelicConnector(t *testing.T) {
+	testacc.RequireCompanyConnectors(t)
 	c := testacc.NewResource(t, "company_newrelic_connector")
 	testacc.RunSerialWithDestroyCheck(t, "descope_company_newrelic_connector",
 		// create a new newrelic connector

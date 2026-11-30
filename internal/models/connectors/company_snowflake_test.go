@@ -10,6 +10,7 @@ import (
 )
 
 func TestCompanySnowflakeConnector(t *testing.T) {
+	testacc.RequireCompanyConnectors(t)
 	c := testacc.NewResource(t, "company_snowflake_connector")
 	testacc.RunSerialWithDestroyCheck(t, "descope_company_snowflake_connector",
 		// create a new snowflake connector

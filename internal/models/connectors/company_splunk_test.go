@@ -10,6 +10,7 @@ import (
 )
 
 func TestCompanySplunkConnector(t *testing.T) {
+	testacc.RequireCompanyConnectors(t)
 	c := testacc.NewResource(t, "company_splunk_connector")
 	testacc.RunSerialWithDestroyCheck(t, "descope_company_splunk_connector",
 		// create a new splunk connector

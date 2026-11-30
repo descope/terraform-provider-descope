@@ -10,6 +10,7 @@ import (
 )
 
 func TestCompanyCriblConnector(t *testing.T) {
+	testacc.RequireCompanyConnectors(t)
 	c := testacc.NewResource(t, "company_cribl_connector")
 	testacc.RunSerialWithDestroyCheck(t, "descope_company_cribl_connector",
 		// create a new cribl connector

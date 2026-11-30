@@ -10,6 +10,7 @@ import (
 )
 
 func TestCompanyOpenTelemetryConnector(t *testing.T) {
+	testacc.RequireCompanyConnectors(t)
 	c := testacc.NewResource(t, "company_opentelemetry_connector")
 	testacc.RunSerialWithDestroyCheck(t, "descope_company_opentelemetry_connector",
 		// create a new opentelemetry connector

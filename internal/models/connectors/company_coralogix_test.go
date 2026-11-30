@@ -10,6 +10,7 @@ import (
 )
 
 func TestCompanyCoralogixConnector(t *testing.T) {
+	testacc.RequireCompanyConnectors(t)
 	c := testacc.NewResource(t, "company_coralogix_connector")
 	testacc.RunSerialWithDestroyCheck(t, "descope_company_coralogix_connector",
 		// create a new coralogix connector

@@ -10,6 +10,7 @@ import (
 )
 
 func TestCompanyDatadogConnector(t *testing.T) {
+	testacc.RequireCompanyConnectors(t)
 	c := testacc.NewResource(t, "company_datadog_connector")
 	testacc.RunSerialWithDestroyCheck(t, "descope_company_datadog_connector",
 		// create a new datadog connector

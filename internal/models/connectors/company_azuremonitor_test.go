@@ -10,6 +10,7 @@ import (
 )
 
 func TestCompanyAzureMonitorConnector(t *testing.T) {
+	testacc.RequireCompanyConnectors(t)
 	c := testacc.NewResource(t, "company_azure_monitor_connector")
 	testacc.RunSerialWithDestroyCheck(t, "descope_company_azure_monitor_connector",
 		// create a new azure-monitor connector

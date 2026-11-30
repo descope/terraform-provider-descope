@@ -13,7 +13,9 @@ func Test{{.ResourceStructName}}(t *testing.T) {
 	{{- if .RequiredLicense }}
 	testacc.RequireLicense(t, "{{.RequiredLicense}}")
 	{{- end }}
-	{{- if not .Company }}
+	{{- if .Company }}
+	testacc.RequireCompanyConnectors(t)
+	{{- else }}
 	projectID := testacc.ProjectID(t)
 	{{- end }}
 	c := testacc.NewResource(t, "{{.ResourceName}}")

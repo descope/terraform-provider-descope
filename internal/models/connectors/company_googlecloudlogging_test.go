@@ -10,6 +10,7 @@ import (
 )
 
 func TestCompanyGoogleCloudLoggingConnector(t *testing.T) {
+	testacc.RequireCompanyConnectors(t)
 	c := testacc.NewResource(t, "company_google_cloud_logging_connector")
 	testacc.RunSerialWithDestroyCheck(t, "descope_company_google_cloud_logging_connector",
 		// create a new googlecloudlogging connector

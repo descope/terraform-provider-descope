@@ -10,6 +10,7 @@ import (
 )
 
 func TestCompanyGroundcoverConnector(t *testing.T) {
+	testacc.RequireCompanyConnectors(t)
 	c := testacc.NewResource(t, "company_groundcover_connector")
 	testacc.RunSerialWithDestroyCheck(t, "descope_company_groundcover_connector",
 		// create a new groundcover connector

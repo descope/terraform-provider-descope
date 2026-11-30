@@ -60,3 +60,11 @@ func RequireLicense(t *testing.T, license string) {
 		t.Skipf("Skipping test that requires the %s license (add it to DESCOPE_TESTACC_LICENSED to run)", license)
 	}
 }
+
+// A company has a single company audit connector, so tests that create one race when they run against a shared
+// company. They only run when DESCOPE_TESTACC_COMPANY_CONNECTORS is true, on a company that has no such connector.
+func RequireCompanyConnectors(t *testing.T) {
+	if enabled, _ := strconv.ParseBool(os.Getenv("DESCOPE_TESTACC_COMPANY_CONNECTORS")); !enabled {
+		t.Skip("Skipping company connector test (set DESCOPE_TESTACC_COMPANY_CONNECTORS=true to run it on a company without a company connector)")
+	}
+}

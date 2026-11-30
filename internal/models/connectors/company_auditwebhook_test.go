@@ -10,6 +10,7 @@ import (
 )
 
 func TestCompanyAuditWebhookConnector(t *testing.T) {
+	testacc.RequireCompanyConnectors(t)
 	c := testacc.NewResource(t, "company_audit_webhook_connector")
 	testacc.RunSerialWithDestroyCheck(t, "descope_company_audit_webhook_connector",
 		// create a new audit-webhook connector

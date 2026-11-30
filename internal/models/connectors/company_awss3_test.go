@@ -10,6 +10,7 @@ import (
 )
 
 func TestCompanyAWSS3Connector(t *testing.T) {
+	testacc.RequireCompanyConnectors(t)
 	c := testacc.NewResource(t, "company_aws_s3_connector")
 	testacc.RunSerialWithDestroyCheck(t, "descope_company_aws_s3_connector",
 		// create a new aws-s3 connector

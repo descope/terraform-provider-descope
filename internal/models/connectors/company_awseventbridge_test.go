@@ -10,6 +10,7 @@ import (
 )
 
 func TestCompanyAWSEventBridgeConnector(t *testing.T) {
+	testacc.RequireCompanyConnectors(t)
 	c := testacc.NewResource(t, "company_aws_eventbridge_connector")
 	testacc.RunSerialWithDestroyCheck(t, "descope_company_aws_eventbridge_connector",
 		// create a new aws-eventbridge connector

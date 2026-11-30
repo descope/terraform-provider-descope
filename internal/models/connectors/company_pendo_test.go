@@ -10,6 +10,7 @@ import (
 )
 
 func TestCompanyPendoConnector(t *testing.T) {
+	testacc.RequireCompanyConnectors(t)
 	c := testacc.NewResource(t, "company_pendo_connector")
 	testacc.RunSerialWithDestroyCheck(t, "descope_company_pendo_connector",
 		// create a new pendo connector

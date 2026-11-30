@@ -10,6 +10,7 @@ import (
 )
 
 func TestCompanyMixpanelConnector(t *testing.T) {
+	testacc.RequireCompanyConnectors(t)
 	c := testacc.NewResource(t, "company_mixpanel_connector")
 	testacc.RunSerialWithDestroyCheck(t, "descope_company_mixpanel_connector",
 		// create a new mixpanel connector

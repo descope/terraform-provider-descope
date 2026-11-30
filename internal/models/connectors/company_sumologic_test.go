@@ -10,6 +10,7 @@ import (
 )
 
 func TestCompanySumoLogicConnector(t *testing.T) {
+	testacc.RequireCompanyConnectors(t)
 	c := testacc.NewResource(t, "company_sumologic_connector")
 	testacc.RunSerialWithDestroyCheck(t, "descope_company_sumologic_connector",
 		// create a new sumologic connector

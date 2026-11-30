@@ -10,6 +10,7 @@ import (
 )
 
 func TestCompanyMicrosoftSentinelConnector(t *testing.T) {
+	testacc.RequireCompanyConnectors(t)
 	c := testacc.NewResource(t, "company_microsoft_sentinel_connector")
 	testacc.RunSerialWithDestroyCheck(t, "descope_company_microsoft_sentinel_connector",
 		// create a new microsoft-sentinel connector
