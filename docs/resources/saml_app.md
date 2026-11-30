@@ -23,6 +23,7 @@ Manages a single SAML federated application where Descope acts as the identity p
 ### Optional
 
 - `acs_allowed_callback_urls` (Set of String) A list of allowed ACS callback URLS. This configuration is used when the default ACS URL value is unreachable. Supports wildcards.
+- `assigned_role_ids` (Set of String) The IDs of project-level roles that grant access to this application. Users holding any of these roles can access the application, in addition to users assigned to it directly or through their tenant. Reference the `id` attribute of `descope_role` resources (e.g., `descope_role.example.id`). Tenant-scoped roles are not supported.
 - `attribute_mapping` (Attributes List) A list of attribute mappings from Descope user attributes to SAML assertion attributes. (see [below for nested schema](#nestedatt--attribute_mapping))
 - `default_relay_state` (String) The default relay state. When using IdP-initiated authentication, this value may be used as a URL to a resource in the Service Provider.
 - `default_signature_algorithm` (String) The signature algorithm used to sign SAML responses. Choose one of `""` (default, SHA-1) or `"sha256"` (SHA-256). Only applies to IdP-initiated flows — SP-initiated flows use the algorithm specified in the SP's SAML request.

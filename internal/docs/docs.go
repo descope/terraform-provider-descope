@@ -78,6 +78,10 @@ var docsOIDCApp = map[string]string{
 	"description": "A description for the OIDC application.",
 	"logo":        "A logo for the OIDC application. Should be a hosted image URL.",
 	"disabled":    "Whether the application should be enabled or disabled.",
+	"assigned_role_ids": "The IDs of project-level roles that grant access to this application. Users holding any of " +
+		"these roles can access the application, in addition to users assigned to it directly or " +
+		"through their tenant. Reference the `id` attribute of `descope_role` resources (e.g., " +
+		"`descope_role.example.id`). Tenant-scoped roles are not supported.",
 	"login_page_url": "The Flow Hosting URL. When left empty the project's default login page URL is used, and the " +
 		"computed value is reflected in this attribute. Read more about using this parameter with custom " +
 		"domain [here](https://docs.descope.com/sso-integrations/applications/saml-apps).",
@@ -142,6 +146,10 @@ var docsSAMLApp = map[string]string{
 	"description": "A description for the SAML application.",
 	"logo":        "A logo for the SAML application. Should be a hosted image URL.",
 	"disabled":    "Whether the application should be enabled or disabled.",
+	"assigned_role_ids": "The IDs of project-level roles that grant access to this application. Users holding any of " +
+		"these roles can access the application, in addition to users assigned to it directly or " +
+		"through their tenant. Reference the `id` attribute of `descope_role` resources (e.g., " +
+		"`descope_role.example.id`). Tenant-scoped roles are not supported.",
 	"login_page_url": "The Flow Hosting URL. When left empty the project's default login page URL is used, and the " +
 		"computed value is reflected in this attribute. Read more about using this parameter with custom " +
 		"domain [here](https://docs.descope.com/sso-integrations/applications/saml-apps).",
@@ -220,10 +228,14 @@ var docsWSFedApp = map[string]string{
 		"a federated application breaks the service provider's configured integration, so these " +
 		"applications are protected by default. To allow the resource to be destroyed or replaced, for " +
 		"example in ephemeral test environments, set this attribute to `false` and apply the change first.",
-	"name":                        "A name for the WS-Federation application.",
-	"description":                 "A description for the WS-Federation application.",
-	"logo":                        "A logo for the WS-Federation application. Should be a hosted image URL.",
-	"disabled":                    "Whether the application should be enabled or disabled.",
+	"name":        "A name for the WS-Federation application.",
+	"description": "A description for the WS-Federation application.",
+	"logo":        "A logo for the WS-Federation application. Should be a hosted image URL.",
+	"disabled":    "Whether the application should be enabled or disabled.",
+	"assigned_role_ids": "The IDs of project-level roles that grant access to this application. Users holding any of " +
+		"these roles can access the application, in addition to users assigned to it directly or " +
+		"through their tenant. Reference the `id` attribute of `descope_role` resources (e.g., " +
+		"`descope_role.example.id`). Tenant-scoped roles are not supported.",
 	"realm":                       "The WS-Fed realm identifier for the application.",
 	"reply_url":                   "The default reply URL where WS-Fed responses are sent. Used for IdP-initiated flows and when no `wreply` is supplied by the RP.",
 	"reply_allowed_callback_urls": "Additional allowed `wreply` callback URLs beyond `reply_url`. Each entry may include the `*` wildcard. When the RP supplies a `wreply` parameter, it must match either the default `reply_url` or one of these patterns.",

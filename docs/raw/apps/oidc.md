@@ -74,6 +74,18 @@ Whether the application should be enabled or disabled.
 
 
 
+assigned_role_ids
+-----------------
+
+- Type: `set` of `string`
+
+The IDs of project-level roles that grant access to this application. Users holding any of
+these roles can access the application, in addition to users assigned to it directly or
+through their tenant. Reference the `id` attribute of `descope_role` resources (e.g.,
+`descope_role.example.id`). Tenant-scoped roles are not supported.
+
+
+
 login_page_url
 --------------
 
