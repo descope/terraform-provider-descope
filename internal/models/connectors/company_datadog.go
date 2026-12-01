@@ -22,12 +22,11 @@ var CompanyDatadogConnectorAttributes = map[string]schema.Attribute{
 	"description": stringattr.Default(""),
 	"disabled":    boolattr.Default(false),
 
-	"api_key":       stringattr.SecretRequired(),
-	"site":          stringattr.Default(""),
-	"source":        stringattr.Default(""),
-	"tags":          stringattr.Default(""),
-	"audit_enabled": boolattr.Default(true),
-	"mask_pii":      boolattr.Default(false),
+	"api_key":  stringattr.SecretRequired(),
+	"site":     stringattr.Default(""),
+	"source":   stringattr.Default(""),
+	"tags":     stringattr.Default(""),
+	"mask_pii": boolattr.Default(false),
 }
 
 // Model
@@ -38,12 +37,11 @@ type CompanyDatadogConnectorModel struct {
 	Description stringattr.Type `tfsdk:"description"`
 	Disabled    boolattr.Type   `tfsdk:"disabled"`
 
-	APIKey       stringattr.Type `tfsdk:"api_key"`
-	Site         stringattr.Type `tfsdk:"site"`
-	Source       stringattr.Type `tfsdk:"source"`
-	Tags         stringattr.Type `tfsdk:"tags"`
-	AuditEnabled boolattr.Type   `tfsdk:"audit_enabled"`
-	MaskPII      boolattr.Type   `tfsdk:"mask_pii"`
+	APIKey  stringattr.Type `tfsdk:"api_key"`
+	Site    stringattr.Type `tfsdk:"site"`
+	Source  stringattr.Type `tfsdk:"source"`
+	Tags    stringattr.Type `tfsdk:"tags"`
+	MaskPII boolattr.Type   `tfsdk:"mask_pii"`
 }
 
 func (m *CompanyDatadogConnectorModel) Values(h *helpers.Handler) map[string]any {
@@ -81,7 +79,6 @@ func (m *CompanyDatadogConnectorModel) ConfigurationValues(h *helpers.Handler) m
 	stringattr.Get(m.Site, c, "site")
 	stringattr.Get(m.Source, c, "source")
 	stringattr.Get(m.Tags, c, "tags")
-	boolattr.Get(m.AuditEnabled, c, "auditEnabled")
 	boolattr.Get(m.MaskPII, c, "maskPII")
 	return c
 }
@@ -91,7 +88,6 @@ func (m *CompanyDatadogConnectorModel) SetConfigurationValues(c map[string]any, 
 	stringattr.Set(&m.Site, c, "site")
 	stringattr.Set(&m.Source, c, "source")
 	stringattr.Set(&m.Tags, c, "tags")
-	boolattr.Set(&m.AuditEnabled, c, "auditEnabled")
 	boolattr.Set(&m.MaskPII, c, "maskPII")
 }
 

@@ -32,7 +32,6 @@ var CompanyAWSEventBridgeConnectorAttributes = map[string]schema.Attribute{
 	"event_bus_name":    stringattr.Required(),
 	"detail_type":       stringattr.Required(),
 	"source":            stringattr.Required(),
-	"audit_enabled":     boolattr.Default(true),
 	"mask_pii":          boolattr.Default(false),
 }
 
@@ -53,7 +52,6 @@ type CompanyAWSEventBridgeConnectorModel struct {
 	EventBusName    stringattr.Type `tfsdk:"event_bus_name"`
 	DetailType      stringattr.Type `tfsdk:"detail_type"`
 	Source          stringattr.Type `tfsdk:"source"`
-	AuditEnabled    boolattr.Type   `tfsdk:"audit_enabled"`
 	MaskPII         boolattr.Type   `tfsdk:"mask_pii"`
 }
 
@@ -125,7 +123,6 @@ func (m *CompanyAWSEventBridgeConnectorModel) ConfigurationValues(h *helpers.Han
 	stringattr.Get(m.EventBusName, c, "eventBusName")
 	stringattr.Get(m.DetailType, c, "detailType")
 	stringattr.Get(m.Source, c, "source")
-	boolattr.Get(m.AuditEnabled, c, "auditEnabled")
 	boolattr.Get(m.MaskPII, c, "maskPII")
 	return c
 }
@@ -140,7 +137,6 @@ func (m *CompanyAWSEventBridgeConnectorModel) SetConfigurationValues(c map[strin
 	stringattr.Set(&m.EventBusName, c, "eventBusName")
 	stringattr.Set(&m.DetailType, c, "detailType")
 	stringattr.Set(&m.Source, c, "source")
-	boolattr.Set(&m.AuditEnabled, c, "auditEnabled")
 	boolattr.Set(&m.MaskPII, c, "maskPII")
 }
 

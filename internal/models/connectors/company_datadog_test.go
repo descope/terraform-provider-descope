@@ -20,20 +20,18 @@ func TestCompanyDatadogConnector(t *testing.T) {
 				site = "7oxa"
 				source = "ihhwpf"
 				tags = "s6gc"
-				audit_enabled = true
 				mask_pii = false
 			`),
 			Check: c.Check(map[string]any{
-				"id":            testacc.AttributeIsSet,
-				"name":          c.Name,
-				"description":   "",
-				"disabled":      false,
-				"api_key":       "mhvece",
-				"site":          "7oxa",
-				"source":        "ihhwpf",
-				"tags":          "s6gc",
-				"audit_enabled": true,
-				"mask_pii":      false,
+				"id":          testacc.AttributeIsSet,
+				"name":        c.Name,
+				"description": "",
+				"disabled":    false,
+				"api_key":     "mhvece",
+				"site":        "7oxa",
+				"source":      "ihhwpf",
+				"tags":        "s6gc",
+				"mask_pii":    false,
 			}),
 		},
 		// update the connector in place with changed field values
@@ -45,18 +43,16 @@ func TestCompanyDatadogConnector(t *testing.T) {
 				site = "gbul"
 				source = "s6ekuk"
 				tags = "fnld"
-				audit_enabled = false
 				mask_pii = true
 			`),
 			Check: c.Check(map[string]any{
-				"description":   "updated",
-				"disabled":      true,
-				"api_key":       "24ynkg",
-				"site":          "gbul",
-				"source":        "s6ekuk",
-				"tags":          "fnld",
-				"audit_enabled": false,
-				"mask_pii":      true,
+				"description": "updated",
+				"disabled":    true,
+				"api_key":     "24ynkg",
+				"site":        "gbul",
+				"source":      "s6ekuk",
+				"tags":        "fnld",
+				"mask_pii":    true,
 			}),
 		},
 	)

@@ -20,7 +20,6 @@ func TestCompanyGroundcoverConnector(t *testing.T) {
 				ingestion_key = "ovls2taivyns"
 				environment_name = "atjbgae4zikeyoj"
 				service_name = "a2oorm5qgsr"
-				audit_enabled = true
 				mask_pii = false
 			`),
 			Check: c.Check(map[string]any{
@@ -32,7 +31,6 @@ func TestCompanyGroundcoverConnector(t *testing.T) {
 				"ingestion_key":    "ovls2taivyns",
 				"environment_name": "atjbgae4zikeyoj",
 				"service_name":     "a2oorm5qgsr",
-				"audit_enabled":    true,
 				"mask_pii":         false,
 			}),
 		},
@@ -45,7 +43,6 @@ func TestCompanyGroundcoverConnector(t *testing.T) {
 				ingestion_key = "a23quob5myi2"
 				environment_name = "iiaa7u4xu7dtdyd"
 				service_name = "lvsuu77flnh"
-				audit_enabled = false
 				mask_pii = true
 			`),
 			Check: c.Check(map[string]any{
@@ -55,7 +52,6 @@ func TestCompanyGroundcoverConnector(t *testing.T) {
 				"ingestion_key":    "a23quob5myi2",
 				"environment_name": "iiaa7u4xu7dtdyd",
 				"service_name":     "lvsuu77flnh",
-				"audit_enabled":    false,
 				"mask_pii":         true,
 			}),
 		},

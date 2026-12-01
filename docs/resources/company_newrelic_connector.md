@@ -22,7 +22,6 @@ Manages a company-level New Relic connector that streams the audit events of the
 
 ### Optional
 
-- `audit_enabled` (Boolean) Whether to enable streaming of audit events.
 - `data_center` (String) The New Relic data center the account belongs to. Possible values are: `US`, `EU`, `FedRAMP`. Default is `US`.
 - `description` (String) A description of what your connector is used for.
 - `disabled` (Boolean) Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.

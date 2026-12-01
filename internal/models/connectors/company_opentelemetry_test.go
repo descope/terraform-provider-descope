@@ -24,7 +24,6 @@ func TestCompanyOpenTelemetryConnector(t *testing.T) {
 				headers = { "X-Plain" = "g6htpmp" }
 				secret_headers = { "X-Secret" = "j57dfuysuuapr" }
 				insecure = false
-				audit_enabled = true
 			`),
 			Check: c.Check(map[string]any{
 				"id":                          testacc.AttributeIsSet,
@@ -37,7 +36,6 @@ func TestCompanyOpenTelemetryConnector(t *testing.T) {
 				"headers.X-Plain":             "g6htpmp",
 				"secret_headers.X-Secret":     "j57dfuysuuapr",
 				"insecure":                    false,
-				"audit_enabled":               true,
 			}),
 		},
 		// update the connector in place with changed field values
@@ -53,7 +51,6 @@ func TestCompanyOpenTelemetryConnector(t *testing.T) {
 				headers = { "X-Plain" = "7xiojfk" }
 				secret_headers = { "X-Secret" = "yh4n7htn6b32r" }
 				insecure = true
-				audit_enabled = false
 			`),
 			Check: c.Check(map[string]any{
 				"description":                 "updated",
@@ -64,7 +61,6 @@ func TestCompanyOpenTelemetryConnector(t *testing.T) {
 				"headers.X-Plain":             "7xiojfk",
 				"secret_headers.X-Secret":     "yh4n7htn6b32r",
 				"insecure":                    true,
-				"audit_enabled":               false,
 			}),
 		},
 	)

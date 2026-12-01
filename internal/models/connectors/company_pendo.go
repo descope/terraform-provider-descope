@@ -24,7 +24,6 @@ var CompanyPendoConnectorAttributes = map[string]schema.Attribute{
 
 	"base_url":        stringattr.Required(),
 	"integration_key": stringattr.SecretOptional(),
-	"audit_enabled":   boolattr.Default(true),
 	"mask_pii":        boolattr.Default(false),
 }
 
@@ -38,7 +37,6 @@ type CompanyPendoConnectorModel struct {
 
 	BaseURL        stringattr.Type `tfsdk:"base_url"`
 	IntegrationKey stringattr.Type `tfsdk:"integration_key"`
-	AuditEnabled   boolattr.Type   `tfsdk:"audit_enabled"`
 	MaskPII        boolattr.Type   `tfsdk:"mask_pii"`
 }
 
@@ -75,7 +73,6 @@ func (m *CompanyPendoConnectorModel) ConfigurationValues(h *helpers.Handler) map
 	c := map[string]any{}
 	stringattr.Get(m.BaseURL, c, "baseURL")
 	stringattr.Get(m.IntegrationKey, c, "integrationKey")
-	boolattr.Get(m.AuditEnabled, c, "auditEnabled")
 	boolattr.Get(m.MaskPII, c, "maskPII")
 	return c
 }
@@ -83,7 +80,6 @@ func (m *CompanyPendoConnectorModel) ConfigurationValues(h *helpers.Handler) map
 func (m *CompanyPendoConnectorModel) SetConfigurationValues(c map[string]any, h *helpers.Handler) {
 	stringattr.Set(&m.BaseURL, c, "baseURL")
 	stringattr.SetSecret(&m.IntegrationKey, c, "integrationKey", h)
-	boolattr.Set(&m.AuditEnabled, c, "auditEnabled")
 	boolattr.Set(&m.MaskPII, c, "maskPII")
 }
 

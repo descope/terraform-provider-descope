@@ -22,10 +22,9 @@ var CompanyCoralogixConnectorAttributes = map[string]schema.Attribute{
 	"description": stringattr.Default(""),
 	"disabled":    boolattr.Default(false),
 
-	"endpoint":      stringattr.Required(),
-	"bearer_token":  stringattr.SecretRequired(),
-	"audit_enabled": boolattr.Default(true),
-	"mask_pii":      boolattr.Default(false),
+	"endpoint":     stringattr.Required(),
+	"bearer_token": stringattr.SecretRequired(),
+	"mask_pii":     boolattr.Default(false),
 }
 
 // Model
@@ -36,10 +35,9 @@ type CompanyCoralogixConnectorModel struct {
 	Description stringattr.Type `tfsdk:"description"`
 	Disabled    boolattr.Type   `tfsdk:"disabled"`
 
-	Endpoint     stringattr.Type `tfsdk:"endpoint"`
-	BearerToken  stringattr.Type `tfsdk:"bearer_token"`
-	AuditEnabled boolattr.Type   `tfsdk:"audit_enabled"`
-	MaskPII      boolattr.Type   `tfsdk:"mask_pii"`
+	Endpoint    stringattr.Type `tfsdk:"endpoint"`
+	BearerToken stringattr.Type `tfsdk:"bearer_token"`
+	MaskPII     boolattr.Type   `tfsdk:"mask_pii"`
 }
 
 func (m *CompanyCoralogixConnectorModel) Values(h *helpers.Handler) map[string]any {
@@ -75,7 +73,6 @@ func (m *CompanyCoralogixConnectorModel) ConfigurationValues(h *helpers.Handler)
 	c := map[string]any{}
 	stringattr.Get(m.Endpoint, c, "endpoint")
 	stringattr.Get(m.BearerToken, c, "bearerToken")
-	boolattr.Get(m.AuditEnabled, c, "auditEnabled")
 	boolattr.Get(m.MaskPII, c, "maskPII")
 	return c
 }
@@ -83,7 +80,6 @@ func (m *CompanyCoralogixConnectorModel) ConfigurationValues(h *helpers.Handler)
 func (m *CompanyCoralogixConnectorModel) SetConfigurationValues(c map[string]any, h *helpers.Handler) {
 	stringattr.Set(&m.Endpoint, c, "endpoint")
 	stringattr.SetSecret(&m.BearerToken, c, "bearerToken", h)
-	boolattr.Set(&m.AuditEnabled, c, "auditEnabled")
 	boolattr.Set(&m.MaskPII, c, "maskPII")
 }
 

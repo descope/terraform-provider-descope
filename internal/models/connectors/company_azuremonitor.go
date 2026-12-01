@@ -28,7 +28,6 @@ var CompanyAzureMonitorConnectorAttributes = map[string]schema.Attribute{
 	"client_id":          stringattr.Required(),
 	"client_secret":      stringattr.SecretRequired(),
 	"service_name":       stringattr.Default("descope"),
-	"audit_enabled":      boolattr.Default(true),
 	"mask_pii":           boolattr.Default(false),
 }
 
@@ -46,7 +45,6 @@ type CompanyAzureMonitorConnectorModel struct {
 	ClientID          stringattr.Type `tfsdk:"client_id"`
 	ClientSecret      stringattr.Type `tfsdk:"client_secret"`
 	ServiceName       stringattr.Type `tfsdk:"service_name"`
-	AuditEnabled      boolattr.Type   `tfsdk:"audit_enabled"`
 	MaskPII           boolattr.Type   `tfsdk:"mask_pii"`
 }
 
@@ -87,7 +85,6 @@ func (m *CompanyAzureMonitorConnectorModel) ConfigurationValues(h *helpers.Handl
 	stringattr.Get(m.ClientID, c, "clientId")
 	stringattr.Get(m.ClientSecret, c, "clientSecret")
 	stringattr.Get(m.ServiceName, c, "serviceName")
-	boolattr.Get(m.AuditEnabled, c, "auditEnabled")
 	boolattr.Get(m.MaskPII, c, "maskPII")
 	return c
 }
@@ -99,7 +96,6 @@ func (m *CompanyAzureMonitorConnectorModel) SetConfigurationValues(c map[string]
 	stringattr.Set(&m.ClientID, c, "clientId")
 	stringattr.SetSecret(&m.ClientSecret, c, "clientSecret", h)
 	stringattr.Set(&m.ServiceName, c, "serviceName")
-	boolattr.Set(&m.AuditEnabled, c, "auditEnabled")
 	boolattr.Set(&m.MaskPII, c, "maskPII")
 }
 

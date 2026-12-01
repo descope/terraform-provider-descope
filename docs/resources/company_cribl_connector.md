@@ -22,7 +22,6 @@ Manages a company-level Cribl connector that streams the audit events of the who
 
 ### Optional
 
-- `audit_enabled` (Boolean) Whether to enable streaming of audit events.
 - `auth_token` (String, Sensitive) A shared secret token for authenticating with the Cribl HTTP source. This token is defined on the source and is strongly recommended for security reasons.
 - `description` (String) A description of what your connector is used for.
 - `disabled` (Boolean) Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.

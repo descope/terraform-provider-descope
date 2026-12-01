@@ -22,7 +22,6 @@ Manages a company-level OpenTelemetry connector that streams the audit events of
 
 ### Optional
 
-- `audit_enabled` (Boolean) Whether to enable streaming of audit events.
 - `authentication` (Attributes) Authentication Information (see [below for nested schema](#nestedatt--authentication))
 - `description` (String) A description of what your connector is used for.
 - `disabled` (Boolean) Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.

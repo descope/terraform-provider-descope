@@ -26,7 +26,6 @@ Manages a company-level AWS EventBridge connector that streams the audit events 
 ### Optional
 
 - `access_key_id` (String, Sensitive) The unique AWS access key ID.
-- `audit_enabled` (Boolean) Whether to enable streaming of audit events.
 - `auth_type` (String) The authentication type to use.
 - `description` (String) A description of what your connector is used for.
 - `disabled` (Boolean) Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.

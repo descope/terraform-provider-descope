@@ -22,7 +22,6 @@ func TestCompanyMicrosoftSentinelConnector(t *testing.T) {
 				tenant_id = "vllrzvhy"
 				client_id = "sgetgyvq"
 				client_secret = "tjpxl7uy4wbb"
-				audit_enabled = true
 				mask_pii = false
 			`),
 			Check: c.Check(map[string]any{
@@ -36,7 +35,6 @@ func TestCompanyMicrosoftSentinelConnector(t *testing.T) {
 				"tenant_id":          "vllrzvhy",
 				"client_id":          "sgetgyvq",
 				"client_secret":      "tjpxl7uy4wbb",
-				"audit_enabled":      true,
 				"mask_pii":           false,
 			}),
 		},
@@ -51,7 +49,6 @@ func TestCompanyMicrosoftSentinelConnector(t *testing.T) {
 				tenant_id = "ag4mk5t3"
 				client_id = "44l33qeq"
 				client_secret = "hgw76gicp7vp"
-				audit_enabled = false
 				mask_pii = true
 			`),
 			Check: c.Check(map[string]any{
@@ -63,7 +60,6 @@ func TestCompanyMicrosoftSentinelConnector(t *testing.T) {
 				"tenant_id":          "ag4mk5t3",
 				"client_id":          "44l33qeq",
 				"client_secret":      "hgw76gicp7vp",
-				"audit_enabled":      false,
 				"mask_pii":           true,
 			}),
 		},

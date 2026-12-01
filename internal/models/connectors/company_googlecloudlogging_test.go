@@ -17,7 +17,6 @@ func TestCompanyGoogleCloudLoggingConnector(t *testing.T) {
 		resource.TestStep{
 			Config: c.Config(`
 				service_account_key = "uz5iva7he6kss72nz"
-				audit_enabled = true
 			`),
 			Check: c.Check(map[string]any{
 				"id":                  testacc.AttributeIsSet,
@@ -25,7 +24,6 @@ func TestCompanyGoogleCloudLoggingConnector(t *testing.T) {
 				"description":         "",
 				"disabled":            false,
 				"service_account_key": "uz5iva7he6kss72nz",
-				"audit_enabled":       true,
 			}),
 		},
 		// update the connector in place with changed field values
@@ -34,13 +32,11 @@ func TestCompanyGoogleCloudLoggingConnector(t *testing.T) {
 				description = "updated"
 				disabled = true
 				service_account_key = "qklgf4akmtkwxtsjn"
-				audit_enabled = false
 			`),
 			Check: c.Check(map[string]any{
 				"description":         "updated",
 				"disabled":            true,
 				"service_account_key": "qklgf4akmtkwxtsjn",
-				"audit_enabled":       false,
 			}),
 		},
 	)

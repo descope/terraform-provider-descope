@@ -414,7 +414,9 @@ var docsAuditWebhookConnector = map[string]string{
 		"tenant selection).",
 	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
 		"key changes, to this connector. Stream them once for the whole company with the " +
-		"company audit connector in Company Settings instead.",
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
 }
 
 var docsAWSEndUserMessagingConnector = map[string]string{
@@ -465,7 +467,9 @@ var docsAWSEventBridgeConnector = map[string]string{
 		"tenant selection).",
 	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
 		"key changes, to this connector. Stream them once for the whole company with the " +
-		"company audit connector in Company Settings instead.",
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
 		"about what is masked: " +
@@ -493,7 +497,9 @@ var docsAWSS3Connector = map[string]string{
 		"tenant selection).",
 	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
 		"key changes, to this connector. Stream them once for the whole company with the " +
-		"company audit connector in Company Settings instead.",
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
 		"about what is masked: " +
@@ -547,7 +553,9 @@ var docsAzureMonitorConnector = map[string]string{
 		"tenant selection).",
 	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
 		"key changes, to this connector. Stream them once for the whole company with the " +
-		"company audit connector in Company Settings instead.",
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
 		"about what is masked: " +
@@ -599,7 +607,6 @@ var docsCompanyAWSEventBridgeConnector = map[string]string{
 		"identify the event type, e.g. `descope.audit.event`.",
 	"source": "The source of the EventBridge event. This identifies the application or service " +
 		"that is generating the event, e.g. `descope.auth`.",
-	"audit_enabled": "Whether to enable streaming of audit events.",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
 		"about what is masked: " +
 		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
@@ -620,7 +627,6 @@ var docsCompanyAWSS3Connector = map[string]string{
 		"array in a `.json` file. NDJSON writes one event per line in a `.ndjson` file, " +
 		"which most log tools can ingest directly. Changing this also changes the file " +
 		"extension, so update any suffix filters on the bucket.",
-	"audit_enabled": "Whether to enable streaming of audit events.",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
 		"about what is masked: " +
 		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
@@ -640,19 +646,17 @@ var docsCompanyAzureMonitorConnector = map[string]string{
 		"this value before the secret does.",
 	"service_name": "The service name attached to the logs as the `service.name` resource attribute. " +
 		"Default is `descope`.",
-	"audit_enabled": "Whether to enable streaming of audit events.",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
 		"about what is masked: " +
 		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
 }
 
 var docsCompanyCoralogixConnector = map[string]string{
-	"name":          "A custom name for your connector.",
-	"description":   "A description of what your connector is used for.",
-	"disabled":      "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
-	"endpoint":      "The ingress OpenTelemetry endpoint URL.",
-	"bearer_token":  "Bearer token issued by Coralogix as Send-Your-Data API key",
-	"audit_enabled": "Whether to enable streaming of audit events.",
+	"name":         "A custom name for your connector.",
+	"description":  "A description of what your connector is used for.",
+	"disabled":     "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"endpoint":     "The ingress OpenTelemetry endpoint URL.",
+	"bearer_token": "Bearer token issued by Coralogix as Send-Your-Data API key",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
 		"about what is masked: " +
 		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
@@ -670,8 +674,7 @@ var docsCompanyCriblConnector = map[string]string{
 		"however you have it configured.",
 	"auth_token": "A shared secret token for authenticating with the Cribl HTTP source. This token " +
 		"is defined on the source and is strongly recommended for security reasons.",
-	"source":        "An optional source identifier for events in Cribl (defaults to 'descope').",
-	"audit_enabled": "Whether to enable streaming of audit events.",
+	"source": "An optional source identifier for events in Cribl (defaults to 'descope').",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
 		"about what is masked: " +
 		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
@@ -690,7 +693,6 @@ var docsCompanyDatadogConnector = map[string]string{
 	"tags": "An optional comma-separated list of tags to append to all log entries sent to " +
 		"Datadog (e.g. `env:production,team:auth`). These are added in addition to any " +
 		"default tags. If left empty, only the default Descope tags will be used.",
-	"audit_enabled": "Whether to enable streaming of audit events.",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
 		"about what is masked: " +
 		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
@@ -704,7 +706,6 @@ var docsCompanyGoogleCloudLoggingConnector = map[string]string{
 		"Cloud project. This file is used to authenticate and authorize the connector to " +
 		"access Google Cloud Logging. The service account this key belongs to must have " +
 		"the appropriate permissions to write logs.",
-	"audit_enabled": "Whether to enable streaming of audit events.",
 }
 
 var docsCompanyGroundcoverConnector = map[string]string{
@@ -717,7 +718,6 @@ var docsCompanyGroundcoverConnector = map[string]string{
 		"groundcover console under Settings → Ingestion Keys (type: thirdParty).",
 	"environment_name": "Name of the environment tag.",
 	"service_name":     "Name of the service tag.",
-	"audit_enabled":    "Whether to enable streaming of audit events.",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
 		"about what is masked: " +
 		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
@@ -737,7 +737,6 @@ var docsCompanyMicrosoftSentinelConnector = map[string]string{
 	"client_id":   "The client ID of the Entra application that Descope authenticates as.",
 	"client_secret": "A client secret of the Entra application. Entra client secrets expire, so update " +
 		"this value before the secret does.",
-	"audit_enabled": "Whether to enable streaming of audit events.",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
 		"about what is masked: " +
 		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
@@ -754,7 +753,6 @@ var docsCompanyMixpanelConnector = map[string]string{
 	"service_account_username": "The Mixpanel service account username used for integration.",
 	"service_account_secret":   "The Mixpanel service account secret used for integration.",
 	"eu_residency":             "Indicates if your Mixpanel project data is stored in the EU region.",
-	"audit_enabled":            "Whether to enable streaming of audit events.",
 	"override_logs_prefix":     "Enable this option to use a custom prefix for log fields.",
 	"logs_prefix":              "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
 }
@@ -766,7 +764,6 @@ var docsCompanyNewRelicConnector = map[string]string{
 	"api_key":     "Ingest License Key of the account you want to report data to.",
 	"data_center": "The New Relic data center the account belongs to. Possible values are: `US`, " +
 		"`EU`, `FedRAMP`. Default is `US`.",
-	"audit_enabled":        "Whether to enable streaming of audit events.",
 	"override_logs_prefix": "Enable this option to use a custom prefix for log fields.",
 	"logs_prefix":          "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
 }
@@ -782,8 +779,7 @@ var docsCompanyOpenTelemetryConnector = map[string]string{
 	"secret_headers": "The headers to send with the request. Values set here are stored encrypted and " +
 		"are never returned by the API, so they are not read back into the Terraform " +
 		"state.",
-	"insecure":      "Will ignore certificate errors raised by the client",
-	"audit_enabled": "Whether to enable streaming of audit events.",
+	"insecure": "Will ignore certificate errors raised by the client",
 }
 
 var docsCompanyPendoConnector = map[string]string{
@@ -793,7 +789,6 @@ var docsCompanyPendoConnector = map[string]string{
 	"base_url": "The Pendo regional domain to send logs to. Default is the US region, " +
 		"`https://data.pendo.io`. Customers in other regions must set this accordingly.",
 	"integration_key": "The secret Pendo integration key Descope should use.",
-	"audit_enabled":   "Whether to enable streaming of audit events.",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
 		"about what is masked: " +
 		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
@@ -833,7 +828,6 @@ var docsCompanySnowflakeConnector = map[string]string{
 	"self_provision": "Create the database, table and schema in Snowflake manually instead of allowing " +
 		"the connector to create them. Useful when the Snowflake user Descope " +
 		"authenticates as is restricted to minimal or write-only privileges.",
-	"audit_enabled": "Whether to enable streaming of audit events.",
 	"min_flush_interval_minutes": "The minimum time between writes to Snowflake, in minutes. When set, events are " +
 		"accumulated and written in a single batch at most once per interval, which lets " +
 		"the warehouse auto-suspend between writes and reduces cost. Set to 0 (or leave " +
@@ -844,13 +838,12 @@ var docsCompanySnowflakeConnector = map[string]string{
 }
 
 var docsCompanySplunkConnector = map[string]string{
-	"name":          "A custom name for your connector.",
-	"description":   "A description of what your connector is used for.",
-	"disabled":      "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
-	"hec_token":     "An HTTP Event Collector token configured on your Splunk project.",
-	"hec_url":       "The URL to be used accessing your Splunk system, including the appropriate port",
-	"index":         "An optional index to use for all sent events",
-	"audit_enabled": "Whether to enable streaming of audit events.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"hec_token":   "An HTTP Event Collector token configured on your Splunk project.",
+	"hec_url":     "The URL to be used accessing your Splunk system, including the appropriate port",
+	"index":       "An optional index to use for all sent events",
 }
 
 var docsCompanySumoLogicConnector = map[string]string{
@@ -858,7 +851,6 @@ var docsCompanySumoLogicConnector = map[string]string{
 	"description":     "A description of what your connector is used for.",
 	"disabled":        "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
 	"http_source_url": "The URL associated with an HTTP Hosted collector",
-	"audit_enabled":   "Whether to enable streaming of audit events.",
 }
 
 var docsCoralogixConnector = map[string]string{
@@ -873,7 +865,9 @@ var docsCoralogixConnector = map[string]string{
 		"tenant selection).",
 	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
 		"key changes, to this connector. Stream them once for the whole company with the " +
-		"company audit connector in Company Settings instead.",
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
 		"about what is masked: " +
@@ -899,7 +893,9 @@ var docsCriblConnector = map[string]string{
 		"tenant selection).",
 	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
 		"key changes, to this connector. Stream them once for the whole company with the " +
-		"company audit connector in Company Settings instead.",
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
 		"about what is masked: " +
@@ -944,7 +940,9 @@ var docsDatadogConnector = map[string]string{
 		"tenant selection).",
 	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
 		"key changes, to this connector. Stream them once for the whole company with the " +
-		"company audit connector in Company Settings instead.",
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
 		"about what is masked: " +
@@ -1128,7 +1126,9 @@ var docsGoogleCloudLoggingConnector = map[string]string{
 		"tenant selection).",
 	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
 		"key changes, to this connector. Stream them once for the whole company with the " +
-		"company audit connector in Company Settings instead.",
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
 }
 
@@ -1168,7 +1168,9 @@ var docsGroundcoverConnector = map[string]string{
 		"tenant selection).",
 	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
 		"key changes, to this connector. Stream them once for the whole company with the " +
-		"company audit connector in Company Settings instead.",
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
 		"about what is masked: " +
@@ -1344,7 +1346,9 @@ var docsMicrosoftSentinelConnector = map[string]string{
 		"tenant selection).",
 	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
 		"key changes, to this connector. Stream them once for the whole company with the " +
-		"company audit connector in Company Settings instead.",
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
 	"troubleshoot_stream_name": "The data collection rule stream that receives the troubleshooting events.",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
@@ -1369,7 +1373,9 @@ var docsMixpanelConnector = map[string]string{
 		"tenant selection).",
 	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
 		"key changes, to this connector. Stream them once for the whole company with the " +
-		"company audit connector in Company Settings instead.",
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
 	"override_logs_prefix":     "Enable this option to use a custom prefix for log fields.",
 	"logs_prefix":              "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
@@ -1403,7 +1409,9 @@ var docsNewRelicConnector = map[string]string{
 		"tenant selection).",
 	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
 		"key changes, to this connector. Stream them once for the whole company with the " +
-		"company audit connector in Company Settings instead.",
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
 	"override_logs_prefix":     "Enable this option to use a custom prefix for log fields.",
 	"logs_prefix":              "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
@@ -1427,7 +1435,9 @@ var docsOpenTelemetryConnector = map[string]string{
 		"tenant selection).",
 	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
 		"key changes, to this connector. Stream them once for the whole company with the " +
-		"company audit connector in Company Settings instead.",
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
 }
 
@@ -1444,7 +1454,9 @@ var docsPendoConnector = map[string]string{
 		"tenant selection).",
 	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
 		"key changes, to this connector. Stream them once for the whole company with the " +
-		"company audit connector in Company Settings instead.",
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
 		"about what is masked: " +
@@ -1765,7 +1777,9 @@ var docsSnowflakeConnector = map[string]string{
 		"tenant selection).",
 	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
 		"key changes, to this connector. Stream them once for the whole company with the " +
-		"company audit connector in Company Settings instead.",
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
 	"min_flush_interval_minutes": "The minimum time between writes to Snowflake, in minutes. When set, events are " +
 		"accumulated and written in a single batch at most once per interval, which lets " +
 		"the warehouse auto-suspend between writes and reduces cost. Set to 0 (or leave " +
@@ -1810,7 +1824,9 @@ var docsSplunkConnector = map[string]string{
 		"tenant selection).",
 	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
 		"key changes, to this connector. Stream them once for the whole company with the " +
-		"company audit connector in Company Settings instead.",
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
 }
 
@@ -1853,7 +1869,9 @@ var docsSumoLogicConnector = map[string]string{
 		"tenant selection).",
 	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
 		"key changes, to this connector. Stream them once for the whole company with the " +
-		"company audit connector in Company Settings instead.",
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
 }
 

@@ -22,11 +22,10 @@ var CompanyCriblConnectorAttributes = map[string]schema.Attribute{
 	"description": stringattr.Default(""),
 	"disabled":    boolattr.Default(false),
 
-	"endpoint":      stringattr.Required(),
-	"auth_token":    stringattr.SecretOptional(),
-	"source":        stringattr.Default(""),
-	"audit_enabled": boolattr.Default(true),
-	"mask_pii":      boolattr.Default(false),
+	"endpoint":   stringattr.Required(),
+	"auth_token": stringattr.SecretOptional(),
+	"source":     stringattr.Default(""),
+	"mask_pii":   boolattr.Default(false),
 }
 
 // Model
@@ -37,11 +36,10 @@ type CompanyCriblConnectorModel struct {
 	Description stringattr.Type `tfsdk:"description"`
 	Disabled    boolattr.Type   `tfsdk:"disabled"`
 
-	Endpoint     stringattr.Type `tfsdk:"endpoint"`
-	AuthToken    stringattr.Type `tfsdk:"auth_token"`
-	Source       stringattr.Type `tfsdk:"source"`
-	AuditEnabled boolattr.Type   `tfsdk:"audit_enabled"`
-	MaskPII      boolattr.Type   `tfsdk:"mask_pii"`
+	Endpoint  stringattr.Type `tfsdk:"endpoint"`
+	AuthToken stringattr.Type `tfsdk:"auth_token"`
+	Source    stringattr.Type `tfsdk:"source"`
+	MaskPII   boolattr.Type   `tfsdk:"mask_pii"`
 }
 
 func (m *CompanyCriblConnectorModel) Values(h *helpers.Handler) map[string]any {
@@ -78,7 +76,6 @@ func (m *CompanyCriblConnectorModel) ConfigurationValues(h *helpers.Handler) map
 	stringattr.Get(m.Endpoint, c, "endpoint")
 	stringattr.Get(m.AuthToken, c, "authToken")
 	stringattr.Get(m.Source, c, "source")
-	boolattr.Get(m.AuditEnabled, c, "auditEnabled")
 	boolattr.Get(m.MaskPII, c, "maskPII")
 	return c
 }
@@ -87,7 +84,6 @@ func (m *CompanyCriblConnectorModel) SetConfigurationValues(c map[string]any, h 
 	stringattr.Set(&m.Endpoint, c, "endpoint")
 	stringattr.SetSecret(&m.AuthToken, c, "authToken", h)
 	stringattr.Set(&m.Source, c, "source")
-	boolattr.Set(&m.AuditEnabled, c, "auditEnabled")
 	boolattr.Set(&m.MaskPII, c, "maskPII")
 }
 

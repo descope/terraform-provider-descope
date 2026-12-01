@@ -28,7 +28,6 @@ var CompanyMixpanelConnectorAttributes = map[string]schema.Attribute{
 	"service_account_username": stringattr.Default(""),
 	"service_account_secret":   stringattr.SecretOptional(),
 	"eu_residency":             boolattr.Default(false),
-	"audit_enabled":            boolattr.Default(true),
 	"override_logs_prefix":     boolattr.Default(false),
 	"logs_prefix":              stringattr.Default("descope."),
 }
@@ -47,7 +46,6 @@ type CompanyMixpanelConnectorModel struct {
 	ServiceAccountUsername stringattr.Type `tfsdk:"service_account_username"`
 	ServiceAccountSecret   stringattr.Type `tfsdk:"service_account_secret"`
 	EUResidency            boolattr.Type   `tfsdk:"eu_residency"`
-	AuditEnabled           boolattr.Type   `tfsdk:"audit_enabled"`
 	OverrideLogsPrefix     boolattr.Type   `tfsdk:"override_logs_prefix"`
 	LogsPrefix             stringattr.Type `tfsdk:"logs_prefix"`
 }
@@ -89,7 +87,6 @@ func (m *CompanyMixpanelConnectorModel) ConfigurationValues(h *helpers.Handler) 
 	stringattr.Get(m.ServiceAccountUsername, c, "saUsername")
 	stringattr.Get(m.ServiceAccountSecret, c, "saSecret")
 	boolattr.Get(m.EUResidency, c, "euResidency")
-	boolattr.Get(m.AuditEnabled, c, "auditEnabled")
 	boolattr.Get(m.OverrideLogsPrefix, c, "overrideLogsPrefix")
 	stringattr.Get(m.LogsPrefix, c, "logsPrefix")
 	return c
@@ -102,7 +99,6 @@ func (m *CompanyMixpanelConnectorModel) SetConfigurationValues(c map[string]any,
 	stringattr.Set(&m.ServiceAccountUsername, c, "saUsername")
 	stringattr.SetSecret(&m.ServiceAccountSecret, c, "saSecret", h)
 	boolattr.Set(&m.EUResidency, c, "euResidency")
-	boolattr.Set(&m.AuditEnabled, c, "auditEnabled")
 	boolattr.Set(&m.OverrideLogsPrefix, c, "overrideLogsPrefix")
 	stringattr.Set(&m.LogsPrefix, c, "logsPrefix")
 }

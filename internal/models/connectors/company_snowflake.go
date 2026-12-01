@@ -36,7 +36,6 @@ var CompanySnowflakeConnectorAttributes = map[string]schema.Attribute{
 	"schema":                     stringattr.Required(),
 	"audit_table":                stringattr.Default("DESCOPE_AUDIT_LOGS"),
 	"self_provision":             boolattr.Default(false),
-	"audit_enabled":              boolattr.Default(true),
 	"min_flush_interval_minutes": floatattr.Default(15),
 	"mask_pii":                   boolattr.Default(false),
 }
@@ -61,7 +60,6 @@ type CompanySnowflakeConnectorModel struct {
 	Schema                  stringattr.Type `tfsdk:"schema"`
 	AuditTable              stringattr.Type `tfsdk:"audit_table"`
 	SelfProvision           boolattr.Type   `tfsdk:"self_provision"`
-	AuditEnabled            boolattr.Type   `tfsdk:"audit_enabled"`
 	MinFlushIntervalMinutes floatattr.Type  `tfsdk:"min_flush_interval_minutes"`
 	MaskPII                 boolattr.Type   `tfsdk:"mask_pii"`
 }
@@ -137,7 +135,6 @@ func (m *CompanySnowflakeConnectorModel) ConfigurationValues(h *helpers.Handler)
 	stringattr.Get(m.Schema, c, "schema")
 	stringattr.Get(m.AuditTable, c, "auditTable")
 	boolattr.Get(m.SelfProvision, c, "selfProvision")
-	boolattr.Get(m.AuditEnabled, c, "auditEnabled")
 	floatattr.Get(m.MinFlushIntervalMinutes, c, "minFlushIntervalMinutes")
 	boolattr.Get(m.MaskPII, c, "maskPII")
 	return c
@@ -156,7 +153,6 @@ func (m *CompanySnowflakeConnectorModel) SetConfigurationValues(c map[string]any
 	stringattr.Set(&m.Schema, c, "schema")
 	stringattr.Set(&m.AuditTable, c, "auditTable")
 	boolattr.Set(&m.SelfProvision, c, "selfProvision")
-	boolattr.Set(&m.AuditEnabled, c, "auditEnabled")
 	floatattr.Set(&m.MinFlushIntervalMinutes, c, "minFlushIntervalMinutes")
 	boolattr.Set(&m.MaskPII, c, "maskPII")
 }

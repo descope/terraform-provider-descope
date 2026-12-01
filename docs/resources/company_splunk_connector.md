@@ -23,7 +23,6 @@ Manages a company-level Splunk connector that streams the audit events of the wh
 
 ### Optional
 
-- `audit_enabled` (Boolean) Whether to enable streaming of audit events.
 - `description` (String) A description of what your connector is used for.
 - `disabled` (Boolean) Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.
 - `index` (String) An optional index to use for all sent events

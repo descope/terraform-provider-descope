@@ -26,7 +26,6 @@ var CompanyGroundcoverConnectorAttributes = map[string]schema.Attribute{
 	"ingestion_key":    stringattr.SecretRequired(),
 	"environment_name": stringattr.Default(""),
 	"service_name":     stringattr.Default(""),
-	"audit_enabled":    boolattr.Default(true),
 	"mask_pii":         boolattr.Default(false),
 }
 
@@ -42,7 +41,6 @@ type CompanyGroundcoverConnectorModel struct {
 	IngestionKey    stringattr.Type `tfsdk:"ingestion_key"`
 	EnvironmentName stringattr.Type `tfsdk:"environment_name"`
 	ServiceName     stringattr.Type `tfsdk:"service_name"`
-	AuditEnabled    boolattr.Type   `tfsdk:"audit_enabled"`
 	MaskPII         boolattr.Type   `tfsdk:"mask_pii"`
 }
 
@@ -81,7 +79,6 @@ func (m *CompanyGroundcoverConnectorModel) ConfigurationValues(h *helpers.Handle
 	stringattr.Get(m.IngestionKey, c, "ingestionKey")
 	stringattr.Get(m.EnvironmentName, c, "environmentName")
 	stringattr.Get(m.ServiceName, c, "serviceName")
-	boolattr.Get(m.AuditEnabled, c, "auditEnabled")
 	boolattr.Get(m.MaskPII, c, "maskPII")
 	return c
 }
@@ -91,7 +88,6 @@ func (m *CompanyGroundcoverConnectorModel) SetConfigurationValues(c map[string]a
 	stringattr.SetSecret(&m.IngestionKey, c, "ingestionKey", h)
 	stringattr.Set(&m.EnvironmentName, c, "environmentName")
 	stringattr.Set(&m.ServiceName, c, "serviceName")
-	boolattr.Set(&m.AuditEnabled, c, "auditEnabled")
 	boolattr.Set(&m.MaskPII, c, "maskPII")
 }
 

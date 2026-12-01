@@ -18,18 +18,16 @@ func TestCompanyCoralogixConnector(t *testing.T) {
 			Config: c.Config(`
 				endpoint = "w27xxsgz"
 				bearer_token = "crofrx55slg"
-				audit_enabled = true
 				mask_pii = false
 			`),
 			Check: c.Check(map[string]any{
-				"id":            testacc.AttributeIsSet,
-				"name":          c.Name,
-				"description":   "",
-				"disabled":      false,
-				"endpoint":      "w27xxsgz",
-				"bearer_token":  "crofrx55slg",
-				"audit_enabled": true,
-				"mask_pii":      false,
+				"id":           testacc.AttributeIsSet,
+				"name":         c.Name,
+				"description":  "",
+				"disabled":     false,
+				"endpoint":     "w27xxsgz",
+				"bearer_token": "crofrx55slg",
+				"mask_pii":     false,
 			}),
 		},
 		// update the connector in place with changed field values
@@ -39,16 +37,14 @@ func TestCompanyCoralogixConnector(t *testing.T) {
 				disabled = true
 				endpoint = "ef4vxrwc"
 				bearer_token = "3tbtprg6gdx"
-				audit_enabled = false
 				mask_pii = true
 			`),
 			Check: c.Check(map[string]any{
-				"description":   "updated",
-				"disabled":      true,
-				"endpoint":      "ef4vxrwc",
-				"bearer_token":  "3tbtprg6gdx",
-				"audit_enabled": false,
-				"mask_pii":      true,
+				"description":  "updated",
+				"disabled":     true,
+				"endpoint":     "ef4vxrwc",
+				"bearer_token": "3tbtprg6gdx",
+				"mask_pii":     true,
 			}),
 		},
 	)

@@ -23,7 +23,6 @@ Manages a company-level groundcover connector that streams the audit events of t
 
 ### Optional
 
-- `audit_enabled` (Boolean) Whether to enable streaming of audit events.
 - `description` (String) A description of what your connector is used for.
 - `disabled` (Boolean) Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.
 - `environment_name` (String) Name of the environment tag.

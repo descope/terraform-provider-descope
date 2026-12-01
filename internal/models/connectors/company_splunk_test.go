@@ -19,17 +19,15 @@ func TestCompanySplunkConnector(t *testing.T) {
 				hec_token = "djxzrnkm"
 				hec_url = "o3lhr4"
 				index = "dpaew"
-				audit_enabled = true
 			`),
 			Check: c.Check(map[string]any{
-				"id":            testacc.AttributeIsSet,
-				"name":          c.Name,
-				"description":   "",
-				"disabled":      false,
-				"hec_token":     "djxzrnkm",
-				"hec_url":       "o3lhr4",
-				"index":         "dpaew",
-				"audit_enabled": true,
+				"id":          testacc.AttributeIsSet,
+				"name":        c.Name,
+				"description": "",
+				"disabled":    false,
+				"hec_token":   "djxzrnkm",
+				"hec_url":     "o3lhr4",
+				"index":       "dpaew",
 			}),
 		},
 		// update the connector in place with changed field values
@@ -40,15 +38,13 @@ func TestCompanySplunkConnector(t *testing.T) {
 				hec_token = "2w4gmsjz"
 				hec_url = "wf7yf6"
 				index = "lavv2"
-				audit_enabled = false
 			`),
 			Check: c.Check(map[string]any{
-				"description":   "updated",
-				"disabled":      true,
-				"hec_token":     "2w4gmsjz",
-				"hec_url":       "wf7yf6",
-				"index":         "lavv2",
-				"audit_enabled": false,
+				"description": "updated",
+				"disabled":    true,
+				"hec_token":   "2w4gmsjz",
+				"hec_url":     "wf7yf6",
+				"index":       "lavv2",
 			}),
 		},
 	)

@@ -19,19 +19,17 @@ func TestCompanyCriblConnector(t *testing.T) {
 				endpoint = "w27xxsgz"
 				auth_token = "6fwezqhgf"
 				source = "ihhwpf"
-				audit_enabled = true
 				mask_pii = false
 			`),
 			Check: c.Check(map[string]any{
-				"id":            testacc.AttributeIsSet,
-				"name":          c.Name,
-				"description":   "",
-				"disabled":      false,
-				"endpoint":      "w27xxsgz",
-				"auth_token":    "6fwezqhgf",
-				"source":        "ihhwpf",
-				"audit_enabled": true,
-				"mask_pii":      false,
+				"id":          testacc.AttributeIsSet,
+				"name":        c.Name,
+				"description": "",
+				"disabled":    false,
+				"endpoint":    "w27xxsgz",
+				"auth_token":  "6fwezqhgf",
+				"source":      "ihhwpf",
+				"mask_pii":    false,
 			}),
 		},
 		// update the connector in place with changed field values
@@ -42,17 +40,15 @@ func TestCompanyCriblConnector(t *testing.T) {
 				endpoint = "ef4vxrwc"
 				auth_token = "e7rwqykrj"
 				source = "s6ekuk"
-				audit_enabled = false
 				mask_pii = true
 			`),
 			Check: c.Check(map[string]any{
-				"description":   "updated",
-				"disabled":      true,
-				"endpoint":      "ef4vxrwc",
-				"auth_token":    "e7rwqykrj",
-				"source":        "s6ekuk",
-				"audit_enabled": false,
-				"mask_pii":      true,
+				"description": "updated",
+				"disabled":    true,
+				"endpoint":    "ef4vxrwc",
+				"auth_token":  "e7rwqykrj",
+				"source":      "s6ekuk",
+				"mask_pii":    true,
 			}),
 		},
 	)

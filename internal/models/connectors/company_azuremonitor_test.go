@@ -22,7 +22,6 @@ func TestCompanyAzureMonitorConnector(t *testing.T) {
 				client_id = "sgetgyvq"
 				client_secret = "tjpxl7uy4wbb"
 				service_name = "descope"
-				audit_enabled = true
 				mask_pii = false
 			`),
 			Check: c.Check(map[string]any{
@@ -36,7 +35,6 @@ func TestCompanyAzureMonitorConnector(t *testing.T) {
 				"client_id":          "sgetgyvq",
 				"client_secret":      "tjpxl7uy4wbb",
 				"service_name":       "descope",
-				"audit_enabled":      true,
 				"mask_pii":           false,
 			}),
 		},
@@ -51,7 +49,6 @@ func TestCompanyAzureMonitorConnector(t *testing.T) {
 				client_id = "44l33qeq"
 				client_secret = "hgw76gicp7vp"
 				service_name = "descope"
-				audit_enabled = false
 				mask_pii = true
 			`),
 			Check: c.Check(map[string]any{
@@ -63,7 +60,6 @@ func TestCompanyAzureMonitorConnector(t *testing.T) {
 				"client_id":          "44l33qeq",
 				"client_secret":      "hgw76gicp7vp",
 				"service_name":       "descope",
-				"audit_enabled":      false,
 				"mask_pii":           true,
 			}),
 		},

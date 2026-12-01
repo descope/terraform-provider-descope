@@ -22,10 +22,9 @@ var CompanySplunkConnectorAttributes = map[string]schema.Attribute{
 	"description": stringattr.Default(""),
 	"disabled":    boolattr.Default(false),
 
-	"hec_token":     stringattr.SecretRequired(),
-	"hec_url":       stringattr.Required(),
-	"index":         stringattr.Default(""),
-	"audit_enabled": boolattr.Default(true),
+	"hec_token": stringattr.SecretRequired(),
+	"hec_url":   stringattr.Required(),
+	"index":     stringattr.Default(""),
 }
 
 // Model
@@ -36,10 +35,9 @@ type CompanySplunkConnectorModel struct {
 	Description stringattr.Type `tfsdk:"description"`
 	Disabled    boolattr.Type   `tfsdk:"disabled"`
 
-	HecToken     stringattr.Type `tfsdk:"hec_token"`
-	HecURL       stringattr.Type `tfsdk:"hec_url"`
-	Index        stringattr.Type `tfsdk:"index"`
-	AuditEnabled boolattr.Type   `tfsdk:"audit_enabled"`
+	HecToken stringattr.Type `tfsdk:"hec_token"`
+	HecURL   stringattr.Type `tfsdk:"hec_url"`
+	Index    stringattr.Type `tfsdk:"index"`
 }
 
 func (m *CompanySplunkConnectorModel) Values(h *helpers.Handler) map[string]any {
@@ -76,7 +74,6 @@ func (m *CompanySplunkConnectorModel) ConfigurationValues(h *helpers.Handler) ma
 	stringattr.Get(m.HecToken, c, "hecToken")
 	stringattr.Get(m.HecURL, c, "hecUrl")
 	stringattr.Get(m.Index, c, "index")
-	boolattr.Get(m.AuditEnabled, c, "auditEnabled")
 	return c
 }
 
@@ -84,7 +81,6 @@ func (m *CompanySplunkConnectorModel) SetConfigurationValues(c map[string]any, h
 	stringattr.SetSecret(&m.HecToken, c, "hecToken", h)
 	stringattr.Set(&m.HecURL, c, "hecUrl")
 	stringattr.Set(&m.Index, c, "index")
-	boolattr.Set(&m.AuditEnabled, c, "auditEnabled")
 }
 
 func (m *CompanySplunkConnectorModel) GetID() stringattr.Type        { return m.ID }

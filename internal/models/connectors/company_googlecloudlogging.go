@@ -23,7 +23,6 @@ var CompanyGoogleCloudLoggingConnectorAttributes = map[string]schema.Attribute{
 	"disabled":    boolattr.Default(false),
 
 	"service_account_key": stringattr.SecretRequired(),
-	"audit_enabled":       boolattr.Default(true),
 }
 
 // Model
@@ -35,7 +34,6 @@ type CompanyGoogleCloudLoggingConnectorModel struct {
 	Disabled    boolattr.Type   `tfsdk:"disabled"`
 
 	ServiceAccountKey stringattr.Type `tfsdk:"service_account_key"`
-	AuditEnabled      boolattr.Type   `tfsdk:"audit_enabled"`
 }
 
 func (m *CompanyGoogleCloudLoggingConnectorModel) Values(h *helpers.Handler) map[string]any {
@@ -70,13 +68,11 @@ func (m *CompanyGoogleCloudLoggingConnectorModel) SetValues(h *helpers.Handler, 
 func (m *CompanyGoogleCloudLoggingConnectorModel) ConfigurationValues(h *helpers.Handler) map[string]any {
 	c := map[string]any{}
 	stringattr.Get(m.ServiceAccountKey, c, "serviceAccountKey")
-	boolattr.Get(m.AuditEnabled, c, "auditEnabled")
 	return c
 }
 
 func (m *CompanyGoogleCloudLoggingConnectorModel) SetConfigurationValues(c map[string]any, h *helpers.Handler) {
 	stringattr.SetSecret(&m.ServiceAccountKey, c, "serviceAccountKey", h)
-	boolattr.Set(&m.AuditEnabled, c, "auditEnabled")
 }
 
 func (m *CompanyGoogleCloudLoggingConnectorModel) GetID() stringattr.Type   { return m.ID }

@@ -18,7 +18,6 @@ func TestCompanyNewRelicConnector(t *testing.T) {
 			Config: c.Config(`
 				api_key = "mhvece"
 				data_center = "wjih4vgzrt"
-				audit_enabled = true
 				override_logs_prefix = true
 				logs_prefix = "descope."
 			`),
@@ -29,7 +28,6 @@ func TestCompanyNewRelicConnector(t *testing.T) {
 				"disabled":             false,
 				"api_key":              "mhvece",
 				"data_center":          "wjih4vgzrt",
-				"audit_enabled":        true,
 				"override_logs_prefix": true,
 				"logs_prefix":          "descope.",
 			}),
@@ -41,7 +39,6 @@ func TestCompanyNewRelicConnector(t *testing.T) {
 				disabled = true
 				api_key = "24ynkg"
 				data_center = "jr2srlyv3g"
-				audit_enabled = false
 				override_logs_prefix = true
 				logs_prefix = "descope."
 			`),
@@ -50,7 +47,6 @@ func TestCompanyNewRelicConnector(t *testing.T) {
 				"disabled":             true,
 				"api_key":              "24ynkg",
 				"data_center":          "jr2srlyv3g",
-				"audit_enabled":        false,
 				"override_logs_prefix": true,
 				"logs_prefix":          "descope.",
 			}),

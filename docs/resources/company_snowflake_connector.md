@@ -27,7 +27,6 @@ Manages a company-level Snowflake connector that streams the audit events of the
 
 - `account_identifier` (String) Overrides the account identifier derived from the Account URL. Only needed for PrivateLink or legacy region locators.
 - `api_key` (String, Sensitive) A Snowflake Programmatic Access Token (PAT). The token's user must have CREATE DATABASE privileges, unless Self Provision is enabled - in which case it only needs write access to the table you created.
-- `audit_enabled` (Boolean) Whether to enable streaming of audit events.
 - `audit_table` (String) The table to write audit events to, exactly as stored (unquoted names are uppercased: audit_logs->AUDIT_LOGS). Run SHOW TABLES to check. Defaults to `DESCOPE_AUDIT_LOGS`.
 - `auth_type` (String) How Descope authenticates to the Snowflake SQL API. See the connector documentation for the setup steps of each method.
 - `description` (String) A description of what your connector is used for.

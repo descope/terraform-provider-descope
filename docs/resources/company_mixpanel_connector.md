@@ -23,7 +23,6 @@ Manages a company-level Mixpanel connector that streams the audit events of the 
 ### Optional
 
 - `api_secret` (String, Sensitive) The Mixpanel API secret key used for authenticating API requests.
-- `audit_enabled` (Boolean) Whether to enable streaming of audit events.
 - `config_project_id` (String) The unique identifier for your Mixpanel project.
 - `description` (String) A description of what your connector is used for.
 - `disabled` (Boolean) Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.

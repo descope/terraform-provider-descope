@@ -23,7 +23,6 @@ var CompanySumoLogicConnectorAttributes = map[string]schema.Attribute{
 	"disabled":    boolattr.Default(false),
 
 	"http_source_url": stringattr.SecretRequired(),
-	"audit_enabled":   boolattr.Default(true),
 }
 
 // Model
@@ -35,7 +34,6 @@ type CompanySumoLogicConnectorModel struct {
 	Disabled    boolattr.Type   `tfsdk:"disabled"`
 
 	HTTPSourceURL stringattr.Type `tfsdk:"http_source_url"`
-	AuditEnabled  boolattr.Type   `tfsdk:"audit_enabled"`
 }
 
 func (m *CompanySumoLogicConnectorModel) Values(h *helpers.Handler) map[string]any {
@@ -70,13 +68,11 @@ func (m *CompanySumoLogicConnectorModel) SetValues(h *helpers.Handler, data map[
 func (m *CompanySumoLogicConnectorModel) ConfigurationValues(h *helpers.Handler) map[string]any {
 	c := map[string]any{}
 	stringattr.Get(m.HTTPSourceURL, c, "httpSourceUrl")
-	boolattr.Get(m.AuditEnabled, c, "auditEnabled")
 	return c
 }
 
 func (m *CompanySumoLogicConnectorModel) SetConfigurationValues(c map[string]any, h *helpers.Handler) {
 	stringattr.SetSecret(&m.HTTPSourceURL, c, "httpSourceUrl", h)
-	boolattr.Set(&m.AuditEnabled, c, "auditEnabled")
 }
 
 func (m *CompanySumoLogicConnectorModel) GetID() stringattr.Type        { return m.ID }

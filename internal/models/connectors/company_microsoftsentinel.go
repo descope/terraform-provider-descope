@@ -28,7 +28,6 @@ var CompanyMicrosoftSentinelConnectorAttributes = map[string]schema.Attribute{
 	"tenant_id":          stringattr.Required(),
 	"client_id":          stringattr.Required(),
 	"client_secret":      stringattr.SecretRequired(),
-	"audit_enabled":      boolattr.Default(true),
 	"mask_pii":           boolattr.Default(false),
 }
 
@@ -46,7 +45,6 @@ type CompanyMicrosoftSentinelConnectorModel struct {
 	TenantID          stringattr.Type `tfsdk:"tenant_id"`
 	ClientID          stringattr.Type `tfsdk:"client_id"`
 	ClientSecret      stringattr.Type `tfsdk:"client_secret"`
-	AuditEnabled      boolattr.Type   `tfsdk:"audit_enabled"`
 	MaskPII           boolattr.Type   `tfsdk:"mask_pii"`
 }
 
@@ -87,7 +85,6 @@ func (m *CompanyMicrosoftSentinelConnectorModel) ConfigurationValues(h *helpers.
 	stringattr.Get(m.TenantID, c, "tenantId")
 	stringattr.Get(m.ClientID, c, "clientId")
 	stringattr.Get(m.ClientSecret, c, "clientSecret")
-	boolattr.Get(m.AuditEnabled, c, "auditEnabled")
 	boolattr.Get(m.MaskPII, c, "maskPII")
 	return c
 }
@@ -99,7 +96,6 @@ func (m *CompanyMicrosoftSentinelConnectorModel) SetConfigurationValues(c map[st
 	stringattr.Set(&m.TenantID, c, "tenantId")
 	stringattr.Set(&m.ClientID, c, "clientId")
 	stringattr.SetSecret(&m.ClientSecret, c, "clientSecret", h)
-	boolattr.Set(&m.AuditEnabled, c, "auditEnabled")
 	boolattr.Set(&m.MaskPII, c, "maskPII")
 }
 

@@ -31,7 +31,6 @@ var CompanyOpenTelemetryConnectorAttributes = map[string]schema.Attribute{
 	"headers":        strmapattr.Default(),
 	"secret_headers": strmapattr.Secret(),
 	"insecure":       boolattr.Default(false),
-	"audit_enabled":  boolattr.Default(true),
 }
 
 // Model
@@ -48,7 +47,6 @@ type CompanyOpenTelemetryConnectorModel struct {
 	Headers        strmapattr.Type                  `tfsdk:"headers"`
 	SecretHeaders  strmapattr.Type                  `tfsdk:"secret_headers"`
 	Insecure       boolattr.Type                    `tfsdk:"insecure"`
-	AuditEnabled   boolattr.Type                    `tfsdk:"audit_enabled"`
 }
 
 func (m *CompanyOpenTelemetryConnectorModel) Values(h *helpers.Handler) map[string]any {
@@ -87,7 +85,6 @@ func (m *CompanyOpenTelemetryConnectorModel) ConfigurationValues(h *helpers.Hand
 	objattr.Get(m.Authentication, c, "authentication", h)
 	getSecretObject(m.Headers, m.SecretHeaders, c, "headers", h)
 	boolattr.Get(m.Insecure, c, "insecure")
-	boolattr.Get(m.AuditEnabled, c, "auditEnabled")
 	return c
 }
 
@@ -97,7 +94,6 @@ func (m *CompanyOpenTelemetryConnectorModel) SetConfigurationValues(c map[string
 	objattr.Set(&m.Authentication, c, "authentication", h)
 	setSecretObject(&m.Headers, &m.SecretHeaders, c, "headers", h)
 	boolattr.Set(&m.Insecure, c, "insecure")
-	boolattr.Set(&m.AuditEnabled, c, "auditEnabled")
 }
 
 func (m *CompanyOpenTelemetryConnectorModel) GetID() stringattr.Type   { return m.ID }

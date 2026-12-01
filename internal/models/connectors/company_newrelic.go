@@ -24,7 +24,6 @@ var CompanyNewRelicConnectorAttributes = map[string]schema.Attribute{
 
 	"api_key":              stringattr.SecretRequired(),
 	"data_center":          stringattr.Default(""),
-	"audit_enabled":        boolattr.Default(true),
 	"override_logs_prefix": boolattr.Default(false),
 	"logs_prefix":          stringattr.Default("descope."),
 }
@@ -39,7 +38,6 @@ type CompanyNewRelicConnectorModel struct {
 
 	APIKey             stringattr.Type `tfsdk:"api_key"`
 	DataCenter         stringattr.Type `tfsdk:"data_center"`
-	AuditEnabled       boolattr.Type   `tfsdk:"audit_enabled"`
 	OverrideLogsPrefix boolattr.Type   `tfsdk:"override_logs_prefix"`
 	LogsPrefix         stringattr.Type `tfsdk:"logs_prefix"`
 }
@@ -77,7 +75,6 @@ func (m *CompanyNewRelicConnectorModel) ConfigurationValues(h *helpers.Handler) 
 	c := map[string]any{}
 	stringattr.Get(m.APIKey, c, "apiKey")
 	stringattr.Get(m.DataCenter, c, "dataCenter")
-	boolattr.Get(m.AuditEnabled, c, "auditEnabled")
 	boolattr.Get(m.OverrideLogsPrefix, c, "overrideLogsPrefix")
 	stringattr.Get(m.LogsPrefix, c, "logsPrefix")
 	return c
@@ -86,7 +83,6 @@ func (m *CompanyNewRelicConnectorModel) ConfigurationValues(h *helpers.Handler) 
 func (m *CompanyNewRelicConnectorModel) SetConfigurationValues(c map[string]any, h *helpers.Handler) {
 	stringattr.SetSecret(&m.APIKey, c, "apiKey", h)
 	stringattr.Set(&m.DataCenter, c, "dataCenter")
-	boolattr.Set(&m.AuditEnabled, c, "auditEnabled")
 	boolattr.Set(&m.OverrideLogsPrefix, c, "overrideLogsPrefix")
 	stringattr.Set(&m.LogsPrefix, c, "logsPrefix")
 }

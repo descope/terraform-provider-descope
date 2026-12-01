@@ -25,7 +25,6 @@ func TestCompanyAWSEventBridgeConnector(t *testing.T) {
 				event_bus_name = "default"
 				detail_type = "coilnqwh7i"
 				source = "ihhwpf"
-				audit_enabled = true
 				mask_pii = false
 			`),
 			Check: c.Check(map[string]any{
@@ -42,7 +41,6 @@ func TestCompanyAWSEventBridgeConnector(t *testing.T) {
 				"event_bus_name":    "default",
 				"detail_type":       "coilnqwh7i",
 				"source":            "ihhwpf",
-				"audit_enabled":     true,
 				"mask_pii":          false,
 			}),
 		},
@@ -60,7 +58,6 @@ func TestCompanyAWSEventBridgeConnector(t *testing.T) {
 				event_bus_name = "default"
 				detail_type = "yzjupabvi7"
 				source = "s6ekuk"
-				audit_enabled = false
 				mask_pii = true
 			`),
 			Check: c.Check(map[string]any{
@@ -75,7 +72,6 @@ func TestCompanyAWSEventBridgeConnector(t *testing.T) {
 				"event_bus_name":    "default",
 				"detail_type":       "yzjupabvi7",
 				"source":            "s6ekuk",
-				"audit_enabled":     false,
 				"mask_pii":          true,
 			}),
 		},

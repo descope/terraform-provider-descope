@@ -18,7 +18,6 @@ func TestCompanyPendoConnector(t *testing.T) {
 			Config: c.Config(`
 				base_url = "https://data.pendo.io"
 				integration_key = "4m6paoe6j55zuq"
-				audit_enabled = true
 				mask_pii = false
 			`),
 			Check: c.Check(map[string]any{
@@ -28,7 +27,6 @@ func TestCompanyPendoConnector(t *testing.T) {
 				"disabled":        false,
 				"base_url":        "https://data.pendo.io",
 				"integration_key": "4m6paoe6j55zuq",
-				"audit_enabled":   true,
 				"mask_pii":        false,
 			}),
 		},
@@ -39,7 +37,6 @@ func TestCompanyPendoConnector(t *testing.T) {
 				disabled = true
 				base_url = "https://data.pendo.io"
 				integration_key = "nfqem74lptam5m"
-				audit_enabled = false
 				mask_pii = true
 			`),
 			Check: c.Check(map[string]any{
@@ -47,7 +44,6 @@ func TestCompanyPendoConnector(t *testing.T) {
 				"disabled":        true,
 				"base_url":        "https://data.pendo.io",
 				"integration_key": "nfqem74lptam5m",
-				"audit_enabled":   false,
 				"mask_pii":        true,
 			}),
 		},

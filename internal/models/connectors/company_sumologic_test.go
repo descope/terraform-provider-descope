@@ -17,7 +17,6 @@ func TestCompanySumoLogicConnector(t *testing.T) {
 		resource.TestStep{
 			Config: c.Config(`
 				http_source_url = "shhxfygq6qspm"
-				audit_enabled = true
 			`),
 			Check: c.Check(map[string]any{
 				"id":              testacc.AttributeIsSet,
@@ -25,7 +24,6 @@ func TestCompanySumoLogicConnector(t *testing.T) {
 				"description":     "",
 				"disabled":        false,
 				"http_source_url": "shhxfygq6qspm",
-				"audit_enabled":   true,
 			}),
 		},
 		// update the connector in place with changed field values
@@ -34,13 +32,11 @@ func TestCompanySumoLogicConnector(t *testing.T) {
 				description = "updated"
 				disabled = true
 				http_source_url = "kykx6dpdxusof"
-				audit_enabled = false
 			`),
 			Check: c.Check(map[string]any{
 				"description":     "updated",
 				"disabled":        true,
 				"http_source_url": "kykx6dpdxusof",
-				"audit_enabled":   false,
 			}),
 		},
 	)

@@ -24,7 +24,6 @@ func TestCompanyAWSS3Connector(t *testing.T) {
 				region = "y2l5fg"
 				bucket = "ywdzxd"
 				output_format = "json"
-				audit_enabled = true
 				mask_pii = false
 			`),
 			Check: c.Check(map[string]any{
@@ -40,7 +39,6 @@ func TestCompanyAWSS3Connector(t *testing.T) {
 				"region":            "y2l5fg",
 				"bucket":            "ywdzxd",
 				"output_format":     "json",
-				"audit_enabled":     true,
 				"mask_pii":          false,
 			}),
 		},
@@ -57,7 +55,6 @@ func TestCompanyAWSS3Connector(t *testing.T) {
 				region = "versrj"
 				bucket = "vmwzsv"
 				output_format = "json"
-				audit_enabled = false
 				mask_pii = true
 			`),
 			Check: c.Check(map[string]any{
@@ -71,7 +68,6 @@ func TestCompanyAWSS3Connector(t *testing.T) {
 				"region":            "versrj",
 				"bucket":            "vmwzsv",
 				"output_format":     "json",
-				"audit_enabled":     false,
 				"mask_pii":          true,
 			}),
 		},

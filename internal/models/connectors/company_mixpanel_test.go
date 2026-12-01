@@ -22,7 +22,6 @@ func TestCompanyMixpanelConnector(t *testing.T) {
 				service_account_username = "26hhhmmzsm"
 				service_account_secret = "xqbxbtxf"
 				eu_residency = false
-				audit_enabled = true
 				override_logs_prefix = true
 				logs_prefix = "descope."
 			`),
@@ -37,7 +36,6 @@ func TestCompanyMixpanelConnector(t *testing.T) {
 				"service_account_username": "26hhhmmzsm",
 				"service_account_secret":   "xqbxbtxf",
 				"eu_residency":             false,
-				"audit_enabled":            true,
 				"override_logs_prefix":     true,
 				"logs_prefix":              "descope.",
 			}),
@@ -53,7 +51,6 @@ func TestCompanyMixpanelConnector(t *testing.T) {
 				service_account_username = "rc5isoh6tk"
 				service_account_secret = "pjypj2j7"
 				eu_residency = true
-				audit_enabled = false
 				override_logs_prefix = true
 				logs_prefix = "descope."
 			`),
@@ -66,7 +63,6 @@ func TestCompanyMixpanelConnector(t *testing.T) {
 				"service_account_username": "rc5isoh6tk",
 				"service_account_secret":   "pjypj2j7",
 				"eu_residency":             true,
-				"audit_enabled":            false,
 				"override_logs_prefix":     true,
 				"logs_prefix":              "descope.",
 			}),

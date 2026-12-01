@@ -28,7 +28,6 @@ func TestCompanySnowflakeConnector(t *testing.T) {
 				schema = "PUBLIC"
 				audit_table = "DESCOPE_AUDIT_LOGS"
 				self_provision = true
-				audit_enabled = true
 				min_flush_interval_minutes = 23
 				mask_pii = false
 			`),
@@ -49,7 +48,6 @@ func TestCompanySnowflakeConnector(t *testing.T) {
 				"schema":                     "PUBLIC",
 				"audit_table":                "DESCOPE_AUDIT_LOGS",
 				"self_provision":             true,
-				"audit_enabled":              true,
 				"min_flush_interval_minutes": 23,
 				"mask_pii":                   false,
 			}),
@@ -71,7 +69,6 @@ func TestCompanySnowflakeConnector(t *testing.T) {
 				schema = "PUBLIC"
 				audit_table = "DESCOPE_AUDIT_LOGS"
 				self_provision = false
-				audit_enabled = true
 				min_flush_interval_minutes = 24
 				mask_pii = true
 			`),
@@ -90,7 +87,6 @@ func TestCompanySnowflakeConnector(t *testing.T) {
 				"schema":                     "PUBLIC",
 				"audit_table":                "DESCOPE_AUDIT_LOGS",
 				"self_provision":             false,
-				"audit_enabled":              true,
 				"min_flush_interval_minutes": 24,
 				"mask_pii":                   true,
 			}),

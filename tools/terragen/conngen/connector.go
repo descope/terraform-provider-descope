@@ -57,6 +57,9 @@ var excludedFields = map[string][]string{
 
 var companyExcludedFields = []string{"auditFilters", "troubleshootLogEnabled", "companyAuditsDisabled"}
 
+// The backend treats a missing auditEnabled as true, and a company connector exists only to stream audits.
+const companyAuditEnabledField = "auditEnabled"
+
 // The field types the generator models. A new template type must get support here and in the field attribute helpers, or be excluded.
 var supportedFieldTypes = []string{
 	FieldTypeString,
@@ -259,6 +262,11 @@ func (c *Connector) Prepare() {
 	c.expandSecretObjectFields()
 
 	for _, f := range c.Fields {
+		// the console hides this field for companies past the cutoff, while Terraform always shows it
+		if f.Name == "companyAuditsDisabled" {
+			f.Description += " Ignored for companies created on or after November 29, 2026, which stream company-level audit events only through the company audit connector."
+		}
+
 		// treat these types as regular string fields for now
 		if f.Type == "readonly-string" {
 			f.Type = FieldTypeString
@@ -375,6 +383,9 @@ func (c *Connector) excludeFields() []string {
 
 func (c *Connector) excludeCompanyFields() []string {
 	names := slices.Clone(companyExcludedFields)
+	if slices.ContainsFunc(c.Fields, func(f *Field) bool { return f.Name == companyAuditEnabledField }) {
+		names = append(names, c.dropCompanyAuditEnabled()...)
+	}
 	for {
 		before := len(c.Fields)
 		c.Fields = slices.DeleteFunc(c.Fields, func(f *Field) bool {
@@ -389,4 +400,25 @@ func (c *Connector) excludeCompanyFields() []string {
 			return names
 		}
 	}
+}
+
+// dropCompanyAuditEnabled removes auditEnabled, keeps the fields that apply when it is true without their dependency,
+// and drops the ones that apply only when it is false.
+func (c *Connector) dropCompanyAuditEnabled() []string {
+	names := []string{companyAuditEnabledField}
+	c.Fields = slices.DeleteFunc(c.Fields, func(f *Field) bool {
+		if f.Name == companyAuditEnabledField {
+			return true
+		}
+		if f.Dependency == nil || f.Dependency.Name != companyAuditEnabledField {
+			return false
+		}
+		if f.Dependency.Value == true {
+			f.Dependency = nil
+			return false
+		}
+		names = append(names, f.Name)
+		return true
+	})
+	return names
 }
