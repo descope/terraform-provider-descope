@@ -2026,6 +2026,41 @@ var docsDescoperTagRole = map[string]string{
 		"Must be one of: `admin`, `developer`, `support`, `auditor`.",
 }
 
+var docsDynamicRegistrationTemplate = map[string]string{
+	"project_id": "The ID of the project that this template belongs to. Changing this value will require the resource " +
+		"to be deleted and recreated.",
+	"name":        "The name of the dynamic registration template. Must not be empty.",
+	"description": "An optional description for the template. Defaults to an empty string if not provided.",
+	"login_page_url": "The login page URL that clients registered with this template send users to. Must be a valid URL, " +
+		"or an empty string to leave it unset.",
+	"session_settings": "The session settings for clients registered with this template. When `enabled` is `false` the clients " +
+		"use the project's session settings.",
+	"skip_consent_screen": "Whether clients registered with this template skip the user consent screen. Defaults to `false`.",
+	"force_add_all_authorization_info": "When enabled, all of the user's tenants, roles, and permissions will always be included in the " +
+		"tokens issued to clients registered with this template.",
+	"tags": "Labels for the clients registered with this template.",
+	"fallback_client_logo": "The logo to show for a registered client that doesn't provide its own, given as an image URL or a " +
+		"data URI.",
+	"created_time": "The time the template was created, as a Unix timestamp. This value is set by the server and is " +
+		"read-only.",
+}
+
+var docsDynamicregistrationtemplateSessionSettings = map[string]string{
+	"enabled": "Whether to override the project's session settings. When `false`, every other session setting is ignored " +
+		"and the project's session settings apply.",
+	"refresh_token_expiration": "The expiration duration for refresh tokens issued to registered clients. Set to `0 seconds` to use the " +
+		"project's refresh token expiration.",
+	"session_token_expiration": "The expiration duration for session tokens issued to registered clients. Must be between 3 minutes and " +
+		"30 days, or `0 seconds` to use the project's session token expiration.",
+	"key_session_token_expiration": "The expiration duration for access key session tokens. Set to `0 seconds` to use the project's value.",
+	"user_template_id":             "The ID of the JWT template to use for user JWTs issued to registered clients.",
+	"key_template_id":              "The ID of the JWT template to use for access key JWTs issued to registered clients.",
+	"enable_inactivity": "Whether a refresh token is rejected after it goes unused for `inactivity_time`, so the client must " +
+		"authorize again. Only applies when `enabled` is `true`, otherwise the project's session inactivity applies.",
+	"inactivity_time": "How long a registered client may stay unused before its refresh token is rejected. Must be set when " +
+		"`enable_inactivity` is `true`.",
+}
+
 var docsEmailTemplate = map[string]string{
 	"project_id": "The ID of the project that the email template belongs to. Changing this value will require the " +
 		"resource to be deleted and recreated.",

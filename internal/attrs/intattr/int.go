@@ -2,6 +2,7 @@ package intattr
 
 import (
 	"fmt"
+	"strconv"
 
 	"github.com/descope/terraform-provider-descope/internal/helpers"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -65,6 +66,8 @@ func Set(n *types.Int64, data map[string]any, key string) {
 		*n = Value(int64(v))
 	} else if v, ok := data[key].(int64); ok {
 		*n = Value(v)
+	} else if v, err := parseString(data[key]); err == nil {
+		*n = Value(v)
 	} else if n.IsUnknown() {
 		*n = Value(0)
 	}
@@ -78,6 +81,14 @@ func SetDefault(n *types.Int64, data map[string]any, key string, defaultValue in
 	} else if n.IsNull() || n.IsUnknown() {
 		*n = Value(defaultValue)
 	}
+}
+
+func parseString(value any) (int64, error) {
+	s, ok := value.(string)
+	if !ok {
+		return 0, fmt.Errorf("unexpected value of type %T", value)
+	}
+	return strconv.ParseInt(s, 10, 64)
 }
 
 func parseExtras(extras []any) (validators []validator.Int64, modifiers []planmodifier.Int64) {
