@@ -343,6 +343,8 @@ var docsAuthAccessRule = map[string]string{
 		"matches every authentication.",
 	"expire_time": "The time after which the rule is no longer evaluated, in seconds since the Unix epoch. " +
 		"Set to `0` for a rule that never expires.",
+	"created_time": "The time the rule was created, as a Unix timestamp. This value is set by the server and is " +
+		"read-only.",
 }
 
 var docsAuthAccessCondition = map[string]string{

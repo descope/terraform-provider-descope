@@ -25,6 +25,17 @@ func TestAuthAccessRule(t *testing.T) {
 		}
 		return nil
 	}
+	var createdTime string
+	captureCreatedTime := func(s string) error {
+		createdTime = s
+		return testacc.AttributeMatchesPattern(`^[1-9][0-9]*$`)(s)
+	}
+	sameCreatedTime := func(s string) error {
+		if s != createdTime {
+			return fmt.Errorf("expected created_time to be preserved as %s, got %s", createdTime, s)
+		}
+		return nil
+	}
 
 	testacc.RunWithDestroyCheck(t, "descope_auth_access_rule",
 		// create with defaults
@@ -39,6 +50,7 @@ func TestAuthAccessRule(t *testing.T) {
 				"effect":       "allow",
 				"conditions.#": 0,
 				"expire_time":  0,
+				"created_time": captureCreatedTime,
 			}),
 		},
 		// update every attribute in place
@@ -72,6 +84,7 @@ func TestAuthAccessRule(t *testing.T) {
 				"conditions.2.values.0": "a@example.com",
 				"conditions.3.operator": "notEqual",
 				"conditions.3.values.0": "{{jwtClaims.loginCountry}}",
+				"created_time":          sameCreatedTime,
 			}),
 		},
 		// match the request autonomous system number
