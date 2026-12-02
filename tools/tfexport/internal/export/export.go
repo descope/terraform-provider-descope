@@ -37,6 +37,11 @@ func ReadProject(ctx context.Context, client *infra.Client, projectID, only stri
 		warnings = append(warnings, warn.Lost("Failed to list auth access rules: %s", err.Error()))
 	}
 	instances = append(instances, authAccessRules...)
+	dynamicRegistrationTemplates, err := discover.DynamicRegistrationTemplates(ctx, client, projectID)
+	if err != nil {
+		warnings = append(warnings, warn.Lost("Failed to list dynamic registration templates: %s", err.Error()))
+	}
+	instances = append(instances, dynamicRegistrationTemplates...)
 	instances, resolveWarnings := discover.ResolveAuthorizationIDs(ctx, client, projectID, instances)
 	warnings = append(warnings, resolveWarnings...)
 

@@ -56,6 +56,22 @@ func AuthAccessRules(ctx context.Context, client *infra.Client, projectID string
 	return instances, nil
 }
 
+func DynamicRegistrationTemplates(ctx context.Context, client *infra.Client, projectID string) ([]Instance, error) {
+	data, err := client.Get(ctx, projectID, "/v1/mgmt/resource/dynamic-registration-templates/load", nil)
+	if err != nil {
+		return nil, err
+	}
+	var instances []Instance
+	for _, template := range anyObjectList(data["templates"]) {
+		id, _ := template["id"].(string)
+		name, _ := template["name"].(string)
+		if id != "" {
+			instances = append(instances, Instance{Resource: "descope_dynamic_registration_template", ID: id, Name: name})
+		}
+	}
+	return instances, nil
+}
+
 func ResolveAuthorizationIDs(ctx context.Context, client *infra.Client, projectID string, instances []Instance) (resolved []Instance, warnings []warn.Warning) {
 	live := map[string]map[string]string{}
 	for resource, load := range map[string]func() (map[string]string, error){
