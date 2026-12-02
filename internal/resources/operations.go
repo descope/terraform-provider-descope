@@ -112,7 +112,14 @@ func newSettingsResource[T any, M helpers.ResourceModel[T]](name string, sc sche
 // Returns a constructor for a standalone connector resource, used by the generated connectors.go registration
 // file. Connectors live on dedicated CRUD endpoints and are identified by a server-assigned id.
 func newConnectorResource[T any, M helpers.ResourceModel[T]](name, wireType string, sc schema.Schema) func() resource.Resource {
-	const path = "/v1/mgmt/connector"
+	return newConnectorResourceAt[T, M](name, wireType, "/v1/mgmt/connector", sc)
+}
+
+func newCompanyConnectorResource[T any, M helpers.ResourceModel[T]](name, wireType string, sc schema.Schema) func() resource.Resource {
+	return newConnectorResourceAt[T, M](name, wireType, "/v1/mgmt/company/audit/connector", sc)
+}
+
+func newConnectorResourceAt[T any, M helpers.ResourceModel[T]](name, wireType, path string, sc schema.Schema) func() resource.Resource {
 	return func() resource.Resource {
 		return newResource[T, M](name, sc, operations{
 			Create: func(ctx context.Context, c *infra.Client, projectID string, data map[string]any) (string, map[string]any, error) {
