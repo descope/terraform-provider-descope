@@ -2,8 +2,10 @@ package resources
 
 import (
 	"context"
+	"fmt"
 	"maps"
 
+	"github.com/descope/go-sdk/descope"
 	"github.com/descope/terraform-provider-descope/internal/infra"
 	"github.com/descope/terraform-provider-descope/internal/models/dynamicregistrationtemplate"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -12,10 +14,17 @@ import (
 func NewDynamicRegistrationTemplateResource() resource.Resource {
 	const path = "/v1/mgmt/resource/dynamic-registration-template"
 
+	notFound := func(err error) error {
+		if descope.AsError(err, "E074835") != nil {
+			return fmt.Errorf("%w: %w", infra.ErrNotFound, err)
+		}
+		return err
+	}
+
 	read := func(ctx context.Context, c *infra.Client, projectID, id string) (map[string]any, error) {
 		body, err := c.Get(ctx, projectID, path+"/load", map[string]string{"id": id})
 		if err != nil {
-			return nil, err
+			return nil, notFound(err)
 		}
 		return unwrapEntity(body, "template")
 	}
@@ -51,7 +60,7 @@ func NewDynamicRegistrationTemplateResource() resource.Resource {
 			return unwrapEntity(body, "template")
 		},
 		Delete: func(ctx context.Context, c *infra.Client, projectID, id string) error {
-			return c.Post(ctx, projectID, path+"/delete", map[string]any{"id": id})
+			return notFound(c.Post(ctx, projectID, path+"/delete", map[string]any{"id": id}))
 		},
 	})
 }
