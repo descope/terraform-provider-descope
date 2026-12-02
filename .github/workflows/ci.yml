@@ -55,6 +55,30 @@ jobs:
           fi
           exit "$cleanup_result"
 
+  company_acc_test:
+    name: Company Connector Acceptance Tests
+    runs-on: ubuntu-latest
+    concurrency:
+      group: company-connector-acc-test
+      cancel-in-progress: false
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Repo
+        uses: ./.github/actions/ci/setup
+      - name: Run Company Connector Acceptance Tests
+        shell: bash
+        env:
+          DESCOPE_MANAGEMENT_KEY: ${{ secrets.DESCOPE_COMPANY_TESTACC_MANAGEMENT_KEY }}
+          DESCOPE_BASE_URL: ${{ secrets.DESCOPE_BASE_URL }}
+          DESCOPE_USER_AGENT: ${{ secrets.DESCOPE_USER_AGENT }}
+          DESCOPE_TESTACC_THROTTLE: ${{ vars.DESCOPE_TESTACC_THROTTLE }}
+          DESCOPE_TESTACC_COMPANY_CONNECTORS: true
+          TF_ACC: 1
+        run: go test -v -run '^TestCompany.*Connector$' ./internal/models/connectors/
+
   lint:
     name: Run Linter
     runs-on: ubuntu-latest
