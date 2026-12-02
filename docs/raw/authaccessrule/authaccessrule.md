@@ -72,6 +72,36 @@ Set to `0` for a rule that never expires.
 
 
 
+created_time
+------------
+
+- Type: `int`
+
+The time the rule was created, as a Unix timestamp. This value is set by the server and is
+read-only.
+
+
+
+modified_time
+-------------
+
+- Type: `int`
+
+The time the rule was last modified, as a Unix timestamp. This value is set by the server and
+is read-only.
+
+
+
+evaluation_order
+----------------
+
+- Type: `int`
+
+The 1-based position of the rule in the evaluation order, which is set by the
+`descope_auth_access_policy` resource. This value is set by the server and is read-only.
+
+
+
 
 
 AuthAccessCondition

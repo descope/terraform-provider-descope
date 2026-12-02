@@ -30,7 +30,10 @@ Manages a single rule of the project's auth access policy. Rules are evaluated i
 
 ### Read-Only
 
+- `created_time` (Number) The time the rule was created, as a Unix timestamp. This value is set by the server and is read-only.
+- `evaluation_order` (Number) The 1-based position of the rule in the evaluation order, which is set by the `descope_auth_access_policy` resource. This value is set by the server and is read-only.
 - `id` (String) The ID of this resource.
+- `modified_time` (Number) The time the rule was last modified, as a Unix timestamp. This value is set by the server and is read-only.
 
 <a id="nestedatt--conditions"></a>
 ### Nested Schema for `conditions`

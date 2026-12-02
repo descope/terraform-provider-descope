@@ -23,25 +23,31 @@ var Schema = schema.Schema{
 }
 
 var AuthAccessRuleAttributes = map[string]schema.Attribute{
-	"id":          stringattr.Identifier(),
-	"project_id":  stringattr.Required(stringplanmodifier.RequiresReplace()),
-	"name":        stringattr.Default("", stringattr.StandardLenValidator),
-	"description": stringattr.Default(""),
-	"enabled":     boolattr.Default(true),
-	"effect":      stringattr.Required(stringvalidator.OneOf("allow", "block")),
-	"conditions":  listattr.Default[AuthAccessConditionModel](AuthAccessConditionAttributes, AuthAccessConditionValidator),
-	"expire_time": intattr.Default(0, int64validator.Between(0, math.MaxInt32)),
+	"id":               stringattr.Identifier(),
+	"project_id":       stringattr.Required(stringplanmodifier.RequiresReplace()),
+	"name":             stringattr.Default("", stringattr.StandardLenValidator),
+	"description":      stringattr.Default(""),
+	"enabled":          boolattr.Default(true),
+	"effect":           stringattr.Required(stringvalidator.OneOf("allow", "block")),
+	"conditions":       listattr.Default[AuthAccessConditionModel](AuthAccessConditionAttributes, AuthAccessConditionValidator),
+	"expire_time":      intattr.Default(0, int64validator.Between(0, math.MaxInt32)),
+	"created_time":     intattr.Generated(),
+	"modified_time":    intattr.Computed(),
+	"evaluation_order": intattr.Computed(),
 }
 
 type AuthAccessRuleModel struct {
-	ID          stringattr.Type                         `tfsdk:"id"`
-	ProjectID   stringattr.Type                         `tfsdk:"project_id"`
-	Name        stringattr.Type                         `tfsdk:"name"`
-	Description stringattr.Type                         `tfsdk:"description"`
-	Enabled     boolattr.Type                           `tfsdk:"enabled"`
-	Effect      stringattr.Type                         `tfsdk:"effect"`
-	Conditions  listattr.Type[AuthAccessConditionModel] `tfsdk:"conditions"`
-	ExpireTime  intattr.Type                            `tfsdk:"expire_time"`
+	ID              stringattr.Type                         `tfsdk:"id"`
+	ProjectID       stringattr.Type                         `tfsdk:"project_id"`
+	Name            stringattr.Type                         `tfsdk:"name"`
+	Description     stringattr.Type                         `tfsdk:"description"`
+	Enabled         boolattr.Type                           `tfsdk:"enabled"`
+	Effect          stringattr.Type                         `tfsdk:"effect"`
+	Conditions      listattr.Type[AuthAccessConditionModel] `tfsdk:"conditions"`
+	ExpireTime      intattr.Type                            `tfsdk:"expire_time"`
+	CreatedTime     intattr.Type                            `tfsdk:"created_time"`
+	ModifiedTime    intattr.Type                            `tfsdk:"modified_time"`
+	EvaluationOrder intattr.Type                            `tfsdk:"evaluation_order"`
 }
 
 func (m *AuthAccessRuleModel) Values(h *helpers.Handler) map[string]any {
@@ -62,6 +68,9 @@ func (m *AuthAccessRuleModel) SetValues(h *helpers.Handler, data map[string]any)
 	stringattr.Set(&m.Effect, data, "effect")
 	listattr.Set(&m.Conditions, data, "conditions", h)
 	intattr.Set(&m.ExpireTime, data, "expireTime")
+	intattr.Set(&m.CreatedTime, data, "createdTime")
+	intattr.Set(&m.ModifiedTime, data, "modifiedTime")
+	intattr.Set(&m.EvaluationOrder, data, "evaluationOrder")
 }
 
 func (m *AuthAccessRuleModel) GetID() stringattr.Type {
