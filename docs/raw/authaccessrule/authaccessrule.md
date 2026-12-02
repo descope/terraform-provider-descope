@@ -72,6 +72,16 @@ Set to `0` for a rule that never expires.
 
 
 
+created_time
+------------
+
+- Type: `int`
+
+The time the rule was created, in seconds since the Unix epoch. This value is set by the server
+and is read-only.
+
+
+
 
 
 AuthAccessCondition

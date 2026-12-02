@@ -30,6 +30,7 @@ Manages a single rule of the project's auth access policy. Rules are evaluated i
 
 ### Read-Only
 
+- `created_time` (Number) The time the rule was created, in seconds since the Unix epoch. This value is set by the server and is read-only.
 - `id` (String) The ID of this resource.
 
 <a id="nestedatt--conditions"></a>
