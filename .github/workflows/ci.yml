@@ -29,7 +29,7 @@ jobs:
     name: Acceptance Tests
     runs-on: ubuntu-latest
     concurrency:
-      group: acc-tests-sandbox
+      group: ${{ github.event.pull_request.head.repo.fork && format('acc-tests-fork-{0}', github.event.pull_request.number) || 'acc-tests-sandbox' }}
       cancel-in-progress: false
     steps:
       - name: Checkout Code
@@ -51,19 +51,19 @@ jobs:
           DESCOPE_TESTACC_LICENSED: ${{ vars.DESCOPE_TESTACC_LICENSED }}
           DESCOPE_TESTACC_PREFIX: testacc-gh-${{ github.run_id }}
           TF_ACC: 1
+        run: go test -v ./...
+      - name: Delete Acceptance Test Projects
+        if: always()
+        shell: bash
+        env:
+          DESCOPE_MANAGEMENT_KEY: ${{ secrets.DESCOPE_MANAGEMENT_KEY }}
+          DESCOPE_BASE_URL: ${{ secrets.DESCOPE_BASE_URL }}
+          DESCOPE_USER_AGENT: ${{ secrets.DESCOPE_USER_AGENT }}
+          DESCOPE_TESTACC_PREFIX: testacc-gh-${{ github.run_id }}
         run: |
-          echo "Running acceptance tests"
-          set +e
-          go test -v ./...
-          result=$?
           descope project list --json |
             jq -r --arg prefix "${DESCOPE_TESTACC_PREFIX}-" '.projects[]? | select(.name | startswith($prefix)) | .id' |
             xargs -r -I {} descope project delete {} --force
-          cleanup_result=$?
-          if [ "$result" -ne 0 ]; then
-            exit "$result"
-          fi
-          exit "$cleanup_result"
 
   lint:
     name: Run Linter
