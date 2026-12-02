@@ -2026,6 +2026,31 @@ var docsDescoperTagRole = map[string]string{
 		"Must be one of: `admin`, `developer`, `support`, `auditor`.",
 }
 
+var docsDynamicRegistrationTemplate = map[string]string{
+	"project_id": "The ID of the project that this dynamic registration template belongs to. Changing this value will require " +
+		"the resource to be deleted and recreated.",
+	"name":                             "Name of the dynamic registration template.",
+	"description":                      "Description of the dynamic registration template.",
+	"login_page_url":                   "The URL of the login page that dynamically registered clients send users to.",
+	"session_settings":                 "Session settings for the clients that are dynamically registered with this template.",
+	"skip_consent_screen":              "Whether dynamically registered clients skip the user consent screen.",
+	"force_add_all_authorization_info": "Whether to always add all of the user's authorization information to the tokens issued to dynamically registered clients.",
+	"tags":                             "A set of tags for the dynamic registration template.",
+	"fallback_client_logo":             "The logo shown for a dynamically registered client that doesn't provide one, as a URL or an inline image data URI.",
+	"created_time":                     "The time the dynamic registration template was created, in seconds since the Unix epoch.",
+}
+
+var docsDynamicregistrationtemplateSessionSettings = map[string]string{
+	"enabled":                      "Whether to override the project's session settings for dynamically registered clients.",
+	"refresh_token_expiration":     "The expiration duration for refresh tokens issued to dynamically registered clients.",
+	"session_token_expiration":     "The expiration duration for session tokens issued to dynamically registered clients. Must be between 3 minutes and 30 days.",
+	"key_session_token_expiration": "The expiration duration for access key session tokens issued to dynamically registered clients.",
+	"user_template_id":             "The ID of the JWT template to use for user JWTs issued to dynamically registered clients.",
+	"key_template_id":              "The ID of the JWT template to use for access key JWTs issued to dynamically registered clients.",
+	"enable_inactivity":            "Whether a refresh token that goes unused for the `inactivity_time` duration is rejected, requiring the client to authorize again. Only applies when `enabled` is `true`.",
+	"inactivity_time":              "How long a dynamically registered client may stay unused before its refresh token is rejected, when `enable_inactivity` is `true`. Must be longer than the session token expiration.",
+}
+
 var docsEmailTemplate = map[string]string{
 	"project_id": "The ID of the project that the email template belongs to. Changing this value will require the " +
 		"resource to be deleted and recreated.",

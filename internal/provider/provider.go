@@ -160,6 +160,7 @@ func (p *descopeProvider) Resources(_ context.Context) []func() resource.Resourc
 		resources.NewAuthAccessRuleResource,
 		resources.NewAuthAccessPolicyResource,
 		resources.NewJWTTemplateResource,
+		resources.NewDynamicRegistrationTemplateResource,
 		resources.NewFlowResource,
 		resources.NewStylesResource,
 		resources.NewWidgetResource,

@@ -190,6 +190,10 @@ func JWTTemplate(t *testing.T) *Resource {
 	return newResource(t, "jwt_template")
 }
 
+func DynamicRegistrationTemplate(t *testing.T) *Resource {
+	return newResource(t, "dynamic_registration_template")
+}
+
 func EmailTemplate(t *testing.T) *Resource {
 	return newResource(t, "email_template")
 }

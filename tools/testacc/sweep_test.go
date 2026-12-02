@@ -37,6 +37,7 @@ var sweepTargets = []sweepTarget{
 	{name: "role", list: listWithGet("/v1/mgmt/role/all", "roles"), delete: deleteByField("/v1/mgmt/role/delete", "name")},
 	{name: "permission", list: listWithGet("/v1/mgmt/permission/all", "permissions"), delete: deleteByField("/v1/mgmt/permission/delete", "name")},
 	{name: "jwt_template", list: listWithPost("/v1/mgmt/jwt/templates/list", "templates"), delete: deleteByField("/v1/mgmt/jwt/templates/delete", "id")},
+	{name: "dynamic_registration_template", list: listWithGet("/v1/mgmt/resource/dynamic-registration-templates/load", "templates"), delete: deleteByField("/v1/mgmt/resource/dynamic-registration-template/delete", "id")},
 	{name: "access_key", list: listWithPost("/v1/mgmt/accesskey/search", "keys"), delete: deleteInfraEntity("access_key")},
 	{name: "outbound_app", list: listWithGet("/v1/mgmt/outbound/apps", "apps"), delete: deleteByField("/v1/mgmt/outbound/app/delete", "id")},
 	{name: "auth_access_rule", list: listWithGet("/v1/mgmt/authaccess/rule/all", "rules"), delete: deleteByQuery("/v1/mgmt/authaccess/rule", "id")},
