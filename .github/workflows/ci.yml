@@ -2,6 +2,13 @@ name: CI
 
 on:
   push:
+    branches:
+      - main
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -21,6 +28,9 @@ jobs:
   acc_test:
     name: Acceptance Tests
     runs-on: ubuntu-latest
+    concurrency:
+      group: acc-tests-sandbox
+      cancel-in-progress: false
     steps:
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
