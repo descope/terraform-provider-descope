@@ -71,7 +71,7 @@ jobs:
       - name: Run Company Connector Acceptance Tests
         shell: bash
         env:
-          DESCOPE_MANAGEMENT_KEY: ${{ secrets.DESCOPE_COMPANY_TESTACC_MANAGEMENT_KEY }}
+          DESCOPE_MANAGEMENT_KEY: ${{ secrets.DESCOPE_MANAGEMENT_KEY }}
           DESCOPE_BASE_URL: ${{ secrets.DESCOPE_BASE_URL }}
           DESCOPE_USER_AGENT: ${{ secrets.DESCOPE_USER_AGENT }}
           DESCOPE_TESTACC_THROTTLE: ${{ vars.DESCOPE_TESTACC_THROTTLE }}
