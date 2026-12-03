@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -35,6 +36,7 @@ var InboundAppAttributes = map[string]schema.Attribute{
 	"attributes_scopes":                listattr.Default[ApplicationScopeModel](ApplicationScopeAttributes),
 	"connections_scopes":               listattr.Default[ApplicationScopeModel](ApplicationScopeAttributes),
 	"session_settings":                 objattr.Optional[SessionSettingsModel](SessionSettingsAttributes),
+	"token_hook_settings":              objattr.Optional[TokenHookSettingsModel](TokenHookSettingsAttributes, TokenHookSettingsValidator, objectplanmodifier.UseStateForUnknown()),
 	"audience_whitelist":               strsetattr.Default(),
 	"force_add_all_authorization_info": boolattr.Default(false),
 	"force_dpop":                       boolattr.Default(false),
@@ -75,6 +77,7 @@ type InboundAppModel struct {
 	AttributesScopes             listattr.Type[ApplicationScopeModel]        `tfsdk:"attributes_scopes"`
 	ConnectionsScopes            listattr.Type[ApplicationScopeModel]        `tfsdk:"connections_scopes"`
 	SessionSettings              objattr.Type[SessionSettingsModel]          `tfsdk:"session_settings"`
+	TokenHookSettings            objattr.Type[TokenHookSettingsModel]        `tfsdk:"token_hook_settings"`
 	AudienceWhitelist            strsetattr.Type                             `tfsdk:"audience_whitelist"`
 	ForceAddAllAuthorizationInfo boolattr.Type                               `tfsdk:"force_add_all_authorization_info"`
 	ForceDpop                    boolattr.Type                               `tfsdk:"force_dpop"`
@@ -109,6 +112,7 @@ func (m *InboundAppModel) Values(h *helpers.Handler) map[string]any {
 	listattr.Get(m.AttributesScopes, data, "attributesScopes", h)
 	listattr.Get(m.ConnectionsScopes, data, "connectionsScopes", h)
 	objattr.Get(m.SessionSettings, data, "sessionSettings", h)
+	objattr.Get(m.TokenHookSettings, data, "tokenHookSettings", h)
 	strsetattr.Get(m.AudienceWhitelist, data, "audienceWhitelist", h)
 	boolattr.Get(m.ForceAddAllAuthorizationInfo, data, "forceAddAllAuthorizationInfo")
 	boolattr.Get(m.ForceDpop, data, "forceDpop")
@@ -143,6 +147,9 @@ func (m *InboundAppModel) SetValues(h *helpers.Handler, data map[string]any) {
 	listattr.Set(&m.AttributesScopes, data, "attributesScopes", h)
 	listattr.Set(&m.ConnectionsScopes, data, "connectionsScopes", h)
 	objattr.Set(&m.SessionSettings, data, "sessionSettings", h)
+	if data["tokenHookSettings"] != nil || !isRemovedTokenHook(m.TokenHookSettings, h) {
+		objattr.Set(&m.TokenHookSettings, data, "tokenHookSettings", h, objattr.AlwaysSetAttributeValue)
+	}
 	strsetattr.Set(&m.AudienceWhitelist, data, "audienceWhitelist", h)
 	boolattr.Set(&m.ForceAddAllAuthorizationInfo, data, "forceAddAllAuthorizationInfo")
 	boolattr.Set(&m.ForceDpop, data, "forceDpop")
