@@ -16,7 +16,7 @@ import (
 var TokenHookSettingsValidator = objattr.NewValidator[TokenHookSettingsModel]("must name the grants for a flow, and nothing else without one")
 
 var TokenHookSettingsAttributes = map[string]schema.Attribute{
-	"flow_id":    stringattr.Required(),
+	"flow_id":    schema.StringAttribute{Required: true},
 	"grants":     strsetattr.Default(stringvalidator.OneOf("client_credentials", "token_exchange", "jwt_bearer", "refresh_token")),
 	"timeout_ms": intattr.Default(0, int64validator.Between(0, 5000)),
 	"fail_open":  boolattr.Default(false),

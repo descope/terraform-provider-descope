@@ -12,6 +12,10 @@ import (
 	"github.com/descope/terraform-provider-descope/internal/models/inboundapp"
 	"github.com/descope/terraform-provider-descope/tools/testacc"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/defaults"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -48,6 +52,32 @@ func TestInboundAppTokenHookValidation(t *testing.T) {
 			t.Errorf("expected unknown grants to pass validation, got %v", diags)
 		}
 	})
+}
+
+func TestInboundAppTokenHookEmptyFlowID(t *testing.T) {
+	attr, ok := inboundapp.TokenHookSettingsAttributes["flow_id"].(schema.StringAttribute)
+	if !ok {
+		t.Fatalf("expected flow_id to be a string attribute")
+	}
+	resp := &validator.StringResponse{}
+	for _, v := range attr.Validators {
+		v.ValidateString(context.Background(), validator.StringRequest{Path: path.Root("flow_id"), ConfigValue: types.StringValue("")}, resp)
+	}
+	if resp.Diagnostics.HasError() {
+		t.Errorf("expected an empty flow_id to be accepted, got %v", resp.Diagnostics)
+	}
+}
+
+func TestInboundAppTokenHookOmitted(t *testing.T) {
+	attr, ok := inboundapp.InboundAppAttributes["token_hook_settings"].(schema.SingleNestedAttribute)
+	if !ok {
+		t.Fatalf("expected token_hook_settings to be a single nested attribute")
+	}
+	resp := &defaults.ObjectResponse{}
+	attr.Default.DefaultObject(context.Background(), defaults.ObjectRequest{}, resp)
+	if !resp.PlanValue.IsNull() {
+		t.Errorf("expected omitted token hook settings to be planned as null, got %v", resp.PlanValue)
+	}
 }
 
 func TestInboundAppTokenHookValues(t *testing.T) {
@@ -119,6 +149,17 @@ func TestInboundAppTokenHookConfigValidation(t *testing.T) {
 			`),
 			ExpectError: regexp.MustCompile(`grants field requires at least one entry`),
 		},
+		// An empty flow_id is accepted, as it removes the hook
+		resource.TestStep{
+			PlanOnly:           true,
+			ExpectNonEmptyPlan: true,
+			Config: p.Config() + a.Config(`
+				project_id = `+p.Path()+`.id
+				token_hook_settings = {
+					flow_id = ""
+				}
+			`),
+		},
 		// Only the grants a hook can run on are accepted
 		resource.TestStep{
 			PlanOnly: true,
@@ -129,7 +170,7 @@ func TestInboundAppTokenHookConfigValidation(t *testing.T) {
 					grants  = ["authorization_code"]
 				}
 			`),
-			ExpectError: regexp.MustCompile(`value must be one of`),
+			ExpectError: regexp.MustCompile(`(?s)value must\s+be one of`),
 		},
 		// The timeout is capped at 5 seconds
 		resource.TestStep{

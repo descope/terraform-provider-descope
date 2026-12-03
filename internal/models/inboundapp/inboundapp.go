@@ -35,7 +35,7 @@ var InboundAppAttributes = map[string]schema.Attribute{
 	"attributes_scopes":                listattr.Default[ApplicationScopeModel](ApplicationScopeAttributes),
 	"connections_scopes":               listattr.Default[ApplicationScopeModel](ApplicationScopeAttributes),
 	"session_settings":                 objattr.Optional[SessionSettingsModel](SessionSettingsAttributes),
-	"token_hook_settings":              objattr.Optional[TokenHookSettingsModel](TokenHookSettingsAttributes, TokenHookSettingsValidator),
+	"token_hook_settings":              objattr.Default[TokenHookSettingsModel](nil, TokenHookSettingsAttributes, TokenHookSettingsValidator),
 	"audience_whitelist":               strsetattr.Default(),
 	"force_add_all_authorization_info": boolattr.Default(false),
 	"force_dpop":                       boolattr.Default(false),
