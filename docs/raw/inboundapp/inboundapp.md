@@ -111,6 +111,18 @@ Custom session management settings for this inbound app, overriding the project 
 
 
 
+token_hook_settings
+-------------------
+
+- Type: `object` of `inboundapp.TokenHookSettings`
+
+A management flow that runs every time the token endpoint is about to issue an access token for this
+app, and can add claims to the token, remove claims from it, or reject the request. Available only when
+enabled for the project by Descope, and saving a hook otherwise fails. When omitted, the current setting
+is kept. To remove the hook, set `flow_id` to an empty string and leave the other fields unset.
+
+
+
 audience_whitelist
 ------------------
 

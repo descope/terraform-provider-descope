@@ -170,6 +170,7 @@ func InjectModels() {
 	inject(inboundapp.InboundAppAttributes, docsInboundApp)
 	inject(inboundapp.ScopeClaimMappingAttributes, docsScopeClaimMapping)
 	inject(inboundapp.SessionSettingsAttributes, docsInboundappSessionSettings)
+	inject(inboundapp.TokenHookSettingsAttributes, docsTokenHookSettings)
 	inject(inboundapp.WorkloadClientAssertionAttributes, docsWorkloadClientAssertion)
 	inject(jwttemplate.JWTTemplateAttributes, docsJWTTemplate)
 	inject(list.ListAttributes, docsList)
