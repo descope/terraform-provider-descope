@@ -14,8 +14,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/defaults"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -68,15 +69,65 @@ func TestInboundAppTokenHookEmptyFlowID(t *testing.T) {
 	}
 }
 
-func TestInboundAppTokenHookOmitted(t *testing.T) {
+func TestInboundAppTokenHookOmittedPlan(t *testing.T) {
+	ctx := context.Background()
 	attr, ok := inboundapp.InboundAppAttributes["token_hook_settings"].(schema.SingleNestedAttribute)
 	if !ok {
 		t.Fatalf("expected token_hook_settings to be a single nested attribute")
 	}
-	resp := &defaults.ObjectResponse{}
-	attr.Default.DefaultObject(context.Background(), defaults.ObjectRequest{}, resp)
-	if !resp.PlanValue.IsNull() {
-		t.Errorf("expected omitted token hook settings to be planned as null, got %v", resp.PlanValue)
+	objType, ok := inboundapp.Schema.Type().TerraformType(ctx).(tftypes.Object)
+	if !ok {
+		t.Fatalf("expected the inbound app schema to be an object")
+	}
+	values := map[string]tftypes.Value{}
+	for name, typ := range objType.AttributeTypes {
+		values[name] = tftypes.NewValue(typ, nil)
+	}
+	existing := tfsdk.State{Schema: inboundapp.Schema, Raw: tftypes.NewValue(objType, values)}
+	stored := objattr.Value(newTokenHook("token-hook", []string{"jwt_bearer"}, 0, false)).ObjectValue
+	testCases := []struct {
+		name     string
+		state    tfsdk.State
+		value    types.Object
+		expected string
+	}{
+		{"no stored hook plans null", existing, types.ObjectNull(stored.AttributeTypes(ctx)), "null"},
+		{"stored hook is kept", existing, stored, "known"},
+		{"create leaves it to the server", tfsdk.State{Schema: inboundapp.Schema, Raw: tftypes.NewValue(objType, nil)}, types.ObjectNull(stored.AttributeTypes(ctx)), "unknown"},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			req := planmodifier.ObjectRequest{State: tc.state, StateValue: tc.value, PlanValue: types.ObjectUnknown(stored.AttributeTypes(ctx)), ConfigValue: types.ObjectNull(stored.AttributeTypes(ctx))}
+			resp := &planmodifier.ObjectResponse{PlanValue: req.PlanValue}
+			for _, m := range attr.PlanModifiers {
+				req.PlanValue = resp.PlanValue
+				m.PlanModifyObject(ctx, req, resp)
+			}
+			got := "known"
+			if resp.PlanValue.IsNull() {
+				got = "null"
+			} else if resp.PlanValue.IsUnknown() {
+				got = "unknown"
+			}
+			if got != tc.expected {
+				t.Errorf("expected an omitted hook to be planned as %s, got %v", tc.expected, resp.PlanValue)
+			}
+		})
+	}
+}
+
+func TestInboundAppTokenHookReadBack(t *testing.T) {
+	h := helpers.NewHandler(context.Background(), &diag.Diagnostics{})
+	m := newInboundAppModel(t, tftypes.NewValue(tftypes.String, "confidential"))
+	m.SetValues(h, map[string]any{"tokenHookSettings": map[string]any{"flowId": "token-hook", "grants": []any{"jwt_bearer"}}})
+	if hook := toTokenHook(t, m.TokenHookSettings); hook.FlowID.ValueString() != "token-hook" {
+		t.Errorf("expected a hook set outside Terraform to be read into a null state, got %v", m.TokenHookSettings)
+	}
+
+	m = newInboundAppModel(t, tftypes.NewValue(tftypes.String, "confidential"))
+	m.SetValues(h, map[string]any{})
+	if !m.TokenHookSettings.IsNull() {
+		t.Errorf("expected an app without a hook to keep a null state, got %v", m.TokenHookSettings)
 	}
 }
 
