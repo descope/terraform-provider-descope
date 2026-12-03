@@ -83,6 +83,7 @@ jobs:
           DESCOPE_TESTACC_COMPANY_CONNECTORS: true
           TF_ACC: 1
         run: go test -v -count 1 -timeout 20m -run '^TestCompanyDatadogConnector$' ./internal/models/connectors/
+      # A company has one company connector, so one left by a cancelled or failed run would block every later run
       - name: Delete Leftover Company Connectors
         if: always()
         shell: bash
