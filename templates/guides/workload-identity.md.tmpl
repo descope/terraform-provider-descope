@@ -26,8 +26,9 @@ In [Company Settings](https://app.descope.com/settings/company), create a manage
   discovered from `<issuer>/.well-known/openid-configuration`, so the issuer must be publicly reachable.
 - **Allowed Subjects** - Regular expressions matched against the whole `sub` claim. Only tokens whose subject matches
   one of them are accepted. Patterns that would match any subject are rejected.
-- **Max Token Timeout** - The longest token lifetime the key accepts, between 1 and 15 minutes. Tokens issued with a
-  longer lifetime are rejected.
+- **Max Token Timeout** - The longest token lifetime the key accepts, between 1 and 15 minutes by default. Tokens
+  issued with a longer lifetime are rejected. If your identity provider issues longer-lived tokens, contact Descope
+  support to allow up to 1 hour. The value is at most 900 in either unit, so enter 1 hour as 60 minutes.
 - **Roles** - The same roles as any other management key, for example project roles on the projects your
   configuration manages.
 
