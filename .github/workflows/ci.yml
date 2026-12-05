@@ -65,6 +65,39 @@ jobs:
             jq -r --arg prefix "${DESCOPE_TESTACC_PREFIX}-" '.projects[]? | select(.name | startswith($prefix)) | .id' |
             xargs -r -I {} descope project delete {} --force
 
+  company_acc_test:
+    name: Company Connector Acceptance Tests
+    runs-on: ubuntu-latest
+    concurrency:
+      group: company-connector-acc-test
+      cancel-in-progress: false
+    env:
+      DESCOPE_MANAGEMENT_KEY: ${{ secrets.DESCOPE_MANAGEMENT_KEY }}
+      DESCOPE_BASE_URL: ${{ secrets.DESCOPE_BASE_URL }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Repo
+        uses: ./.github/actions/ci/setup
+      - name: Run Company Connector Acceptance Tests
+        shell: bash
+        env:
+          DESCOPE_USER_AGENT: ${{ secrets.DESCOPE_USER_AGENT }}
+          DESCOPE_TESTACC_THROTTLE: ${{ vars.DESCOPE_TESTACC_THROTTLE }}
+          DESCOPE_TESTACC_COMPANY_CONNECTORS: true
+          TF_ACC: 1
+        run: go test -v -count 1 -timeout 20m -run '^TestCompanyDatadogConnector$' ./internal/models/connectors/
+      # A company has one company connector, so one left by a cancelled or failed run would block every later run
+      - name: Delete Leftover Company Connectors
+        if: always()
+        shell: bash
+        run: |
+          curl -fsS -H "Authorization: Bearer ${DESCOPE_MANAGEMENT_KEY}" "${DESCOPE_BASE_URL}/v1/mgmt/company/audit/connectors" |
+            jq -r '.connectors[]? | select(.name | startswith("testacc-")) | .id' |
+            xargs -r -I {} curl -fsS -X DELETE -H "Authorization: Bearer ${DESCOPE_MANAGEMENT_KEY}" "${DESCOPE_BASE_URL}/v1/mgmt/company/audit/connector?id={}"
+
   lint:
     name: Run Linter
     runs-on: ubuntu-latest
