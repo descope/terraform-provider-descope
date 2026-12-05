@@ -82,6 +82,7 @@ resource "descope_inbound_app" "partner_backend" {
 - `session_settings` (Attributes) Custom session management settings for this inbound app, overriding the project defaults. (see [below for nested schema](#nestedatt--session_settings))
 - `tags` (Set of String) Labels for this inbound app, matched by policy rules through `client.tags` conditions. Up to 100 tags, each up to 100 bytes. Setting this replaces any tags set elsewhere, such as in the console.
 - `token_exchange_disabled` (Boolean) Disables the `urn:ietf:params:oauth:grant-type:token-exchange` grant type for this inbound app. When omitted, the current setting is kept, and a new app has the grant type enabled.
+- `token_hook_settings` (Attributes) A management flow that runs every time the token endpoint is about to issue an access token for this app, and can add claims to the token, remove claims from it, or reject the request. Available only when enabled for the project by Descope, and saving a hook otherwise fails. When omitted, the current setting is kept. To remove the hook, set `flow_id` to an empty string and leave the other fields unset. (see [below for nested schema](#nestedatt--token_hook_settings))
 - `workload_client_assertions` (Attributes List) The workload identity issuers this app trusts, each a SPIFFE trust domain or an OIDC issuer together with the workload subjects it accepts. Required to have at least one entry when `client_auth_method` is `workloadIdentity`. (see [below for nested schema](#nestedatt--workload_client_assertions))
 
 ### Read-Only
@@ -170,6 +171,20 @@ Optional:
 - `refresh_token_expiration` (String) The expiration duration for refresh tokens issued to this inbound app.
 - `session_token_expiration` (String) The expiration duration for session tokens issued to this inbound app.
 - `user_template_id` (String) The ID of the JWT template to use for user JWTs issued to this inbound app.
+
+
+<a id="nestedatt--token_hook_settings"></a>
+### Nested Schema for `token_hook_settings`
+
+Required:
+
+- `flow_id` (String) The ID of an enabled management flow in the same project that runs before the access token is issued. An empty string removes the hook.
+
+Optional:
+
+- `fail_open` (Boolean) Whether to issue the token without the hook's changes when the flow fails or times out. By default the token request fails instead. A request the flow rejects always fails.
+- `grants` (Set of String) The grant types the hook runs on, one or more of `client_credentials`, `token_exchange`, `jwt_bearer` and `refresh_token`. Required to have at least one entry when `flow_id` is set. Tokens issued by the authorization code, device code and CIBA grant types never run the hook.
+- `timeout_ms` (Number) How long the token request waits for the flow, in milliseconds, up to `5000`. The default value `0` waits for 2000 milliseconds.
 
 
 <a id="nestedatt--workload_client_assertions"></a>

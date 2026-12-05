@@ -2105,6 +2105,10 @@ var docsInboundApp = map[string]string{
 	"connections_scopes": "A list of connection scopes that the inbound app can request. Connection scopes provide the app with " +
 		"the ability to access external tokens based on the mapped scopes.",
 	"session_settings": "Custom session management settings for this inbound app, overriding the project defaults.",
+	"token_hook_settings": "A management flow that runs every time the token endpoint is about to issue an access token for this " +
+		"app, and can add claims to the token, remove claims from it, or reject the request. Available only when " +
+		"enabled for the project by Descope, and saving a hook otherwise fails. When omitted, the current setting " +
+		"is kept. To remove the hook, set `flow_id` to an empty string and leave the other fields unset.",
 	"audience_whitelist": "A set of allowed custom `aud` claim values that the inbound app can request via the `resource` " +
 		"parameter, per RFC 8707.",
 	"force_add_all_authorization_info": "When enabled, all of the user's tenants, roles, and permissions will always be included in issued tokens.",
@@ -2183,6 +2187,18 @@ var docsInboundappSessionSettings = map[string]string{
 	"key_session_token_expiration": "The expiration duration for access key session tokens. Must be between 3 minutes and one month.",
 	"user_template_id":             "The ID of the JWT template to use for user JWTs issued to this inbound app.",
 	"key_template_id":              "The ID of the JWT template to use for access key JWTs issued to this inbound app.",
+}
+
+var docsTokenHookSettings = map[string]string{
+	"flow_id": "The ID of an enabled management flow in the same project that runs before the access token is issued. " +
+		"An empty string removes the hook.",
+	"grants": "The grant types the hook runs on, one or more of `client_credentials`, `token_exchange`, `jwt_bearer` " +
+		"and `refresh_token`. Required to have at least one entry when `flow_id` is set. Tokens issued by the " +
+		"authorization code, device code and CIBA grant types never run the hook.",
+	"timeout_ms": "How long the token request waits for the flow, in milliseconds, up to `5000`. The default value `0` " +
+		"waits for 2000 milliseconds.",
+	"fail_open": "Whether to issue the token without the hook's changes when the flow fails or times out. By default the " +
+		"token request fails instead. A request the flow rejects always fails.",
 }
 
 var docsWorkloadClientAssertion = map[string]string{
