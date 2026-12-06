@@ -2541,6 +2541,14 @@ var docsMagicLinkSettings = map[string]string{
 		"its `method` set to `magiclink`. An empty value (the default) selects the built-in System template.",
 }
 
+var docsNOTPSettings = map[string]string{
+	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
+		"to be deleted and recreated.",
+	"disabled": "Setting this to `true` will disallow using NOTP (WhatsApp) authentication directly via API and SDK " +
+		"calls. Note that this does not affect authentication flows that are configured to use NOTP.",
+	"expiration_time": "How long the NOTP request remains valid before it expires.",
+}
+
 var docsOAuthSettings = map[string]string{
 	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
 		"to be deleted and recreated.",
@@ -2680,6 +2688,13 @@ var docsProjectSettings = map[string]string{
 		"`openssl rand -base64 48`. Requires vanity domains to be enabled on the company license. This value " +
 		"is write-only and never read back from the server. Removing it from the configuration keeps the " +
 		"stored secret, set it to an empty string to clear it.",
+}
+
+var docsPushSettings = map[string]string{
+	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
+		"to be deleted and recreated.",
+	"disabled": "Setting this to `true` will disallow using push authentication directly via API and SDK calls. Note " +
+		"that this does not affect authentication flows that are configured to use push authentication.",
 }
 
 var docsSettingsSessionSettings = map[string]string{
