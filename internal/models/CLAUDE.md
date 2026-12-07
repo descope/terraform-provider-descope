@@ -218,12 +218,6 @@ and another for the unit string with a `Unit` suffix added to the JSON key:
 durationattr.Get(m.RefreshTokenExpiration, data, "refreshTokenExpiration")
 ```
 
-### 64-bit Integers
-
-Endpoints served through the gRPC gateway send `int64` fields as quoted strings (protobuf's JSON mapping), while the
-`intattr` setters only read JSON numbers. For such a field, make the shared `intattr` setters parse a numeric string
-too, with a unit test there, rather than converting it in one model.
-
 ### Conditional Serialization
 
 Use the `GetNot` or custom logic for inverted values:
