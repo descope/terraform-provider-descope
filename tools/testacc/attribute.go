@@ -1,10 +1,16 @@
 package testacc
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"regexp"
 	"strings"
+	"sync"
+
+	"github.com/descope/terraform-provider-descope/internal/provider"
+	fwresource "github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
 var AttributeIsSet = struct{ int }{1}
@@ -56,4 +62,51 @@ func convertJSON(s string) (string, error) {
 		return "", fmt.Errorf("failed to marshal JSON attribute value: %s", err.Error())
 	}
 	return string(b), nil
+}
+
+func requireNotNumberOrBool(resourceType, key string) {
+	t := attributeType(resourceType, key)
+	if t != nil && (t.Is(tftypes.Number) || t.Is(tftypes.Bool)) {
+		panic(fmt.Sprintf("AttributeIsSet passes for %s even when the server leaves it out, since the number and bool setters fall back to 0 and false: check its value or use AttributeMatchesPattern", key))
+	}
+}
+
+func attributeType(resourceType, key string) tftypes.Type {
+	t := resourceSchemaType(resourceType)
+	for part := range strings.SplitSeq(key, ".") {
+		switch v := t.(type) {
+		case tftypes.Object:
+			t = v.AttributeTypes[part]
+		case tftypes.List:
+			t = v.ElementType
+		case tftypes.Set:
+			t = v.ElementType
+		case tftypes.Map:
+			t = v.ElementType
+		default:
+			return nil
+		}
+		if t == nil || part == "#" || part == "%" {
+			return nil
+		}
+	}
+	return t
+}
+
+var resourceSchemaTypes = sync.OnceValue(func() map[string]tftypes.Type {
+	ctx := context.Background()
+	types := map[string]tftypes.Type{}
+	for _, newResource := range provider.NewDescopeProvider("test")().Resources(ctx) {
+		res := newResource()
+		metadata := fwresource.MetadataResponse{}
+		res.Metadata(ctx, fwresource.MetadataRequest{ProviderTypeName: "descope"}, &metadata)
+		schema := fwresource.SchemaResponse{}
+		res.Schema(ctx, fwresource.SchemaRequest{}, &schema)
+		types[metadata.TypeName] = schema.Schema.Type().TerraformType(ctx)
+	}
+	return types
+})
+
+func resourceSchemaType(resourceType string) tftypes.Type {
+	return resourceSchemaTypes()["descope_"+resourceType]
 }

@@ -277,6 +277,7 @@ func (r *Resource) Check(checks map[string]any, extras ...resource.TestCheckFunc
 		} else if value, ok := v.(func(string) error); ok {
 			f = append(f, resource.TestCheckResourceAttrWith(path, k, value))
 		} else if v == AttributeIsSet {
+			requireNotNumberOrBool(r.Type, k)
 			f = append(f, resource.TestCheckResourceAttrSet(path, k))
 		} else if v == AttributeIsNotSet {
 			f = append(f, resource.TestCheckNoResourceAttr(path, k))
