@@ -285,6 +285,7 @@ func (r *Resource) Check(checks map[string]any, extras ...resource.TestCheckFunc
 		} else if value, ok := v.(func(string) error); ok {
 			f = append(f, resource.TestCheckResourceAttrWith(path, k, value))
 		} else if v == AttributeIsSet {
+			// refused for numbers and bools: their setters fall back to 0 and false when the server omits them, so it can never fail
 			if isNumberOrBool(r.Type, k) {
 				panic(fmt.Sprintf("AttributeIsSet passes for %s even when the server leaves it out, since the number and bool setters fall back to 0 and false: check its value or use AttributeMatchesPattern", k))
 			}
