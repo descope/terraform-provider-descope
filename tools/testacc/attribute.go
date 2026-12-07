@@ -65,23 +65,17 @@ func convertJSON(s string) (string, error) {
 	return string(b), nil
 }
 
-func requireNotNumberOrBool(resourceType, key string) {
-	if attr := schemaAttribute(resourceType, key); attr != nil && isNumberOrBool(attr) {
-		panic(fmt.Sprintf("AttributeIsSet passes for %s even when the server leaves it out, since the number and bool setters fall back to 0 and false: check its value or use AttributeMatchesPattern", key))
-	}
-}
-
-func requireNotFallbackValue(resourceType, key, value string) {
-	if value != "0" && value != "false" {
-		return
-	}
+func isNumberOrBool(resourceType, key string) bool {
 	attr := schemaAttribute(resourceType, key)
-	if attr != nil && isNumberOrBool(attr) && attr.IsComputed() && !attr.IsOptional() && !attr.IsRequired() {
-		panic(fmt.Sprintf("checking %s for %s passes even when the server leaves it out, since the number and bool setters fall back to 0 and false: check a value only the server sets", key, value))
-	}
+	return attr != nil && hasNumberOrBoolType(attr)
 }
 
-func isNumberOrBool(attr schema.Attribute) bool {
+func isServerSetNumberOrBool(resourceType, key string) bool {
+	attr := schemaAttribute(resourceType, key)
+	return attr != nil && hasNumberOrBoolType(attr) && attr.IsComputed() && !attr.IsOptional() && !attr.IsRequired()
+}
+
+func hasNumberOrBoolType(attr schema.Attribute) bool {
 	t := attr.GetType().TerraformType(context.Background())
 	return t.Is(tftypes.Number) || t.Is(tftypes.Bool)
 }
