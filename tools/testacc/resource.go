@@ -264,10 +264,13 @@ func (r *Resource) Check(checks map[string]any, extras ...resource.TestCheckFunc
 			}
 			f = append(f, resource.TestCheckResourceAttrPair(path, first, path, second))
 		} else if value, ok := v.(string); ok {
+			requireNotFallbackValue(r.Type, k, value)
 			f = append(f, resource.TestCheckResourceAttr(path, k, value))
 		} else if value, ok := v.(int); ok {
+			requireNotFallbackValue(r.Type, k, strconv.Itoa(value))
 			f = append(f, resource.TestCheckResourceAttr(path, k, strconv.Itoa(value)))
 		} else if value, ok := v.(bool); ok {
+			requireNotFallbackValue(r.Type, k, fmt.Sprintf("%t", value))
 			f = append(f, resource.TestCheckResourceAttr(path, k, fmt.Sprintf("%t", value)))
 		} else if value, ok := v.([]string); ok {
 			f = append(f, resource.TestCheckResourceAttr(path, k+".#", strconv.Itoa(len(value))))

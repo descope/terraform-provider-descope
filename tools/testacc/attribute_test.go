@@ -14,3 +14,15 @@ func TestCheckAttributeIsSet(t *testing.T) {
 	})
 	assert.Panics(t, func() { r.Check(map[string]any{"enabled": AttributeIsSet}) })
 }
+
+func TestCheckFallbackValue(t *testing.T) {
+	e := &Resource{Type: "engine", ID: "test"}
+	assert.PanicsWithValue(t, "checking created_time for 0 passes even when the server leaves it out, since the number and bool setters fall back to 0 and false: check a value only the server sets", func() {
+		e.Check(map[string]any{"created_time": "0"})
+	})
+	assert.Panics(t, func() { e.Check(map[string]any{"created_time": 0}) })
+	assert.NotPanics(t, func() { e.Check(map[string]any{"created_time": AttributeMatchesPattern(`^[1-9][0-9]*$`)}) })
+
+	r := &Resource{Type: "auth_access_rule", ID: "test"}
+	assert.NotPanics(t, func() { r.Check(map[string]any{"expire_time": 0, "enabled": false, "conditions.0.values.0": "0"}) })
+}

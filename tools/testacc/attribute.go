@@ -10,6 +10,7 @@ import (
 
 	"github.com/descope/terraform-provider-descope/internal/provider"
 	fwresource "github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
@@ -65,48 +66,67 @@ func convertJSON(s string) (string, error) {
 }
 
 func requireNotNumberOrBool(resourceType, key string) {
-	t := attributeType(resourceType, key)
-	if t != nil && (t.Is(tftypes.Number) || t.Is(tftypes.Bool)) {
+	if attr := schemaAttribute(resourceType, key); attr != nil && isNumberOrBool(attr) {
 		panic(fmt.Sprintf("AttributeIsSet passes for %s even when the server leaves it out, since the number and bool setters fall back to 0 and false: check its value or use AttributeMatchesPattern", key))
 	}
 }
 
-func attributeType(resourceType, key string) tftypes.Type {
-	t := resourceSchemaType(resourceType)
-	for part := range strings.SplitSeq(key, ".") {
-		switch v := t.(type) {
-		case tftypes.Object:
-			t = v.AttributeTypes[part]
-		case tftypes.List:
-			t = v.ElementType
-		case tftypes.Set:
-			t = v.ElementType
-		case tftypes.Map:
-			t = v.ElementType
-		default:
-			return nil
-		}
-		if t == nil || part == "#" || part == "%" {
-			return nil
-		}
+func requireNotFallbackValue(resourceType, key, value string) {
+	if value != "0" && value != "false" {
+		return
 	}
-	return t
+	attr := schemaAttribute(resourceType, key)
+	if attr != nil && isNumberOrBool(attr) && attr.IsComputed() && !attr.IsOptional() && !attr.IsRequired() {
+		panic(fmt.Sprintf("checking %s for %s passes even when the server leaves it out, since the number and bool setters fall back to 0 and false: check a value only the server sets", key, value))
+	}
 }
 
-var resourceSchemaTypes = sync.OnceValue(func() map[string]tftypes.Type {
+func isNumberOrBool(attr schema.Attribute) bool {
+	t := attr.GetType().TerraformType(context.Background())
+	return t.Is(tftypes.Number) || t.Is(tftypes.Bool)
+}
+
+func schemaAttribute(resourceType, key string) schema.Attribute {
+	attrs := resourceSchemas()["descope_"+resourceType]
+	var attr schema.Attribute
+	element := false
+	for part := range strings.SplitSeq(key, ".") {
+		if attrs == nil || part == "#" || part == "%" {
+			return nil
+		}
+		if element {
+			element = false
+			continue
+		}
+		if attr = attrs[part]; attr == nil {
+			return nil
+		}
+		switch a := attr.(type) {
+		case schema.SingleNestedAttribute:
+			attrs = a.Attributes
+		case schema.ListNestedAttribute:
+			attrs, element = a.NestedObject.Attributes, true
+		case schema.SetNestedAttribute:
+			attrs, element = a.NestedObject.Attributes, true
+		case schema.MapNestedAttribute:
+			attrs, element = a.NestedObject.Attributes, true
+		default:
+			attrs = nil
+		}
+	}
+	return attr
+}
+
+var resourceSchemas = sync.OnceValue(func() map[string]map[string]schema.Attribute {
 	ctx := context.Background()
-	types := map[string]tftypes.Type{}
+	schemas := map[string]map[string]schema.Attribute{}
 	for _, newResource := range provider.NewDescopeProvider("test")().Resources(ctx) {
 		res := newResource()
 		metadata := fwresource.MetadataResponse{}
 		res.Metadata(ctx, fwresource.MetadataRequest{ProviderTypeName: "descope"}, &metadata)
-		schema := fwresource.SchemaResponse{}
-		res.Schema(ctx, fwresource.SchemaRequest{}, &schema)
-		types[metadata.TypeName] = schema.Schema.Type().TerraformType(ctx)
+		response := fwresource.SchemaResponse{}
+		res.Schema(ctx, fwresource.SchemaRequest{}, &response)
+		schemas[metadata.TypeName] = response.Schema.Attributes
 	}
-	return types
+	return schemas
 })
-
-func resourceSchemaType(resourceType string) tftypes.Type {
-	return resourceSchemaTypes()["descope_"+resourceType]
-}
