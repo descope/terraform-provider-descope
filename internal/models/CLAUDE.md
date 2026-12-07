@@ -220,9 +220,9 @@ durationattr.Get(m.RefreshTokenExpiration, data, "refreshTokenExpiration")
 
 ### 64-bit Integers
 
-The API's JSON encoding sends `int64` fields as quoted strings, while the `intattr` setters only read JSON numbers.
-For such a field, make the shared `intattr` setters parse a numeric string too, with a unit test there, rather than
-converting it in one model.
+Endpoints served through the gRPC gateway send `int64` fields as quoted strings (protobuf's JSON mapping), while the
+`intattr` setters only read JSON numbers. For such a field, make the shared `intattr` setters parse a numeric string
+too, with a unit test there, rather than converting it in one model.
 
 ### Conditional Serialization
 
