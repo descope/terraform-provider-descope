@@ -258,7 +258,7 @@ func (r *Resource) Check(checks map[string]any, extras ...resource.TestCheckFunc
 	checks = flatten(checks, "")
 	refuseFallbackValue := func(k, value string) {
 		if (value == "0" || value == "false") && isServerSetNumberOrBool(r.Type, k) {
-			panic(fmt.Sprintf("checking %s for %s passes even when the server leaves it out, since the number and bool setters fall back to 0 and false: check a value only the server sets", k, value))
+			panic(fmt.Sprintf("checking %s for %s passes even when the server leaves it out, since the number and bool setters fall back to 0 and false: check for a nonzero value the server actually returns, for example with AttributeMatchesPattern", k, value))
 		}
 	}
 	for k, v := range checks {

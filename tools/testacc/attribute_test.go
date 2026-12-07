@@ -17,7 +17,7 @@ func TestCheckAttributeIsSet(t *testing.T) {
 
 func TestCheckFallbackValue(t *testing.T) {
 	e := &Resource{Type: "engine", ID: "test"}
-	assert.PanicsWithValue(t, "checking created_time for 0 passes even when the server leaves it out, since the number and bool setters fall back to 0 and false: check a value only the server sets", func() {
+	assert.PanicsWithValue(t, "checking created_time for 0 passes even when the server leaves it out, since the number and bool setters fall back to 0 and false: check for a nonzero value the server actually returns, for example with AttributeMatchesPattern", func() {
 		e.Check(map[string]any{"created_time": "0"})
 	})
 	assert.Panics(t, func() { e.Check(map[string]any{"created_time": 0}) })
