@@ -36,6 +36,7 @@ var ProjectSettingsAttributes = map[string]schema.Attribute{
 	"test_users_static_otp":               stringattr.Default("", stringattr.OTPValidator),
 	"test_users_verifier_regexp":          stringattr.Default(""),
 	"trusted_proxy_secret":                stringattr.SecretOptional(trustedProxySecretValidator),
+	"trusted_proxy_any_hostname":          boolattr.Default(false),
 }
 
 // an empty string clears the secret, otherwise the backend requires 64 to 256 visible ASCII characters
@@ -56,6 +57,7 @@ type ProjectSettingsModel struct {
 	TestUsersStaticOTP              stringattr.Type `tfsdk:"test_users_static_otp"`
 	TestUsersVerifierRegExp         stringattr.Type `tfsdk:"test_users_verifier_regexp"`
 	TrustedProxySecret              stringattr.Type `tfsdk:"trusted_proxy_secret"`
+	TrustedProxyAnyHostname         boolattr.Type   `tfsdk:"trusted_proxy_any_hostname"`
 }
 
 func (m *ProjectSettingsModel) Values(h *helpers.Handler) map[string]any {
@@ -73,6 +75,7 @@ func (m *ProjectSettingsModel) Values(h *helpers.Handler) map[string]any {
 	stringattr.Get(m.TestUsersVerifierRegExp, data, "testUserFixedAuthVerifierRegex")
 	data["testUserAllowFixedAuth"] = m.TestUsersStaticOTP.ValueString() != ""
 	stringattr.Get(m.TrustedProxySecret, data, "trustedProxySecret")
+	boolattr.Get(m.TrustedProxyAnyHostname, data, "trustedProxyAnyHostname")
 	return data
 }
 
@@ -92,6 +95,7 @@ func (m *ProjectSettingsModel) SetValues(h *helpers.Handler, data map[string]any
 		m.TestUsersStaticOTP = stringattr.Value("")
 	}
 	stringattr.Set(&m.TestUsersVerifierRegExp, data, "testUserFixedAuthVerifierRegex")
+	boolattr.SetDefault(&m.TrustedProxyAnyHostname, data, "trustedProxyAnyHostname", false) // absent on a backend that predates the field
 }
 
 func (m *ProjectSettingsModel) Validate(h *helpers.Handler) {
