@@ -13,6 +13,7 @@ import (
 	"github.com/descope/terraform-provider-descope/internal/models/authaccessrule"
 	"github.com/descope/terraform-provider-descope/internal/models/connectors"
 	"github.com/descope/terraform-provider-descope/internal/models/descoper"
+	"github.com/descope/terraform-provider-descope/internal/models/dynamicregistrationtemplate"
 	"github.com/descope/terraform-provider-descope/internal/models/emailtemplate"
 	"github.com/descope/terraform-provider-descope/internal/models/engine"
 	"github.com/descope/terraform-provider-descope/internal/models/fgaschema"
@@ -161,6 +162,8 @@ func InjectModels() {
 	inject(descoper.DescoperProjectRoleAttributes, docsDescoperProjectRole)
 	inject(descoper.RBacAttributes, docsRBac)
 	inject(descoper.DescoperTagRoleAttributes, docsDescoperTagRole)
+	inject(dynamicregistrationtemplate.DynamicRegistrationTemplateAttributes, docsDynamicRegistrationTemplate)
+	inject(dynamicregistrationtemplate.SessionSettingsAttributes, docsDynamicregistrationtemplateSessionSettings)
 	inject(emailtemplate.EmailTemplateAttributes, docsEmailTemplate)
 	inject(engine.EngineAttributes, docsEngine)
 	inject(fgaschema.FGASchemaAttributes, docsFGASchema)

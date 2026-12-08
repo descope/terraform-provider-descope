@@ -182,6 +182,10 @@ func AuthAccessRule(t *testing.T) *Resource {
 	return newResource(t, "auth_access_rule")
 }
 
+func DynamicRegistrationTemplate(t *testing.T) *Resource {
+	return newResource(t, "dynamic_registration_template")
+}
+
 func AuthAccessPolicy(t *testing.T) *Resource {
 	return newResource(t, "auth_access_policy")
 }
