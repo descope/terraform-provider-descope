@@ -28,7 +28,8 @@ description: |-
 - `description` (String) A description for the access key.
 - `expire_time` (Number) The expiration time of the access key as a Unix timestamp. If not set, the key will not expire. Changing this value after creation will require the access key to be replaced.
 - `permitted_ips` (List of String) A list of IP addresses or CIDR ranges that are allowed to use this access key. If not set, the key can be used from any IP address.
-- `roles` (List of String) A list of project-level roles to grant to the access key. Cannot be used together with `tenants`.
+- `resource` (Attributes) Binds the access key to a resource and a selection of its permission scopes. A JWT created by exchanging the key has an `aud` claim set to the resource's URIs, and its permissions come only from the selected scopes, so `roles` and tenant roles cannot be set. Adding, removing or changing the resource ID will require the access key to be replaced, while the scopes can be updated in place. (see [below for nested schema](#nestedatt--resource))
+- `roles` (List of String) A list of project-level roles to grant to the access key. Cannot be used together with `tenants` or `resource`.
 - `status` (String) The status of the access key. Must be either `active` or `inactive`. A new access key cannot be created with an `inactive` status.
 - `tenants` (Attributes List) A list of tenants to associate with the access key, each with its own set of roles. Cannot be used together with `roles`. (see [below for nested schema](#nestedatt--tenants))
 
@@ -39,6 +40,15 @@ description: |-
 - `created_by` (String) The ID of the user or management key that created the access key. This value is set by the server and is read-only.
 - `created_time` (Number) The time the access key was created, as a Unix timestamp. This value is set by the server and is read-only.
 - `id` (String) The ID of this resource.
+
+<a id="nestedatt--resource"></a>
+### Nested Schema for `resource`
+
+Required:
+
+- `id` (String) The ID of the resource to bind the access key to.
+- `scopes` (Set of String) The names of the resource's permission scopes that the access key may use. At least one scope is required.
+
 
 <a id="nestedatt--tenants"></a>
 ### Nested Schema for `tenants`
