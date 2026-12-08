@@ -72,7 +72,8 @@ func (m *AccessKeyModel) Values(h *helpers.Handler) map[string]any {
 	strlistattr.Get(m.PermittedIPs, data, "permittedIps", h)
 	objattr.Get(m.Resource, data, "resource", h)
 	if m.ID.ValueString() != "" && m.Resource.IsNull() {
-		data["resource"] = map[string]any{} // an empty resource turns a resource-bound key back into a regular key
+		delete(data, "resource")
+		data["removeResource"] = true // turns a resource-bound key back into a regular key, and does nothing to a regular key
 	}
 
 	if m.ID.ValueString() == "" && m.Status.ValueString() == "inactive" {
@@ -110,7 +111,13 @@ func (m *AccessKeyModel) SetValues(h *helpers.Handler, data map[string]any) {
 	jsonattr.Set(&m.CustomClaims, data, "customClaims", jsonattr.SkipIfAlreadySet)
 	jsonattr.Set(&m.CustomAttributes, data, "customAttributes", jsonattr.SkipIfAlreadySet)
 	strlistattr.Set(&m.PermittedIPs, data, "permittedIps", h)
-	objattr.Set(&m.Resource, data, "resource", h)
+	// always read the resource back so a binding made outside Terraform shows up as drift, and read an unbound
+	// key's missing or empty resource as null so it plans no changes
+	if resource, _ := data["resource"].(map[string]any); resource["id"] == nil || resource["id"] == "" {
+		m.Resource = objattr.Value[AccessKeyResourceModel](nil)
+	} else {
+		objattr.Set(&m.Resource, data, "resource", h, objattr.AlwaysSetAttributeValue)
+	}
 	stringattr.Set(&m.ClientID, data, "clientId")
 	intattr.Set(&m.CreatedTime, data, "createdTime")
 	stringattr.Set(&m.CreatedBy, data, "createdBy")

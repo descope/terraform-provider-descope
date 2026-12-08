@@ -212,18 +212,25 @@ func TestAccessKeyResourceValues(t *testing.T) {
 		t.Errorf("expected a new key without a resource to send a null resource, got %v", values)
 	}
 
-	m = newAccessKeyModel(t, map[string]tftypes.Value{"id": tftypes.NewValue(tftypes.String, "K1")})
-	if values := m.Values(h)["resource"]; !reflect.DeepEqual(values, map[string]any{}) {
-		t.Errorf("expected an existing key without a resource to send an empty resource, got %v", values)
+	if _, ok := m.Values(h)["removeResource"]; ok {
+		t.Errorf("expected a new key to not send removeResource")
 	}
-	if b, err := json.Marshal(m.Values(h)); err != nil || !strings.Contains(string(b), `"resource":{}`) {
-		t.Errorf("expected the update request to contain an empty resource object, got %s (%v)", b, err)
+
+	m = newAccessKeyModel(t, map[string]tftypes.Value{"id": tftypes.NewValue(tftypes.String, "K1")})
+	if values, ok := m.Values(h)["resource"]; ok {
+		t.Errorf("expected an existing key without a resource to not send a resource, got %v", values)
+	}
+	if b, err := json.Marshal(m.Values(h)); err != nil || !strings.Contains(string(b), `"removeResource":true`) || strings.Contains(string(b), `"resource"`) {
+		t.Errorf("expected the update request to contain removeResource and no resource, got %s (%v)", b, err)
 	}
 
 	m = newAccessKeyModel(t, map[string]tftypes.Value{"id": tftypes.NewValue(tftypes.String, "K1"), "resource": resourceValue(t, "R2", "read")})
 	expected = map[string]any{"id": "R2", "scopes": []string{"read"}}
 	if values := m.Values(h)["resource"]; !reflect.DeepEqual(values, expected) {
 		t.Errorf("expected an existing key to send its resource as %v, got %v", expected, values)
+	}
+	if _, ok := m.Values(h)["removeResource"]; ok {
+		t.Errorf("expected an existing key with a resource to not send removeResource")
 	}
 }
 
@@ -286,9 +293,29 @@ func TestAccessKeyResourceSetValues(t *testing.T) {
 		t.Errorf("expected the resource scopes to be read back from the server as %v, got %v", expected, values)
 	}
 
-	m.SetValues(h, map[string]any{})
-	if !m.Resource.IsNull() {
-		t.Errorf("expected a resource missing on the server to be read back as null, got %s", m.Resource)
+	for name, data := range map[string]map[string]any{
+		"missing": {},
+		"null":    {"resource": nil},
+		"empty":   {"resource": map[string]any{}},
+		"no id":   {"resource": map[string]any{"id": "", "scopes": []any{}}},
+	} {
+		m := newAccessKeyModel(t, map[string]tftypes.Value{"resource": resourceValue(t, "R1", "read")})
+		m.SetValues(h, data)
+		if !m.Resource.IsNull() {
+			t.Errorf("expected a %s resource on the server to be read back as null, got %s", name, m.Resource)
+		}
+		m = newAccessKeyModel(t, nil)
+		m.SetValues(h, data)
+		if !m.Resource.IsNull() {
+			t.Errorf("expected a %s resource on the server to keep a null state null, got %s", name, m.Resource)
+		}
+	}
+
+	m = newAccessKeyModel(t, nil)
+	m.SetValues(h, map[string]any{"resource": map[string]any{"id": "R2", "scopes": []any{"read"}}})
+	expected = map[string]any{"id": "R2", "scopes": []string{"read"}}
+	if values := m.Values(h)["resource"]; !reflect.DeepEqual(values, expected) {
+		t.Errorf("expected a resource bound outside Terraform to be read into a null state as %v, got %v", expected, values)
 	}
 	if h.Diagnostics.HasError() {
 		t.Errorf("expected no errors, got %v", h.Diagnostics)
