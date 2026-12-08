@@ -2,6 +2,7 @@ package accesskey_test
 
 import (
 	"context"
+	"encoding/json"
 	"reflect"
 	"regexp"
 	"strings"
@@ -160,22 +161,21 @@ func resourceObject(id attr.Value, scopes ...string) types.Object {
 	return types.ObjectValueMust(resourceAttrTypes, map[string]attr.Value{"id": id, "scopes": types.SetValueMust(types.StringType, elems)})
 }
 
-func TestAccessKeyResourceReplacement(t *testing.T) {
+func TestAccessKeyResourceUpdatesInPlace(t *testing.T) {
 	null, unknown := types.ObjectNull(resourceAttrTypes), types.ObjectUnknown(resourceAttrTypes)
 	r1 := resourceObject(types.StringValue("R1"), "read")
 	testCases := []struct {
-		name    string
-		state   types.Object
-		plan    types.Object
-		replace bool
+		name  string
+		state types.Object
+		plan  types.Object
 	}{
-		{"no resource is kept", null, null, false},
-		{"adding a resource replaces", null, r1, true},
-		{"removing the resource replaces", r1, null, true},
-		{"changing the scopes updates in place", r1, resourceObject(types.StringValue("R1"), "read", "write"), false},
-		{"changing the resource id replaces", r1, resourceObject(types.StringValue("R2"), "read"), true},
-		{"unknown resource id replaces", r1, resourceObject(types.StringUnknown(), "read"), true},
-		{"unknown resource replaces", r1, unknown, true},
+		{"no resource is kept", null, null},
+		{"adding a resource", null, r1},
+		{"removing the resource", r1, null},
+		{"changing the scopes", r1, resourceObject(types.StringValue("R1"), "read", "write")},
+		{"changing the resource id", r1, resourceObject(types.StringValue("R2"), "read")},
+		{"unknown resource id", r1, resourceObject(types.StringUnknown(), "read")},
+		{"unknown resource", r1, unknown},
 	}
 	a, ok := accesskey.AccessKeyAttributes["resource"].(schema.SingleNestedAttribute)
 	if !ok {
@@ -185,14 +185,12 @@ func TestAccessKeyResourceReplacement(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			req := planmodifier.ObjectRequest{State: tfsdk.State{Raw: raw}, Plan: tfsdk.Plan{Raw: raw}, StateValue: tc.state, ConfigValue: tc.plan, PlanValue: tc.plan}
-			replace := false
 			for _, modifier := range a.PlanModifiers {
 				resp := &planmodifier.ObjectResponse{PlanValue: req.PlanValue}
 				modifier.PlanModifyObject(context.Background(), req, resp)
-				replace = replace || resp.RequiresReplace
-			}
-			if replace != tc.replace {
-				t.Errorf("expected requires replace to be %t, got %t", tc.replace, replace)
+				if resp.RequiresReplace {
+					t.Errorf("expected the resource to be updated in place")
+				}
 			}
 		})
 	}
@@ -211,7 +209,21 @@ func TestAccessKeyResourceValues(t *testing.T) {
 
 	m = newAccessKeyModel(t, nil)
 	if values, ok := m.Values(h)["resource"]; !ok || values != nil {
-		t.Errorf("expected a key without a resource to send a null resource, got %v", values)
+		t.Errorf("expected a new key without a resource to send a null resource, got %v", values)
+	}
+
+	m = newAccessKeyModel(t, map[string]tftypes.Value{"id": tftypes.NewValue(tftypes.String, "K1")})
+	if values := m.Values(h)["resource"]; !reflect.DeepEqual(values, map[string]any{}) {
+		t.Errorf("expected an existing key without a resource to send an empty resource, got %v", values)
+	}
+	if b, err := json.Marshal(m.Values(h)); err != nil || !strings.Contains(string(b), `"resource":{}`) {
+		t.Errorf("expected the update request to contain an empty resource object, got %s (%v)", b, err)
+	}
+
+	m = newAccessKeyModel(t, map[string]tftypes.Value{"id": tftypes.NewValue(tftypes.String, "K1"), "resource": resourceValue(t, "R2", "read")})
+	expected = map[string]any{"id": "R2", "scopes": []string{"read"}}
+	if values := m.Values(h)["resource"]; !reflect.DeepEqual(values, expected) {
+		t.Errorf("expected an existing key to send its resource as %v, got %v", expected, values)
 	}
 }
 

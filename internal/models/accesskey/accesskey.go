@@ -27,7 +27,7 @@ var AccessKeyAttributes = map[string]schema.Attribute{
 	"custom_claims":     jsonattr.Default("{}"),
 	"custom_attributes": jsonattr.Default("{}"),
 	"permitted_ips":     strlistattr.Default(),
-	"resource":          objattr.Default[AccessKeyResourceModel](nil, AccessKeyResourceAttributes, resourceReplacement),
+	"resource":          objattr.Default[AccessKeyResourceModel](nil, AccessKeyResourceAttributes),
 	"client_id":         stringattr.Identifier(),
 	"created_time":      intattr.Generated(),
 	"created_by":        stringattr.Generated(),
@@ -71,6 +71,9 @@ func (m *AccessKeyModel) Values(h *helpers.Handler) map[string]any {
 	jsonattr.Get(m.CustomAttributes, data, "customAttributes")
 	strlistattr.Get(m.PermittedIPs, data, "permittedIps", h)
 	objattr.Get(m.Resource, data, "resource", h)
+	if m.ID.ValueString() != "" && m.Resource.IsNull() {
+		data["resource"] = map[string]any{} // an empty resource turns a resource-bound key back into a regular key
+	}
 
 	if m.ID.ValueString() == "" && m.Status.ValueString() == "inactive" {
 		h.Invalid("Cannot set status to inactive when creating a new access key")

@@ -25,9 +25,9 @@ var docsAccessKey = map[string]string{
 		"can be used from any IP address.",
 	"resource": "Binds the access key to a resource and a selection of its permission scopes. A JWT created by " +
 		"exchanging the key has an `aud` claim set to the resource's URIs, and its permissions come only " +
-		"from the selected scopes, so `roles` and tenant roles cannot be set. Adding, removing or changing " +
-		"the resource ID will require the access key to be replaced, while the scopes can be updated in " +
-		"place.",
+		"from the selected scopes, so `roles` and tenant roles cannot be set. The resource and its " +
+		"scopes can be added, changed or removed without replacing the access key, and removing it turns " +
+		"the key back into a regular access key.",
 	"created_time": "The time the access key was created, as a Unix timestamp. This value is set by the server and is " +
 		"read-only.",
 	"created_by": "The ID of the user or management key that created the access key. This value is set by the server " +
