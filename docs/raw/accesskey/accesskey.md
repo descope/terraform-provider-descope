@@ -69,7 +69,8 @@ roles
 
 - Type: `list` of `string`
 
-A list of project-level roles to grant to the access key. Cannot be used together with `tenants`.
+A list of project-level roles to grant to the access key. Cannot be used together with `tenants`
+or `resource`.
 
 
 
@@ -111,6 +112,19 @@ permitted_ips
 
 A list of IP addresses or CIDR ranges that are allowed to use this access key. If not set, the key
 can be used from any IP address.
+
+
+
+resource
+--------
+
+- Type: `object` of `accesskey.AccessKeyResource`
+
+Binds the access key to a resource and a selection of its permission scopes. A JWT created by
+exchanging the key has an `aud` claim set to the resource's URIs, and its permissions come only
+from the selected scopes, so `roles` and tenant roles cannot be set. Adding, removing or changing
+the resource ID will require the access key to be replaced, while the scopes can be updated in
+place.
 
 
 

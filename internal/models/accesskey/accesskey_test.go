@@ -1,10 +1,22 @@
 package accesskey_test
 
 import (
+	"context"
+	"reflect"
 	"regexp"
+	"strings"
 	"testing"
 
+	"github.com/descope/terraform-provider-descope/internal/helpers"
+	"github.com/descope/terraform-provider-descope/internal/models/accesskey"
 	"github.com/descope/terraform-provider-descope/tools/testacc"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
@@ -71,6 +83,18 @@ func TestAccessKey(t *testing.T) {
 			`),
 			ExpectError: regexp.MustCompile(`Role .* does not exist in project`),
 		},
+		// Test roles conflict with a resource
+		resource.TestStep{
+			Config: p.Config() + a.Config(`
+				project_id = `+p.Path()+`.id
+				roles = ["Viewer"]
+				resource = {
+					id = "testacc-resource"
+					scopes = ["read"]
+				}
+			`),
+			ExpectError: regexp.MustCompile(`The roles attribute cannot be set when resource is set`),
+		},
 		// Test custom claims as JSON string
 		resource.TestStep{
 			Config: p.Config() + a.Config(`
@@ -124,4 +148,178 @@ func TestAccessKey(t *testing.T) {
 			Destroy: true,
 		},
 	)
+}
+
+var resourceAttrTypes = map[string]attr.Type{"id": types.StringType, "scopes": types.SetType{ElemType: types.StringType}}
+
+func resourceObject(id attr.Value, scopes ...string) types.Object {
+	elems := []attr.Value{}
+	for _, scope := range scopes {
+		elems = append(elems, types.StringValue(scope))
+	}
+	return types.ObjectValueMust(resourceAttrTypes, map[string]attr.Value{"id": id, "scopes": types.SetValueMust(types.StringType, elems)})
+}
+
+func TestAccessKeyResourceReplacement(t *testing.T) {
+	null, unknown := types.ObjectNull(resourceAttrTypes), types.ObjectUnknown(resourceAttrTypes)
+	r1 := resourceObject(types.StringValue("R1"), "read")
+	testCases := []struct {
+		name    string
+		state   types.Object
+		plan    types.Object
+		replace bool
+	}{
+		{"no resource is kept", null, null, false},
+		{"adding a resource replaces", null, r1, true},
+		{"removing the resource replaces", r1, null, true},
+		{"changing the scopes updates in place", r1, resourceObject(types.StringValue("R1"), "read", "write"), false},
+		{"changing the resource id replaces", r1, resourceObject(types.StringValue("R2"), "read"), true},
+		{"unknown resource id replaces", r1, resourceObject(types.StringUnknown(), "read"), true},
+		{"unknown resource replaces", r1, unknown, true},
+	}
+	a, ok := accesskey.AccessKeyAttributes["resource"].(schema.SingleNestedAttribute)
+	if !ok {
+		t.Fatalf("expected resource to be a single nested attribute")
+	}
+	raw := tftypes.NewValue(tftypes.Object{}, map[string]tftypes.Value{})
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			req := planmodifier.ObjectRequest{State: tfsdk.State{Raw: raw}, Plan: tfsdk.Plan{Raw: raw}, StateValue: tc.state, ConfigValue: tc.plan, PlanValue: tc.plan}
+			replace := false
+			for _, modifier := range a.PlanModifiers {
+				resp := &planmodifier.ObjectResponse{PlanValue: req.PlanValue}
+				modifier.PlanModifyObject(context.Background(), req, resp)
+				replace = replace || resp.RequiresReplace
+			}
+			if replace != tc.replace {
+				t.Errorf("expected requires replace to be %t, got %t", tc.replace, replace)
+			}
+		})
+	}
+}
+
+func TestAccessKeyResourceValues(t *testing.T) {
+	h := helpers.NewHandler(context.Background(), &diag.Diagnostics{})
+	m := newAccessKeyModel(t, map[string]tftypes.Value{"resource": resourceValue(t, "R1", "write", "read")})
+	expected := map[string]any{"id": "R1", "scopes": []string{"read", "write"}}
+	if values := m.Values(h)["resource"]; !reflect.DeepEqual(values, expected) {
+		t.Errorf("expected the resource to be sent as %v, got %v", expected, values)
+	}
+	if h.Diagnostics.HasError() {
+		t.Errorf("expected no errors, got %v", h.Diagnostics)
+	}
+
+	m = newAccessKeyModel(t, nil)
+	if values, ok := m.Values(h)["resource"]; !ok || values != nil {
+		t.Errorf("expected a key without a resource to send a null resource, got %v", values)
+	}
+}
+
+func TestAccessKeyResourceConflicts(t *testing.T) {
+	str := func(v string) tftypes.Value { return tftypes.NewValue(tftypes.String, v) }
+	strs := func(typ tftypes.Type, values ...string) tftypes.Value {
+		elems := []tftypes.Value{}
+		for _, v := range values {
+			elems = append(elems, str(v))
+		}
+		return tftypes.NewValue(typ, elems)
+	}
+	tenants := func(roles ...string) tftypes.Value {
+		typ, ok := accessKeyObjectType(t).AttributeTypes["tenants"].(tftypes.List)
+		if !ok {
+			t.Fatalf("expected the tenants attribute to be a list")
+		}
+		tenantType, ok := typ.ElementType.(tftypes.Object)
+		if !ok {
+			t.Fatalf("expected the tenants attribute to be a list of objects")
+		}
+		tenant := tftypes.NewValue(tenantType, map[string]tftypes.Value{"tenant_id": str("T1"), "roles": strs(tenantType.AttributeTypes["roles"], roles...)})
+		return tftypes.NewValue(typ, []tftypes.Value{tenant})
+	}
+	rolesType := accessKeyObjectType(t).AttributeTypes["roles"]
+	testCases := []struct {
+		name     string
+		values   map[string]tftypes.Value
+		conflict string
+	}{
+		{"roles conflict with a resource", map[string]tftypes.Value{"roles": strs(rolesType, "Viewer")}, "The roles attribute cannot be set when resource is set"},
+		{"tenant roles conflict with a resource", map[string]tftypes.Value{"tenants": tenants("Viewer")}, "The roles of a tenant cannot be set when resource is set"},
+		{"tenants without roles are allowed with a resource", map[string]tftypes.Value{"tenants": tenants()}, ""},
+		{"no roles are allowed with a resource", map[string]tftypes.Value{}, ""},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			tc.values["resource"] = resourceValue(t, "R1", "read")
+			h := helpers.NewHandler(context.Background(), &diag.Diagnostics{})
+			newAccessKeyModel(t, tc.values).Values(h)
+			if tc.conflict == "" {
+				if h.Diagnostics.HasError() {
+					t.Errorf("expected no errors, got %v", h.Diagnostics)
+				}
+				return
+			}
+			if !h.Diagnostics.HasError() || !strings.Contains(h.Diagnostics.Errors()[0].Detail(), tc.conflict) {
+				t.Errorf("expected a conflict %q, got %v", tc.conflict, h.Diagnostics)
+			}
+		})
+	}
+}
+
+func TestAccessKeyResourceSetValues(t *testing.T) {
+	h := helpers.NewHandler(context.Background(), &diag.Diagnostics{})
+	m := newAccessKeyModel(t, map[string]tftypes.Value{"resource": resourceValue(t, "R1", "read")})
+	m.SetValues(h, map[string]any{"resource": map[string]any{"id": "R1", "scopes": []any{"write", "read"}}})
+	expected := map[string]any{"id": "R1", "scopes": []string{"read", "write"}}
+	if values := m.Values(h)["resource"]; !reflect.DeepEqual(values, expected) {
+		t.Errorf("expected the resource scopes to be read back from the server as %v, got %v", expected, values)
+	}
+
+	m.SetValues(h, map[string]any{})
+	if !m.Resource.IsNull() {
+		t.Errorf("expected a resource missing on the server to be read back as null, got %s", m.Resource)
+	}
+	if h.Diagnostics.HasError() {
+		t.Errorf("expected no errors, got %v", h.Diagnostics)
+	}
+}
+
+func accessKeyObjectType(t *testing.T) tftypes.Object {
+	objType, ok := accesskey.Schema.Type().TerraformType(context.Background()).(tftypes.Object)
+	if !ok {
+		t.Fatalf("expected the access key schema to be an object")
+	}
+	return objType
+}
+
+func resourceValue(t *testing.T, id string, scopes ...string) tftypes.Value {
+	typ, ok := accessKeyObjectType(t).AttributeTypes["resource"].(tftypes.Object)
+	if !ok {
+		t.Fatalf("expected the resource attribute to be an object")
+	}
+	elems := []tftypes.Value{}
+	for _, scope := range scopes {
+		elems = append(elems, tftypes.NewValue(tftypes.String, scope))
+	}
+	return tftypes.NewValue(typ, map[string]tftypes.Value{"id": tftypes.NewValue(tftypes.String, id), "scopes": tftypes.NewValue(typ.AttributeTypes["scopes"], elems)})
+}
+
+func newAccessKeyModel(t *testing.T, overrides map[string]tftypes.Value) *accesskey.AccessKeyModel {
+	ctx := context.Background()
+	objType := accessKeyObjectType(t)
+	values := map[string]tftypes.Value{}
+	for name, typ := range objType.AttributeTypes {
+		values[name] = tftypes.NewValue(typ, nil)
+	}
+	values["roles"] = tftypes.NewValue(objType.AttributeTypes["roles"], []tftypes.Value{})
+	values["tenants"] = tftypes.NewValue(objType.AttributeTypes["tenants"], []tftypes.Value{})
+	values["custom_claims"] = tftypes.NewValue(tftypes.String, "{}")
+	values["custom_attributes"] = tftypes.NewValue(tftypes.String, "{}")
+	for name, value := range overrides {
+		values[name] = value
+	}
+	m := &accesskey.AccessKeyModel{}
+	if diags := (tfsdk.Plan{Schema: accesskey.Schema, Raw: tftypes.NewValue(objType, values)}).Get(ctx, m); diags.HasError() {
+		t.Fatalf("failed to build the access key model: %v", diags)
+	}
+	return m
 }

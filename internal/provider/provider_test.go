@@ -23,6 +23,7 @@ var replaceModifierAllowlist = map[string]bool{
 	"descope_app_role app_id":            true,
 	"descope_access_key bound_user_id":   true,
 	"descope_access_key expire_time":     true,
+	"descope_access_key resource":        true,
 	"descope_management_key expire_time": true,
 	"descope_flow flow_id":               true,
 	"descope_widget widget_id":           true,
