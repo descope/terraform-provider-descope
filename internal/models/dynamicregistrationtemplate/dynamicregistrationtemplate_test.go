@@ -56,7 +56,7 @@ func TestDynamicRegistrationTemplate(t *testing.T) {
 				session_token_expiration = "15 minutes"
 				key_session_token_expiration = "20 minutes"
 				enable_inactivity = true
-				inactivity_time = "1 hour"
+				inactivity_time = "2 hours"
 			}`,
 		),
 		Check: d.Check(map[string]any{
@@ -77,7 +77,7 @@ func TestDynamicRegistrationTemplate(t *testing.T) {
 			"session_settings.user_template_id":             "",
 			"session_settings.key_template_id":              "",
 			"session_settings.enable_inactivity":            true,
-			"session_settings.inactivity_time":              "1 hour",
+			"session_settings.inactivity_time":              "2 hours",
 		}),
 	}
 
