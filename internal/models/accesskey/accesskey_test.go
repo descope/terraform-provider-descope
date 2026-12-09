@@ -361,9 +361,9 @@ func accessKeyRaw(t *testing.T, overrides map[string]tftypes.Value) tftypes.Valu
 }
 
 func newAccessKeyModel(t *testing.T, overrides map[string]tftypes.Value) *accesskey.AccessKeyModel {
-	ctx := t.Context()
 	m := &accesskey.AccessKeyModel{}
-	if diags := (tfsdk.Plan{Schema: accesskey.Schema, Raw: accessKeyRaw(t, overrides)}).Get(ctx, m); diags.HasError() {
+	raw := accessKeyRaw(t, overrides)
+	if diags := (tfsdk.Plan{Schema: accesskey.Schema, Raw: raw}).Get(t.Context(), m); diags.HasError() {
 		t.Fatalf("failed to build the access key model: %v", diags)
 	}
 	return m
@@ -398,7 +398,6 @@ func TestAccessKeyResourceRemovalModifyPlan(t *testing.T) {
 // The resource's plan runs attribute plan modifiers first: a RequiresReplace attribute that changes replaces the key, and
 // the new key is created without a resource, so the removal check gets no state and passes
 func TestAccessKeyResourceRemovalPlannedReplace(t *testing.T) {
-	ctx := t.Context()
 	str := func(v string) tftypes.Value { return tftypes.NewValue(tftypes.String, v) }
 	num := func(v int64) tftypes.Value { return tftypes.NewValue(tftypes.Number, v) }
 	state := map[string]tftypes.Value{"id": str("K1"), "project_id": str("P1"), "bound_user_id": str("U1"), "expire_time": num(0), "resource": resourceValue(t, "R1", "read")}
@@ -412,10 +411,10 @@ func TestAccessKeyResourceRemovalPlannedReplace(t *testing.T) {
 		{"replacing the key for another expire time", map[string]tftypes.Value{"id": str("K1"), "project_id": str("P1"), "bound_user_id": str("U1"), "expire_time": num(100)}, false},
 	}
 	var r fwresource.ResourceWithModifyPlan
-	for _, newResource := range provider.NewDescopeProvider("test")().Resources(ctx) {
+	for _, newResource := range provider.NewDescopeProvider("test")().Resources(t.Context()) {
 		metadata := fwresource.MetadataResponse{}
 		res := newResource()
-		res.Metadata(ctx, fwresource.MetadataRequest{ProviderTypeName: "descope"}, &metadata)
+		res.Metadata(t.Context(), fwresource.MetadataRequest{ProviderTypeName: "descope"}, &metadata)
 		if metadata.TypeName == "descope_access_key" {
 			r, _ = res.(fwresource.ResourceWithModifyPlan)
 		}
@@ -424,7 +423,7 @@ func TestAccessKeyResourceRemovalPlannedReplace(t *testing.T) {
 		t.Fatalf("expected the descope_access_key resource to modify plans")
 	}
 	schemaResp := fwresource.SchemaResponse{}
-	r.Schema(ctx, fwresource.SchemaRequest{}, &schemaResp)
+	r.Schema(t.Context(), fwresource.SchemaRequest{}, &schemaResp)
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			planRaw := accessKeyRaw(t, tc.plan)
@@ -434,7 +433,7 @@ func TestAccessKeyResourceRemovalPlannedReplace(t *testing.T) {
 				State:  tfsdk.State{Schema: schemaResp.Schema, Raw: accessKeyRaw(t, state)},
 			}
 			resp := &fwresource.ModifyPlanResponse{Plan: req.Plan}
-			r.ModifyPlan(ctx, req, resp)
+			r.ModifyPlan(t.Context(), req, resp)
 			if resp.Diagnostics.HasError() != tc.invalid {
 				t.Errorf("expected invalid=%v, got %v", tc.invalid, resp.Diagnostics)
 			}
