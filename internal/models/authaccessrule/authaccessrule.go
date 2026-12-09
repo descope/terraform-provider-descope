@@ -50,7 +50,11 @@ func (m *AuthAccessRuleModel) Values(h *helpers.Handler) map[string]any {
 	stringattr.Get(m.Description, data, "description")
 	boolattr.Get(m.Enabled, data, "enabled")
 	stringattr.Get(m.Effect, data, "effect")
-	listattr.Get(m.Conditions, data, "conditions", h)
+	conditions := map[string]any{}
+	listattr.Get(m.Conditions, conditions, "items", h)
+	if _, ok := conditions["items"]; ok {
+		data["conditionsList"] = conditions
+	}
 	intattr.Get(m.ExpireTime, data, "expireTime")
 	return data
 }
@@ -60,7 +64,11 @@ func (m *AuthAccessRuleModel) SetValues(h *helpers.Handler, data map[string]any)
 	stringattr.Set(&m.Description, data, "description")
 	boolattr.Set(&m.Enabled, data, "enabled")
 	stringattr.Set(&m.Effect, data, "effect")
-	listattr.Set(&m.Conditions, data, "conditions", h)
+	if conditions, ok := data["conditionsList"].(map[string]any); ok {
+		listattr.Set(&m.Conditions, conditions, "items", h)
+	} else {
+		listattr.Set(&m.Conditions, data, "conditions", h)
+	}
 	intattr.Set(&m.ExpireTime, data, "expireTime")
 }
 
