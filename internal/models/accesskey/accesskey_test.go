@@ -325,7 +325,7 @@ func TestAccessKeyResourceSetValues(t *testing.T) {
 }
 
 func accessKeyObjectType(t *testing.T) tftypes.Object {
-	objType, ok := accesskey.Schema.Type().TerraformType(context.Background()).(tftypes.Object)
+	objType, ok := accesskey.Schema.Type().TerraformType(t.Context()).(tftypes.Object)
 	if !ok {
 		t.Fatalf("expected the access key schema to be an object")
 	}
@@ -361,7 +361,7 @@ func accessKeyRaw(t *testing.T, overrides map[string]tftypes.Value) tftypes.Valu
 }
 
 func newAccessKeyModel(t *testing.T, overrides map[string]tftypes.Value) *accesskey.AccessKeyModel {
-	ctx := context.Background()
+	ctx := t.Context()
 	m := &accesskey.AccessKeyModel{}
 	if diags := (tfsdk.Plan{Schema: accesskey.Schema, Raw: accessKeyRaw(t, overrides)}).Get(ctx, m); diags.HasError() {
 		t.Fatalf("failed to build the access key model: %v", diags)
@@ -398,7 +398,7 @@ func TestAccessKeyResourceRemovalModifyPlan(t *testing.T) {
 // The resource's plan runs attribute plan modifiers first: a RequiresReplace attribute that changes replaces the key, and
 // the new key is created without a resource, so the removal check gets no state and passes
 func TestAccessKeyResourceRemovalPlannedReplace(t *testing.T) {
-	ctx := context.Background()
+	ctx := t.Context()
 	str := func(v string) tftypes.Value { return tftypes.NewValue(tftypes.String, v) }
 	num := func(v int64) tftypes.Value { return tftypes.NewValue(tftypes.Number, v) }
 	state := map[string]tftypes.Value{"id": str("K1"), "project_id": str("P1"), "bound_user_id": str("U1"), "expire_time": num(0), "resource": resourceValue(t, "R1", "read")}
