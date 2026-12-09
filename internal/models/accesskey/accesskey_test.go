@@ -376,6 +376,9 @@ func TestAccessKeyResourceRemovalModifyPlan(t *testing.T) {
 		{"removing the resource of a company key", map[string]tftypes.Value{"id": str("K1"), "resource": resourceValue(t, "R1", "read")}, map[string]tftypes.Value{"id": str("K1")}, false},
 		{"a key bound to a user without a resource", map[string]tftypes.Value{"id": str("K1"), "bound_user_id": str("U1")}, map[string]tftypes.Value{"id": str("K1"), "bound_user_id": str("U1")}, false},
 		{"create", nil, map[string]tftypes.Value{"bound_user_id": str("U1")}, false},
+		// A changed bound_user_id or expire_time replaces the key, so the new key is created without a resource
+		{"replacing the key for another user", map[string]tftypes.Value{"id": str("K1"), "bound_user_id": str("U1"), "resource": resourceValue(t, "R1", "read")}, map[string]tftypes.Value{"id": str("K1"), "bound_user_id": str("U2")}, false},
+		{"replacing the key for another expire time", map[string]tftypes.Value{"id": str("K1"), "bound_user_id": str("U1"), "expire_time": tftypes.NewValue(tftypes.Number, 0), "resource": resourceValue(t, "R1", "read")}, map[string]tftypes.Value{"id": str("K1"), "bound_user_id": str("U1"), "expire_time": tftypes.NewValue(tftypes.Number, 100)}, false},
 	}
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
