@@ -214,25 +214,15 @@ func TestAccessKeyResourceValues(t *testing.T) {
 		t.Errorf("expected a new key without a resource to send a null resource, got %v", values)
 	}
 
-	if _, ok := m.Values(h)["removeResource"]; ok {
-		t.Errorf("expected a new key to not send removeResource")
-	}
-
 	m = newAccessKeyModel(t, map[string]tftypes.Value{"id": tftypes.NewValue(tftypes.String, "K1")})
-	if values, ok := m.Values(h)["resource"]; ok {
-		t.Errorf("expected an existing key without a resource to not send a resource, got %v", values)
-	}
-	if b, err := json.Marshal(m.Values(h)); err != nil || !strings.Contains(string(b), `"removeResource":true`) || strings.Contains(string(b), `"resource"`) {
-		t.Errorf("expected the update request to contain removeResource and no resource, got %s (%v)", b, err)
+	if b, err := json.Marshal(m.Values(h)); err != nil || !strings.Contains(string(b), `"resource":{}`) {
+		t.Errorf("expected the update request of a key without a resource to send an empty resource, got %s (%v)", b, err)
 	}
 
 	m = newAccessKeyModel(t, map[string]tftypes.Value{"id": tftypes.NewValue(tftypes.String, "K1"), "resource": resourceValue(t, "R2", "read")})
 	expected = map[string]any{"id": "R2", "scopes": []string{"read"}}
 	if values := m.Values(h)["resource"]; !reflect.DeepEqual(values, expected) {
 		t.Errorf("expected an existing key to send its resource as %v, got %v", expected, values)
-	}
-	if _, ok := m.Values(h)["removeResource"]; ok {
-		t.Errorf("expected an existing key with a resource to not send removeResource")
 	}
 }
 

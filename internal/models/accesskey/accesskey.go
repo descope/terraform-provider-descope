@@ -72,8 +72,7 @@ func (m *AccessKeyModel) Values(h *helpers.Handler) map[string]any {
 	strlistattr.Get(m.PermittedIPs, data, "permittedIps", h)
 	objattr.Get(m.Resource, data, "resource", h)
 	if m.ID.ValueString() != "" && m.Resource.IsNull() {
-		delete(data, "resource")
-		data["removeResource"] = true // turns a resource-bound key back into a regular key, and does nothing to a regular key
+		data["resource"] = map[string]any{} // an empty resource turns a resource-bound key back into a regular key, and does nothing to a regular key
 	}
 
 	if m.ID.ValueString() == "" && m.Status.ValueString() == "inactive" {
