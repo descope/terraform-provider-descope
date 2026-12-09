@@ -30,3 +30,21 @@ expiration_time
 - Type: `duration`
 
 How long the NOTP request remains valid before it expires.
+
+
+
+whatsapp_connector_id
+---------------------
+
+- Type: `string`
+
+The ID of a WhatsApp chatbot connector to use for sending messages. An empty value (the default) selects the built-in Descope delivery service.
+
+
+
+whatsapp_fallback_connector_id
+------------------------------
+
+- Type: `string`
+
+The ID of a WhatsApp chatbot connector to retry with when sending through the primary one fails. An empty value (the default) means none.

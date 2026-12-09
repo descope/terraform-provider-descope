@@ -21,6 +21,8 @@ Manages the project-level push authentication settings. This is a singleton reso
 
 ### Optional
 
+- `android_connector_id` (String) The ID of an FCM connector to use for sending push notifications to Android devices. An empty value (the default) means none.
+- `apple_connector_id` (String) The ID of an APN connector to use for sending push notifications to iOS devices. An empty value (the default) means none.
 - `disabled` (Boolean) Setting this to `true` will disallow using push authentication directly via API and SDK calls. Note that this does not affect authentication flows that are configured to use push authentication.
 
 ### Read-Only

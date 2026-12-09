@@ -2546,7 +2546,9 @@ var docsNOTPSettings = map[string]string{
 		"to be deleted and recreated.",
 	"disabled": "Setting this to `true` will disallow using NOTP (WhatsApp) authentication directly via API and SDK " +
 		"calls. Note that this does not affect authentication flows that are configured to use NOTP.",
-	"expiration_time": "How long the NOTP request remains valid before it expires.",
+	"expiration_time":                "How long the NOTP request remains valid before it expires.",
+	"whatsapp_connector_id":          "The ID of a WhatsApp chatbot connector to use for sending messages. An empty value (the default) selects the built-in Descope delivery service.",
+	"whatsapp_fallback_connector_id": "The ID of a WhatsApp chatbot connector to retry with when sending through the primary one fails. An empty value (the default) means none.",
 }
 
 var docsOAuthSettings = map[string]string{
@@ -2695,6 +2697,8 @@ var docsPushSettings = map[string]string{
 		"to be deleted and recreated.",
 	"disabled": "Setting this to `true` will disallow using push authentication directly via API and SDK calls. Note " +
 		"that this does not affect authentication flows that are configured to use push authentication.",
+	"apple_connector_id":   "The ID of an APN connector to use for sending push notifications to iOS devices. An empty value (the default) means none.",
+	"android_connector_id": "The ID of an FCM connector to use for sending push notifications to Android devices. An empty value (the default) means none.",
 }
 
 var docsSettingsSessionSettings = map[string]string{

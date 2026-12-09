@@ -17,29 +17,37 @@ var NOTPSettingsSchema = schema.Schema{
 }
 
 var NOTPSettingsAttributes = map[string]schema.Attribute{
-	"id":              stringattr.Identifier(),
-	"project_id":      stringattr.Required(stringplanmodifier.RequiresReplace()),
-	"disabled":        boolattr.Default(false),
-	"expiration_time": durationattr.Default("3 minutes", durationattr.MinimumValue("1 minute")),
+	"id":                             stringattr.Identifier(),
+	"project_id":                     stringattr.Required(stringplanmodifier.RequiresReplace()),
+	"disabled":                       boolattr.Default(false),
+	"expiration_time":                durationattr.Default("3 minutes", durationattr.MinimumValue("1 minute")),
+	"whatsapp_connector_id":          stringattr.Default(""),
+	"whatsapp_fallback_connector_id": stringattr.Default(""),
 }
 
 type NOTPSettingsModel struct {
-	ID             stringattr.Type `tfsdk:"id"`
-	ProjectID      stringattr.Type `tfsdk:"project_id"`
-	Disabled       boolattr.Type   `tfsdk:"disabled"`
-	ExpirationTime stringattr.Type `tfsdk:"expiration_time"`
+	ID                          stringattr.Type `tfsdk:"id"`
+	ProjectID                   stringattr.Type `tfsdk:"project_id"`
+	Disabled                    boolattr.Type   `tfsdk:"disabled"`
+	ExpirationTime              stringattr.Type `tfsdk:"expiration_time"`
+	WhatsappConnectorID         stringattr.Type `tfsdk:"whatsapp_connector_id"`
+	WhatsappFallbackConnectorID stringattr.Type `tfsdk:"whatsapp_fallback_connector_id"`
 }
 
 func (m *NOTPSettingsModel) Values(h *helpers.Handler) map[string]any {
 	data := map[string]any{}
 	boolattr.GetNot(m.Disabled, data, "enabled")
 	durationattr.Get(m.ExpirationTime, data, "expirationTime")
+	stringattr.Get(m.WhatsappConnectorID, data, "whatsappConnectorId")
+	stringattr.Get(m.WhatsappFallbackConnectorID, data, "whatsappFallbackConnectorId")
 	return data
 }
 
 func (m *NOTPSettingsModel) SetValues(h *helpers.Handler, data map[string]any) {
 	boolattr.SetNot(&m.Disabled, data, "enabled")
 	durationattr.SetDefault(&m.ExpirationTime, data, "expirationTime", "3 minutes")
+	stringattr.Set(&m.WhatsappConnectorID, data, "whatsappConnectorId")
+	stringattr.Set(&m.WhatsappFallbackConnectorID, data, "whatsappFallbackConnectorId")
 }
 
 func (m *NOTPSettingsModel) GetID() stringattr.Type        { return m.ID }

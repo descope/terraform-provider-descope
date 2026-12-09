@@ -1,6 +1,7 @@
 package settings_test
 
 import (
+	"regexp"
 	"testing"
 
 	"github.com/descope/terraform-provider-descope/tools/testacc"
@@ -17,10 +18,12 @@ func TestNOTPSettings(t *testing.T) {
 				project_id = "` + projectID + `"
 			`),
 			Check: m.Check(map[string]any{
-				"id":              testacc.AttributeIsSet,
-				"project_id":      testacc.AttributeIsSet,
-				"disabled":        false,
-				"expiration_time": "3 minutes",
+				"id":                             testacc.AttributeIsSet,
+				"project_id":                     testacc.AttributeIsSet,
+				"disabled":                       false,
+				"expiration_time":                "3 minutes",
+				"whatsapp_connector_id":          "",
+				"whatsapp_fallback_connector_id": "",
 			}),
 		},
 		// update the settings fields
@@ -44,6 +47,14 @@ func TestNOTPSettings(t *testing.T) {
 				"disabled":        false,
 				"expiration_time": "3 minutes",
 			}),
+		},
+		// an unknown connector is rejected
+		resource.TestStep{
+			Config: m.Block(`
+				project_id = "` + projectID + `"
+				whatsapp_connector_id = "CI00000000000000000000000000"
+			`),
+			ExpectError: regexp.MustCompile(`Unknown connector reference in whatsappConnectorId`),
 		},
 		resource.TestStep{
 			ResourceName:      m.Path(),
