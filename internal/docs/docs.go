@@ -27,7 +27,8 @@ var docsAccessKey = map[string]string{
 		"exchanging the key has an `aud` claim set to the resource's URIs, and its permissions come only " +
 		"from the selected scopes, so `roles` and tenant roles cannot be set. The resource and its " +
 		"scopes can be added, changed or removed without replacing the access key, and removing it turns " +
-		"the key back into a regular access key.",
+		"the key back into a regular access key. A key with a `bound_user_id` must keep its resource, since " +
+		"it would otherwise get all of the user's roles, so removing the resource from such a key fails at plan.",
 	"created_time": "The time the access key was created, as a Unix timestamp. This value is set by the server and is " +
 		"read-only.",
 	"created_by": "The ID of the user or management key that created the access key. This value is set by the server " +

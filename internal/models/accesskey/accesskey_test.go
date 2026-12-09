@@ -362,3 +362,29 @@ func newAccessKeyModel(t *testing.T, overrides map[string]tftypes.Value) *access
 	}
 	return m
 }
+
+func TestAccessKeyResourceRemovalModifyPlan(t *testing.T) {
+	str := func(v string) tftypes.Value { return tftypes.NewValue(tftypes.String, v) }
+	testCases := []struct {
+		name    string
+		state   map[string]tftypes.Value
+		plan    map[string]tftypes.Value
+		invalid bool
+	}{
+		{"removing the resource of a key bound to a user", map[string]tftypes.Value{"id": str("K1"), "bound_user_id": str("U1"), "resource": resourceValue(t, "R1", "read")}, map[string]tftypes.Value{"id": str("K1"), "bound_user_id": str("U1")}, true},
+		{"changing the scopes of a key bound to a user", map[string]tftypes.Value{"id": str("K1"), "bound_user_id": str("U1"), "resource": resourceValue(t, "R1", "read")}, map[string]tftypes.Value{"id": str("K1"), "bound_user_id": str("U1"), "resource": resourceValue(t, "R1", "write")}, false},
+		{"removing the resource of a company key", map[string]tftypes.Value{"id": str("K1"), "resource": resourceValue(t, "R1", "read")}, map[string]tftypes.Value{"id": str("K1")}, false},
+		{"a key bound to a user without a resource", map[string]tftypes.Value{"id": str("K1"), "bound_user_id": str("U1")}, map[string]tftypes.Value{"id": str("K1"), "bound_user_id": str("U1")}, false},
+		{"create", nil, map[string]tftypes.Value{"bound_user_id": str("U1")}, false},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			h := helpers.NewHandler(context.Background(), &diag.Diagnostics{})
+			plan, state := newAccessKeyModel(t, tc.plan), newAccessKeyModel(t, tc.state)
+			plan.ModifyPlan(h, plan, state)
+			if h.Diagnostics.HasError() != tc.invalid {
+				t.Errorf("expected invalid=%v, got %v", tc.invalid, h.Diagnostics)
+			}
+		})
+	}
+}

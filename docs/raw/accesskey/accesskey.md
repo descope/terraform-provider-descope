@@ -124,7 +124,8 @@ Binds the access key to a resource and a selection of its permission scopes. A J
 exchanging the key has an `aud` claim set to the resource's URIs, and its permissions come only
 from the selected scopes, so `roles` and tenant roles cannot be set. The resource and its
 scopes can be added, changed or removed without replacing the access key, and removing it turns
-the key back into a regular access key.
+the key back into a regular access key. A key with a `bound_user_id` must keep its resource, since
+it would otherwise get all of the user's roles, so removing the resource from such a key fails at plan.
 
 
 

@@ -100,6 +100,17 @@ func (m *AccessKeyModel) Values(h *helpers.Handler) map[string]any {
 	return data
 }
 
+// ModifyPlan fails a plan that removes the resource of a key bound to a user, which the server always rejects: the
+// key would otherwise get all of the user's roles
+func (m *AccessKeyModel) ModifyPlan(h *helpers.Handler, _, state *AccessKeyModel) {
+	if state.ID.IsNull() || state.Resource.IsNull() || state.BoundUserID.ValueString() == "" {
+		return
+	}
+	if m.Resource.IsNull() {
+		h.Invalid("The resource of an access key with a bound_user_id cannot be removed, since the key would then get all of the user's roles; change the resource or its scopes instead, or replace the access key")
+	}
+}
+
 func (m *AccessKeyModel) SetValues(h *helpers.Handler, data map[string]any) {
 	stringattr.Set(&m.Name, data, "name")
 	stringattr.Set(&m.Description, data, "description")
