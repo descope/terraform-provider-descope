@@ -100,6 +100,14 @@ func NewEmbeddedLinkSettingsResource() resource.Resource {
 	return newSettingsResource[settings.EmbeddedLinkSettingsModel]("embeddedlink_settings", settings.EmbeddedLinkSettingsSchema, "/v1/mgmt/embeddedlink/settings")
 }
 
+func NewNOTPSettingsResource() resource.Resource {
+	return newSettingsResource[settings.NOTPSettingsModel]("notp_settings", settings.NOTPSettingsSchema, "/v1/mgmt/notp/settings")
+}
+
+func NewPushSettingsResource() resource.Resource {
+	return newSettingsResource[settings.PushSettingsModel]("push_settings", settings.PushSettingsSchema, "/v1/mgmt/push/settings")
+}
+
 func NewPasswordSettingsResource() resource.Resource {
 	return newSettingsResource[settings.PasswordSettingsModel]("password_settings", settings.PasswordSettingsSchema, "/v2/mgmt/password/settings")
 }
