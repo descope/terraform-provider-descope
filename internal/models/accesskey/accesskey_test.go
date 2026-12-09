@@ -10,9 +10,11 @@ import (
 
 	"github.com/descope/terraform-provider-descope/internal/helpers"
 	"github.com/descope/terraform-provider-descope/internal/models/accesskey"
+	"github.com/descope/terraform-provider-descope/internal/provider"
 	"github.com/descope/terraform-provider-descope/tools/testacc"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	fwresource "github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
@@ -342,8 +344,7 @@ func resourceValue(t *testing.T, id string, scopes ...string) tftypes.Value {
 	return tftypes.NewValue(typ, map[string]tftypes.Value{"id": tftypes.NewValue(tftypes.String, id), "scopes": tftypes.NewValue(typ.AttributeTypes["scopes"], elems)})
 }
 
-func newAccessKeyModel(t *testing.T, overrides map[string]tftypes.Value) *accesskey.AccessKeyModel {
-	ctx := context.Background()
+func accessKeyRaw(t *testing.T, overrides map[string]tftypes.Value) tftypes.Value {
 	objType := accessKeyObjectType(t)
 	values := map[string]tftypes.Value{}
 	for name, typ := range objType.AttributeTypes {
@@ -356,8 +357,13 @@ func newAccessKeyModel(t *testing.T, overrides map[string]tftypes.Value) *access
 	for name, value := range overrides {
 		values[name] = value
 	}
+	return tftypes.NewValue(objType, values)
+}
+
+func newAccessKeyModel(t *testing.T, overrides map[string]tftypes.Value) *accesskey.AccessKeyModel {
+	ctx := context.Background()
 	m := &accesskey.AccessKeyModel{}
-	if diags := (tfsdk.Plan{Schema: accesskey.Schema, Raw: tftypes.NewValue(objType, values)}).Get(ctx, m); diags.HasError() {
+	if diags := (tfsdk.Plan{Schema: accesskey.Schema, Raw: accessKeyRaw(t, overrides)}).Get(ctx, m); diags.HasError() {
 		t.Fatalf("failed to build the access key model: %v", diags)
 	}
 	return m
@@ -376,9 +382,6 @@ func TestAccessKeyResourceRemovalModifyPlan(t *testing.T) {
 		{"removing the resource of a company key", map[string]tftypes.Value{"id": str("K1"), "resource": resourceValue(t, "R1", "read")}, map[string]tftypes.Value{"id": str("K1")}, false},
 		{"a key bound to a user without a resource", map[string]tftypes.Value{"id": str("K1"), "bound_user_id": str("U1")}, map[string]tftypes.Value{"id": str("K1"), "bound_user_id": str("U1")}, false},
 		{"create", nil, map[string]tftypes.Value{"bound_user_id": str("U1")}, false},
-		// A changed bound_user_id or expire_time replaces the key, so the new key is created without a resource
-		{"replacing the key for another user", map[string]tftypes.Value{"id": str("K1"), "bound_user_id": str("U1"), "resource": resourceValue(t, "R1", "read")}, map[string]tftypes.Value{"id": str("K1"), "bound_user_id": str("U2")}, false},
-		{"replacing the key for another expire time", map[string]tftypes.Value{"id": str("K1"), "bound_user_id": str("U1"), "expire_time": tftypes.NewValue(tftypes.Number, 0), "resource": resourceValue(t, "R1", "read")}, map[string]tftypes.Value{"id": str("K1"), "bound_user_id": str("U1"), "expire_time": tftypes.NewValue(tftypes.Number, 100)}, false},
 	}
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -387,6 +390,53 @@ func TestAccessKeyResourceRemovalModifyPlan(t *testing.T) {
 			plan.ModifyPlan(h, plan, state)
 			if h.Diagnostics.HasError() != tc.invalid {
 				t.Errorf("expected invalid=%v, got %v", tc.invalid, h.Diagnostics)
+			}
+		})
+	}
+}
+
+// The resource's plan runs attribute plan modifiers first: a RequiresReplace attribute that changes replaces the key, and
+// the new key is created without a resource, so the removal check gets no state and passes
+func TestAccessKeyResourceRemovalPlannedReplace(t *testing.T) {
+	ctx := context.Background()
+	str := func(v string) tftypes.Value { return tftypes.NewValue(tftypes.String, v) }
+	num := func(v int64) tftypes.Value { return tftypes.NewValue(tftypes.Number, v) }
+	state := map[string]tftypes.Value{"id": str("K1"), "project_id": str("P1"), "bound_user_id": str("U1"), "expire_time": num(0), "resource": resourceValue(t, "R1", "read")}
+	testCases := []struct {
+		name    string
+		plan    map[string]tftypes.Value
+		invalid bool
+	}{
+		{"keeping the key", map[string]tftypes.Value{"id": str("K1"), "project_id": str("P1"), "bound_user_id": str("U1"), "expire_time": num(0)}, true},
+		{"replacing the key for another user", map[string]tftypes.Value{"id": str("K1"), "project_id": str("P1"), "bound_user_id": str("U2"), "expire_time": num(0)}, false},
+		{"replacing the key for another expire time", map[string]tftypes.Value{"id": str("K1"), "project_id": str("P1"), "bound_user_id": str("U1"), "expire_time": num(100)}, false},
+	}
+	var r fwresource.ResourceWithModifyPlan
+	for _, newResource := range provider.NewDescopeProvider("test")().Resources(ctx) {
+		metadata := fwresource.MetadataResponse{}
+		res := newResource()
+		res.Metadata(ctx, fwresource.MetadataRequest{ProviderTypeName: "descope"}, &metadata)
+		if metadata.TypeName == "descope_access_key" {
+			r, _ = res.(fwresource.ResourceWithModifyPlan)
+		}
+	}
+	if r == nil {
+		t.Fatalf("expected the descope_access_key resource to modify plans")
+	}
+	schemaResp := fwresource.SchemaResponse{}
+	r.Schema(ctx, fwresource.SchemaRequest{}, &schemaResp)
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			planRaw := accessKeyRaw(t, tc.plan)
+			req := fwresource.ModifyPlanRequest{
+				Config: tfsdk.Config{Schema: schemaResp.Schema, Raw: planRaw},
+				Plan:   tfsdk.Plan{Schema: schemaResp.Schema, Raw: planRaw},
+				State:  tfsdk.State{Schema: schemaResp.Schema, Raw: accessKeyRaw(t, state)},
+			}
+			resp := &fwresource.ModifyPlanResponse{Plan: req.Plan}
+			r.ModifyPlan(ctx, req, resp)
+			if resp.Diagnostics.HasError() != tc.invalid {
+				t.Errorf("expected invalid=%v, got %v", tc.invalid, resp.Diagnostics)
 			}
 		})
 	}

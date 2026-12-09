@@ -101,17 +101,14 @@ func (m *AccessKeyModel) Values(h *helpers.Handler) map[string]any {
 }
 
 // ModifyPlan fails a plan that removes the resource of a key bound to a user, which the server always rejects: the
-// key would otherwise get all of the user's roles. A plan that replaces the key because bound_user_id or expire_time
-// changes creates a new key instead, so it passes.
+// key would otherwise get all of the user's roles. A plan that replaces the key creates a new one and gets a
+// zero-value state here, so it passes.
 func (m *AccessKeyModel) ModifyPlan(h *helpers.Handler, _, state *AccessKeyModel) {
 	if state.ID.IsNull() || state.Resource.IsNull() || state.BoundUserID.ValueString() == "" {
 		return
 	}
-	if !m.BoundUserID.Equal(state.BoundUserID) || !m.ExpireTime.Equal(state.ExpireTime) {
-		return
-	}
 	if m.Resource.IsNull() {
-		h.Invalid("The resource of an access key with a bound_user_id cannot be removed, since the key would then get all of the user's roles. Change the resource or its scopes instead, or keep the resource and destroy the access key first, then create it again without one")
+		h.Invalid("The access key %s has a bound_user_id and is bound to a resource, but the configuration has no resource block. If the resource was set outside Terraform, for example in the console or before an import, add a matching resource block to the configuration. The resource of an access key with a bound_user_id cannot be removed, since the key would then get all of the user's roles: to remove it, destroy the access key and create it again without one", state.ID.ValueString())
 	}
 }
 
