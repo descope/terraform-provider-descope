@@ -2548,7 +2548,7 @@ var docsNOTPSettings = map[string]string{
 		"calls. Note that this does not affect authentication flows that are configured to use NOTP.",
 	"expiration_time":                "How long the NOTP request remains valid before it expires.",
 	"whatsapp_connector_id":          "The ID of a WhatsApp chatbot connector to use for sending messages. An empty value (the default) selects the built-in Descope delivery service.",
-	"whatsapp_fallback_connector_id": "The ID of a WhatsApp chatbot connector to retry with when sending through the primary one fails. An empty value (the default) means none.",
+	"whatsapp_fallback_connector_id": "The ID of a WhatsApp chatbot connector to retry with when sending through the primary one fails, or `Descope` to retry with the built-in Descope delivery service. An empty value (the default) means none.",
 }
 
 var docsOAuthSettings = map[string]string{

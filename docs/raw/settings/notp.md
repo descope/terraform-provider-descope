@@ -47,4 +47,4 @@ whatsapp_fallback_connector_id
 
 - Type: `string`
 
-The ID of a WhatsApp chatbot connector to retry with when sending through the primary one fails. An empty value (the default) means none.
+The ID of a WhatsApp chatbot connector to retry with when sending through the primary one fails, or `Descope` to retry with the built-in Descope delivery service. An empty value (the default) means none.
