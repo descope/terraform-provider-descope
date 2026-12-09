@@ -33,45 +33,55 @@ func TestJWTTemplate(t *testing.T) {
 	createStep := resource.TestStep{
 		Config: j.Config(project, `type = "user"`, `template = jsonencode({ custom = "value" })`),
 		Check: j.Check(map[string]any{
-			"id":                       captureID,
-			"project_id":               projectID,
-			"name":                     j.Name,
-			"description":              "",
-			"type":                     "user",
-			"issuer_type":              "legacy",
-			"auth_schema":              "default",
-			"empty_claim_policy":       "none",
-			"auto_tenant_claim":        false,
-			"conformance_issuer":       false,
-			"enforce_issuer":           false,
-			"exclude_permission_claim": false,
-			"override_subject_claim":   false,
-			"add_jti_claim":            false,
-			"template":                 `{"custom":"value"}`,
+			"id":                          captureID,
+			"project_id":                  projectID,
+			"name":                        j.Name,
+			"description":                 "",
+			"type":                        "user",
+			"issuer_type":                 "legacy",
+			"auth_schema":                 "default",
+			"empty_claim_policy":          "none",
+			"auto_tenant_claim":           false,
+			"conformance_issuer":          false,
+			"enforce_issuer":              false,
+			"exclude_permission_claim":    false,
+			"override_subject_claim":      false,
+			"add_jti_claim":               false,
+			"omit_custom_claims_from_dsr": false,
+			"tags":                        []string{},
+			"source":                      "",
+			"template":                    `{"custom":"value"}`,
 		}),
 	}
 
 	j.Name += "-renamed"
 	updateStep := resource.TestStep{
 		Config: j.Config(project, `type = "user"`, `description = "updated"`, `auth_schema = "tenantOnly"`,
-			`empty_claim_policy = "delete"`, `add_jti_claim = true`, `template = jsonencode({ custom = "other", extra = 1 })`),
+			`empty_claim_policy = "delete"`, `add_jti_claim = true`, `template = jsonencode({ custom = "other", extra = 1 })`,
+			`omit_custom_claims_from_dsr = true`, `tags = ["alpha", "beta"]`),
 		Check: j.Check(map[string]any{
-			"id":                 sameID,
-			"name":               j.Name,
-			"description":        "updated",
-			"auth_schema":        "tenantOnly",
-			"empty_claim_policy": "delete",
-			"add_jti_claim":      true,
-			"template":           `{"custom":"other","extra":1}`,
+			"id":                          sameID,
+			"name":                        j.Name,
+			"description":                 "updated",
+			"auth_schema":                 "tenantOnly",
+			"empty_claim_policy":          "delete",
+			"add_jti_claim":               true,
+			"omit_custom_claims_from_dsr": true,
+			"tags":                        []string{"alpha", "beta"},
+			"source":                      "",
+			"template":                    `{"custom":"other","extra":1}`,
 		}),
 	}
 
 	flipTypeStep := resource.TestStep{
 		Config: j.Config(project, `type = "key"`, `description = "updated"`, `auth_schema = "tenantOnly"`,
-			`empty_claim_policy = "delete"`, `add_jti_claim = true`, `template = jsonencode({ custom = "other", extra = 1 })`),
+			`empty_claim_policy = "delete"`, `add_jti_claim = true`, `template = jsonencode({ custom = "other", extra = 1 })`,
+			`omit_custom_claims_from_dsr = true`, `tags = ["alpha", "beta"]`),
 		Check: j.Check(map[string]any{
-			"id":   sameID,
-			"type": "key",
+			"id":                          sameID,
+			"type":                        "key",
+			"omit_custom_claims_from_dsr": true,
+			"tags":                        []string{"alpha", "beta"},
 		}),
 	}
 
@@ -82,7 +92,21 @@ func TestJWTTemplate(t *testing.T) {
 		ImportStateIdFunc: testacc.GenerateImportStateID(j.Path(), "project_id", "id"),
 	}
 
-	testacc.RunWithDestroyCheck(t, "descope_jwt_template", createStep, updateStep, flipTypeStep, importStep)
+	minimalStep := resource.TestStep{
+		Config: j.Config(project, `type = "user"`, `template = jsonencode({ custom = "value" })`),
+		Check: j.Check(map[string]any{
+			"id":                          sameID,
+			"description":                 "",
+			"auth_schema":                 "default",
+			"empty_claim_policy":          "none",
+			"add_jti_claim":               false,
+			"omit_custom_claims_from_dsr": false,
+			"tags":                        []string{},
+			"source":                      "",
+		}),
+	}
+
+	testacc.RunWithDestroyCheck(t, "descope_jwt_template", createStep, updateStep, flipTypeStep, importStep, minimalStep)
 }
 
 func TestJWTTemplateValidation(t *testing.T) {
