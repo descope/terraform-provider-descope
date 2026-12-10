@@ -128,8 +128,9 @@ the key back into a regular access key. A key with a `bound_user_id` must keep i
 it would otherwise get all of the user's roles, so removing the resource from such a key fails at plan.
 If the last tenant of a key that's bound to a resource is deleted, the key is deactivated, and
 activating it again fails with error E025412 while its `tenants` still lists a deleted tenant, so
-every apply that plans the key's `status` back to `active` fails. To fix it, remove the deleted
-tenants from `tenants`, or destroy the key and create it again.
+every apply that plans the key's `status` back to `active` fails. To fix it, destroy the key and
+create it again with the tenants it should have. Don't just remove the deleted tenant from `tenants`:
+a key with no tenants gets the selected scopes' permissions across the whole project.
 
 
 
