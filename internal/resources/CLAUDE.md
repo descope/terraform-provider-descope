@@ -53,7 +53,11 @@ closures, as in `lists.go` and `authorization.go`, and the fix belongs in the ba
 7. **Acceptance test.** Add a helper for the resource in `tools/testacc/resource.go`, then a test in the model's
    package using `testacc.RunWithDestroyCheck`, or `testacc.Run` for singletons and method-scoped resources. Pack as
    many attributes into each step as possible, since every step is a full plan and apply, and include an import step
-   that uses `testacc.GenerateImportStateID`.
+   that uses `testacc.GenerateImportStateID`. Set every number and bool attribute to a value other than its fallback,
+   which is `0` or `false`, or the attribute's `Default` when it has one, in at least one step, and import with
+   `ImportStateVerify` while those values are still configured: create, update and refresh keep the configured value
+   when the server leaves a field out, so only the import proves it was stored. End with a step back to the minimal
+   configuration, which checks that `Default` attributes reset and `Optional` ones keep their stored values.
 8. **Sweeper.** If leaked test entities would pile up in the shared test project, add a target to `sweepTargets` in
    `tools/testacc/sweep_test.go`. It matches entities by a `testacc-` prefix on their `name`.
 9. **tfexport.** Read `tools/tfexport/CLAUDE.md`. Singletons are exported automatically. An entity is exported only
