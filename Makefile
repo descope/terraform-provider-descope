@@ -63,7 +63,7 @@ tfexport: ensure-go ## runs the tfexport tool to export a project's configuratio
 	go run ./tools/tfexport $(flags)
 
 docs: ensure-go ## runs tfplugindocs to generate documentation for the registry 
-	go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs@v0.19.4 generate -provider-name descope
+	go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs@v0.25.0 generate -provider-name descope
 
 terraformrc:
 	echo 'provider_installation {'                      > ~/.terraformrc
