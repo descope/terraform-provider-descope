@@ -126,6 +126,10 @@ from the selected scopes, so `roles` and tenant roles cannot be set. The resourc
 scopes can be added, changed or removed without replacing the access key, and removing it turns
 the key back into a regular access key. A key with a `bound_user_id` must keep its resource, since
 it would otherwise get all of the user's roles, so removing the resource from such a key fails at plan.
+If the last tenant of a key that's bound to a resource is deleted, the key is deactivated, and
+activating it again fails with error E025412 while its `tenants` still lists a deleted tenant, so
+every apply that plans the key's `status` back to `active` fails. To fix it, remove the deleted
+tenants from `tenants`, or destroy the key and create it again.
 
 
 
