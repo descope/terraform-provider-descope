@@ -24,7 +24,7 @@ func TestEngine(t *testing.T) {
 				"id":           testacc.AttributeIsSet,
 				"project_id":   testacc.AttributeIsSet,
 				"name":         e.Name,
-				"created_time": testacc.AttributeIsSet,
+				"created_time": testacc.AttributeMatchesPattern(`^[1-9][0-9]*$`),
 				"secret":       testacc.AttributeIsSet,
 			}),
 		},

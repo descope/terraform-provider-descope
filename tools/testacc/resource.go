@@ -256,6 +256,11 @@ func (r *Resource) Check(checks map[string]any, extras ...resource.TestCheckFunc
 	path := r.Path()
 	f := []resource.TestCheckFunc{}
 	checks = flatten(checks, "")
+	refuseFallbackValue := func(k, value string) {
+		if (value == "0" || value == "false") && isServerSetNumberOrBool(r.Type, k) {
+			panic(fmt.Sprintf("checking %s for %s passes even when the server leaves it out, since the number and bool setters fall back to 0 and false: check for a value other than 0 or false that the server actually returns, for example with AttributeMatchesPattern", k, value))
+		}
+	}
 	for k, v := range checks {
 		if first := strings.TrimSuffix(k, ".=="); first != k {
 			second, ok := v.(string)
@@ -264,10 +269,13 @@ func (r *Resource) Check(checks map[string]any, extras ...resource.TestCheckFunc
 			}
 			f = append(f, resource.TestCheckResourceAttrPair(path, first, path, second))
 		} else if value, ok := v.(string); ok {
+			refuseFallbackValue(k, value)
 			f = append(f, resource.TestCheckResourceAttr(path, k, value))
 		} else if value, ok := v.(int); ok {
+			refuseFallbackValue(k, strconv.Itoa(value))
 			f = append(f, resource.TestCheckResourceAttr(path, k, strconv.Itoa(value)))
 		} else if value, ok := v.(bool); ok {
+			refuseFallbackValue(k, fmt.Sprintf("%t", value))
 			f = append(f, resource.TestCheckResourceAttr(path, k, fmt.Sprintf("%t", value)))
 		} else if value, ok := v.([]string); ok {
 			f = append(f, resource.TestCheckResourceAttr(path, k+".#", strconv.Itoa(len(value))))
@@ -277,6 +285,10 @@ func (r *Resource) Check(checks map[string]any, extras ...resource.TestCheckFunc
 		} else if value, ok := v.(func(string) error); ok {
 			f = append(f, resource.TestCheckResourceAttrWith(path, k, value))
 		} else if v == AttributeIsSet {
+			// refused for numbers and bools: their setters fall back to 0 and false when the server omits them, so it can never fail
+			if isNumberOrBool(r.Type, k) {
+				panic(fmt.Sprintf("AttributeIsSet passes for %s even when the server leaves it out, since the number and bool setters fall back to 0 and false: check its value or use AttributeMatchesPattern", k))
+			}
 			f = append(f, resource.TestCheckResourceAttrSet(path, k))
 		} else if v == AttributeIsNotSet {
 			f = append(f, resource.TestCheckNoResourceAttr(path, k))
