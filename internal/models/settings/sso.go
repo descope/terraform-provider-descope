@@ -34,10 +34,12 @@ var SSOSettingsAttributes = map[string]schema.Attribute{
 	"require_groups_attribute_name":           boolattr.Default(false),
 	"block_if_email_domain_mismatch":          boolattr.Default(false),
 	"mark_email_as_unverified":                boolattr.Default(false),
+	"ignore_invalid_idp_phones":               boolattr.Default(false),
 	"allow_merge_users_with_multiple_tenants": boolattr.Default(false),
 	"sso_suite_settings":                      objattr.Default(SSOSuiteDefault, SSOSuiteAttributes, SSOSuiteValidator),
 	"email_connector_id":                      stringattr.Default(""),
 	"email_template_id":                       stringattr.Default(""),
+	"external_email_template_id":              stringattr.Default(""),
 }
 
 type SSOSettingsModel struct {
@@ -55,10 +57,12 @@ type SSOSettingsModel struct {
 	RequireGroupsAttributeName         boolattr.Type                              `tfsdk:"require_groups_attribute_name"`
 	BlockIfEmailDomainMismatch         boolattr.Type                              `tfsdk:"block_if_email_domain_mismatch"`
 	MarkEmailAsUnverified              boolattr.Type                              `tfsdk:"mark_email_as_unverified"`
+	IgnoreInvalidIdpPhones             boolattr.Type                              `tfsdk:"ignore_invalid_idp_phones"`
 	AllowMergeUsersWithMultipleTenants boolattr.Type                              `tfsdk:"allow_merge_users_with_multiple_tenants"`
 	SSOSuiteSettings                   objattr.Type[SSOSuiteModel]                `tfsdk:"sso_suite_settings"`
 	EmailConnectorID                   stringattr.Type                            `tfsdk:"email_connector_id"`
 	EmailTemplateID                    stringattr.Type                            `tfsdk:"email_template_id"`
+	ExternalEmailTemplateID            stringattr.Type                            `tfsdk:"external_email_template_id"`
 }
 
 func (m *SSOSettingsModel) Values(h *helpers.Handler) map[string]any {
@@ -72,6 +76,7 @@ func (m *SSOSettingsModel) Values(h *helpers.Handler) map[string]any {
 	boolattr.Get(m.LimitMappingToMandatoryAttributes, data, "limitMappingToMandatoryAttributes")
 	boolattr.Get(m.BlockIfEmailDomainMismatch, data, "blockIfEmailDomainMismatch")
 	boolattr.Get(m.MarkEmailAsUnverified, data, "markEmailAsUnverified")
+	boolattr.Get(m.IgnoreInvalidIdpPhones, data, "ignoreInvalidIdpPhones")
 	boolattr.Get(m.AllowMergeUsersWithMultipleTenants, data, "allowMergeUsersWithMultipleTenants")
 
 	getMandatoryUserAttributesValues(&m.MandatoryUserAttributes, &m.RequireSSODomains, &m.RequireGroupsAttributeName, h, data)
@@ -79,6 +84,7 @@ func (m *SSOSettingsModel) Values(h *helpers.Handler) map[string]any {
 	objattr.Get(m.SSOSuiteSettings, data, helpers.RootKey, h)
 	stringattr.Get(m.EmailConnectorID, data, "emailConnectorId")
 	stringattr.Get(m.EmailTemplateID, data, "emailTemplateId")
+	stringattr.Get(m.ExternalEmailTemplateID, data, "externalEmailTemplateId")
 	return data
 }
 
@@ -92,6 +98,7 @@ func (m *SSOSettingsModel) SetValues(h *helpers.Handler, data map[string]any) {
 	boolattr.Set(&m.LimitMappingToMandatoryAttributes, data, "limitMappingToMandatoryAttributes")
 	boolattr.Set(&m.BlockIfEmailDomainMismatch, data, "blockIfEmailDomainMismatch")
 	boolattr.Set(&m.MarkEmailAsUnverified, data, "markEmailAsUnverified")
+	boolattr.SetDefault(&m.IgnoreInvalidIdpPhones, data, "ignoreInvalidIdpPhones", false)
 	boolattr.Set(&m.AllowMergeUsersWithMultipleTenants, data, "allowMergeUsersWithMultipleTenants")
 
 	setMandatoryUserAttributesValues(&m.MandatoryUserAttributes, &m.RequireSSODomains, &m.RequireGroupsAttributeName, h, data)
@@ -99,6 +106,7 @@ func (m *SSOSettingsModel) SetValues(h *helpers.Handler, data map[string]any) {
 	objattr.Set(&m.SSOSuiteSettings, data, helpers.RootKey, h)
 	stringattr.Set(&m.EmailConnectorID, data, "emailConnectorId")
 	stringattr.Set(&m.EmailTemplateID, data, "emailTemplateId")
+	stringattr.Set(&m.ExternalEmailTemplateID, data, "externalEmailTemplateId")
 }
 
 func (m *SSOSettingsModel) GetID() stringattr.Type        { return m.ID }
@@ -150,6 +158,8 @@ var SSOSuiteAttributes = map[string]schema.Attribute{
 	"show_xaa":                  boolattr.Default(false),
 	"hide_audit":                boolattr.Default(false),
 	"oidc_login_id_attribute":   stringattr.Default(""),
+	"login_flow_id":             stringattr.Default(""),
+	"login_flow_style_id":       stringattr.Default(""),
 }
 
 type SSOSuiteModel struct {
@@ -169,6 +179,8 @@ type SSOSuiteModel struct {
 	ShowXAA                 boolattr.Type   `tfsdk:"show_xaa"`
 	HideAudit               boolattr.Type   `tfsdk:"hide_audit"`
 	OIDCLoginIDAttribute    stringattr.Type `tfsdk:"oidc_login_id_attribute"`
+	LoginFlowID             stringattr.Type `tfsdk:"login_flow_id"`
+	LoginFlowStyleID        stringattr.Type `tfsdk:"login_flow_style_id"`
 }
 
 var SSOSuiteDefault = &SSOSuiteModel{
@@ -188,6 +200,8 @@ var SSOSuiteDefault = &SSOSuiteModel{
 	ShowXAA:                 boolattr.Value(false),
 	HideAudit:               boolattr.Value(false),
 	OIDCLoginIDAttribute:    stringattr.Value(""),
+	LoginFlowID:             stringattr.Value(""),
+	LoginFlowStyleID:        stringattr.Value(""),
 }
 
 func (m *SSOSuiteModel) Values(h *helpers.Handler) map[string]any {
@@ -208,6 +222,8 @@ func (m *SSOSuiteModel) Values(h *helpers.Handler) map[string]any {
 	boolattr.Get(m.ShowXAA, data, "showSsoSuiteXaa")
 	boolattr.Get(m.HideAudit, data, "hideSsoSuiteAudit")
 	stringattr.Get(m.OIDCLoginIDAttribute, data, "oidcLoginIdMappingDefaultOverride")
+	stringattr.Get(m.LoginFlowID, data, "ssoSuiteLoginFlowId")
+	stringattr.Get(m.LoginFlowStyleID, data, "ssoSuiteLoginFlowStyleId")
 	return data
 }
 
@@ -228,6 +244,8 @@ func (m *SSOSuiteModel) SetValues(h *helpers.Handler, data map[string]any) {
 	boolattr.Set(&m.ShowXAA, data, "showSsoSuiteXaa")
 	boolattr.Set(&m.HideAudit, data, "hideSsoSuiteAudit")
 	stringattr.Set(&m.OIDCLoginIDAttribute, data, "oidcLoginIdMappingDefaultOverride")
+	stringattr.Set(&m.LoginFlowID, data, "ssoSuiteLoginFlowId")
+	stringattr.Set(&m.LoginFlowStyleID, data, "ssoSuiteLoginFlowStyleId")
 }
 
 func (m *SSOSuiteModel) Validate(h *helpers.Handler) {

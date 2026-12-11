@@ -2,6 +2,7 @@ package intattr
 
 import (
 	"fmt"
+	"strconv"
 
 	"github.com/descope/terraform-provider-descope/internal/helpers"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -61,9 +62,7 @@ func Get(n types.Int64, data map[string]any, key string) {
 }
 
 func Set(n *types.Int64, data map[string]any, key string) {
-	if v, ok := data[key].(float64); ok {
-		*n = Value(int64(v))
-	} else if v, ok := data[key].(int64); ok {
+	if v, ok := getNumber(data, key); ok {
 		*n = Value(v)
 	} else if n.IsUnknown() {
 		*n = Value(0)
@@ -71,13 +70,24 @@ func Set(n *types.Int64, data map[string]any, key string) {
 }
 
 func SetDefault(n *types.Int64, data map[string]any, key string, defaultValue int64) {
-	if v, ok := data[key].(float64); ok {
-		*n = Value(int64(v))
-	} else if v, ok := data[key].(int64); ok {
+	if v, ok := getNumber(data, key); ok {
 		*n = Value(v)
 	} else if n.IsNull() || n.IsUnknown() {
 		*n = Value(defaultValue)
 	}
+}
+
+func getNumber(data map[string]any, key string) (int64, bool) {
+	switch v := data[key].(type) {
+	case float64:
+		return int64(v), true
+	case int64:
+		return v, true
+	case string:
+		n, err := strconv.ParseInt(v, 10, 64)
+		return n, err == nil
+	}
+	return 0, false
 }
 
 func parseExtras(extras []any) (validators []validator.Int64, modifiers []planmodifier.Int64) {

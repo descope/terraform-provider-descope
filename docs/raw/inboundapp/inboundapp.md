@@ -111,6 +111,18 @@ Custom session management settings for this inbound app, overriding the project 
 
 
 
+token_hook_settings
+-------------------
+
+- Type: `object` of `inboundapp.TokenHookSettings`
+
+A management flow that runs every time the token endpoint is about to issue an access token for this
+app, and can add claims to the token, remove claims from it, or reject the request. Available only when
+enabled for the project by Descope, and saving a hook otherwise fails. When omitted, the current setting
+is kept. To remove the hook, set `flow_id` to an empty string and leave the other fields unset.
+
+
+
 audience_whitelist
 ------------------
 
@@ -309,3 +321,31 @@ token_exchange_disabled
 
 Disables the `urn:ietf:params:oauth:grant-type:token-exchange` grant type for this inbound app. When
 omitted, the current setting is kept, and a new app has the grant type enabled.
+
+
+
+custom_attributes
+-----------------
+
+- Type: `string`
+- Default: `"{}"`
+
+A JSON-encoded object of custom attribute values for the inbound app, keyed by the `id` of a
+`descope_inbound_app_attribute`. JWT templates read these values as `{{app.customAttributes.<id>}}`.
+Reference the attribute resource in the key, as in `jsonencode({ (descope_inbound_app_attribute.org.id) = "..." })`,
+so the attribute is created first, since a value for an attribute that is not defined is rejected. Each value
+must have the attribute's type, as it is not converted: a string for `string` and `singleselect`, an unquoted
+number for `number`, `true` or `false` for `boolean`, a list of strings for `multiselect`, a number of milliseconds
+since the epoch for `date`, and an `MM-DD` string for `monthday`. Values set outside Terraform are removed on the
+next apply unless they are also in this attribute, so the first plan after adding it, or after upgrading the
+provider, shows those values as removed.
+
+
+
+tags
+----
+
+- Type: `set` of `string`
+
+Labels for this inbound app, matched by policy rules through `client.tags` conditions.
+Up to 100 tags, each up to 100 bytes. Setting this replaces any tags set elsewhere, such as in the console.

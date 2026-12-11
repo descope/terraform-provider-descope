@@ -27,6 +27,7 @@ var replaceModifierAllowlist = map[string]bool{
 	"descope_flow flow_id":               true,
 	"descope_widget widget_id":           true,
 	"descope_oauth_provider id":          true,
+	"descope_outbound_app id":            true,
 	"descope_email_template method":      true,
 	"descope_text_template method":       true,
 	"descope_voice_template method":      true,
@@ -36,9 +37,11 @@ var replaceModifierAllowlist = map[string]bool{
 	"descope_tenant_attribute type":      true,
 	"descope_access_key_attribute id":    true,
 	"descope_access_key_attribute type":  true,
+	"descope_inbound_app_attribute id":   true,
+	"descope_inbound_app_attribute type": true,
 }
 
-// Guards the deletion protection invariant: isPlannedReplace only detects RequiresReplace on top level string and bool attributes, so
+// Guards the deletion protection invariant: isPlannedReplace only detects RequiresReplace on top level string, bool and int64 attributes, so
 // unless allowlisted above no other attribute may carry the modifier in a protected resource, and none at all in an unprotected one.
 func TestRequiresReplaceModifiers(t *testing.T) {
 	ctx := context.Background()
@@ -64,7 +67,8 @@ func checkReplaceModifiers(t *testing.T, resourceName, attributePath string, att
 		found++
 		_, isString := attribute.(schema.StringAttribute)
 		_, isBool := attribute.(schema.BoolAttribute)
-		detected := protected && topLevel && (isString || isBool)
+		_, isInt64 := attribute.(schema.Int64Attribute)
+		detected := protected && topLevel && (isString || isBool || isInt64)
 		allowed := topLevel && (replaceModifierAllowlist[attributePath] || replaceModifierAllowlist[resourceName+" "+attributePath])
 		if !detected && !allowed {
 			assert.Fail(t, "Undetectable modifier", "the RequiresReplace modifier on %s in %s will not be detected by isPlannedReplace", attributePath, resourceName)
@@ -103,6 +107,7 @@ var jsonAttributes = []string{
 	"descope_access_key custom_attributes",
 	"descope_access_key custom_claims",
 	"descope_flow data",
+	"descope_inbound_app custom_attributes",
 	"descope_jwt_template template",
 	"descope_list json",
 	"descope_styles data",

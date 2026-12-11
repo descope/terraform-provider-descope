@@ -29,7 +29,7 @@ merge_users
 
 - Type: `bool`
 
-Whether to merge existing user accounts with new ones created through SSO authentication.
+Whether to convert an existing user to an SSO-only user after a successful SSO login. When enabled, an existing member of this tenant that matches the SSO identity has their login ID replaced with the SSO login ID, instead of a separate user being created.
 
 
 
@@ -124,6 +124,18 @@ Whether to mark the user's email as unverified when logging in via SSO.
 
 
 
+ignore_invalid_idp_phones
+-------------------------
+
+- Type: `bool`
+
+When enabled, a phone number that an identity provider sends through SCIM provisioning or
+the SAML or OIDC phone mapping is ignored if it is not a valid phone number, instead of being
+saved on the user. A new user is created without a phone and an existing user keeps their
+current phone. Each ignored number is recorded in the project's Troubleshooting logs.
+
+
+
 allow_merge_users_with_multiple_tenants
 ---------------------------------------
 
@@ -159,6 +171,16 @@ email_template_id
 The ID of the email template for SSO configuration invitation emails, taken from a
 `descope_email_template` resource with its `method` set to `sso`. An empty value (the default)
 selects the built-in System template.
+
+
+
+external_email_template_id
+--------------------------
+
+- Type: `string`
+
+The ID of an email template hosted by the email connector's provider, to send instead of a Descope template. An
+empty value (the default) sends the Descope template selected by `email_template_id`.
 
 
 
@@ -338,3 +360,22 @@ oidc_login_id_attribute
 
 The identity provider claim the SSO Suite suggests as the Login ID when a tenant configures OIDC. Leave empty
 to keep the default, which suggests the `sub` claim. SAML configurations are unaffected.
+
+
+
+login_flow_id
+-------------
+
+- Type: `string`
+
+The ID of a flow the SSO Suite shows so users can sign in when they open it without an existing session. Leave
+empty to show the authentication required page instead.
+
+
+
+login_flow_style_id
+-------------------
+
+- Type: `string`
+
+The ID of the style to apply to the login flow. Leave empty to use the project's default flow style.

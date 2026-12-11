@@ -2,16 +2,21 @@ package inboundapp_test
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"reflect"
 	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/descope/terraform-provider-descope/internal/helpers"
 	"github.com/descope/terraform-provider-descope/internal/models/inboundapp"
 	"github.com/descope/terraform-provider-descope/tools/testacc"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
@@ -228,6 +233,68 @@ func TestInboundAppGrantTypesValues(t *testing.T) {
 	}
 }
 
+func TestInboundAppCustomAttributesValues(t *testing.T) {
+	h := helpers.NewHandler(context.Background(), &diag.Diagnostics{})
+	m := newInboundAppModel(t, tftypes.NewValue(tftypes.String, "confidential"))
+	m.CustomAttributes = types.StringValue(`{"managingOrganization": "org-1", "tier": 2}`)
+	expected := map[string]any{"managingOrganization": "org-1", "tier": json.Number("2")}
+	if values := m.Values(h)["customAttributes"]; !reflect.DeepEqual(values, expected) {
+		t.Errorf("expected custom attributes to be sent as %v, got %v", expected, values)
+	}
+
+	m.SetValues(h, map[string]any{"customAttributes": map[string]any{"tier": float64(2), "managingOrganization": "org-1"}})
+	if m.CustomAttributes.ValueString() != `{"managingOrganization": "org-1", "tier": 2}` {
+		t.Errorf("expected an equivalent server document to keep the configured formatting, got %s", m.CustomAttributes)
+	}
+
+	m.SetValues(h, map[string]any{"customAttributes": map[string]any{}})
+	if m.CustomAttributes.ValueString() != "{}" {
+		t.Errorf("expected values cleared outside Terraform to be read back as an empty object, got %s", m.CustomAttributes)
+	}
+
+	m.CustomAttributes = types.StringValue(`{"managingOrganization": "org-1"}`)
+	m.SetValues(h, map[string]any{})
+	if m.CustomAttributes.ValueString() != "{}" {
+		t.Errorf("expected custom attributes omitted by the server to be read back as an empty object, got %s", m.CustomAttributes)
+	}
+}
+
+func TestInboundAppTagsValues(t *testing.T) {
+	h := helpers.NewHandler(context.Background(), &diag.Diagnostics{})
+	m := newInboundAppModel(t, tftypes.NewValue(tftypes.String, "confidential"))
+	m.SetValues(h, map[string]any{"tags": []any{"our-agent"}})
+	if tags := fmt.Sprint(m.Values(h)["tags"]); tags != "[our-agent]" {
+		t.Errorf("expected tags to round trip as [our-agent], got %s", tags)
+	}
+}
+
+// The backend limits a tag to 100 bytes, and LengthBetween counts bytes, so a tag of
+// 51 two-byte characters fails at plan time instead of at apply.
+func TestInboundAppTagsLengthInBytes(t *testing.T) {
+	attr, ok := inboundapp.InboundAppAttributes["tags"].(schema.SetAttribute)
+	if !ok {
+		t.Fatalf("expected tags to be a set attribute")
+	}
+	ctx := context.Background()
+	for value, wantErr := range map[string]bool{
+		strings.Repeat("a", 100):     false,
+		strings.Repeat("\u05d0", 50): false, // 100 bytes
+		strings.Repeat("\u05d0", 51): true,  // 102 bytes
+	} {
+		set, diags := types.SetValueFrom(ctx, types.StringType, []string{value})
+		if diags.HasError() {
+			t.Fatalf("failed to build set: %v", diags)
+		}
+		resp := &validator.SetResponse{}
+		for _, v := range attr.Validators {
+			v.ValidateSet(ctx, validator.SetRequest{Path: path.Root("tags"), ConfigValue: set}, resp)
+		}
+		if resp.Diagnostics.HasError() != wantErr {
+			t.Errorf("tag of %d bytes: expected error %v, got %v", len(value), wantErr, resp.Diagnostics)
+		}
+	}
+}
+
 func newInboundAppModel(t *testing.T, clientType tftypes.Value) *inboundapp.InboundAppModel {
 	ctx := context.Background()
 	objType, ok := inboundapp.Schema.Type().TerraformType(ctx).(tftypes.Object)
@@ -239,6 +306,7 @@ func newInboundAppModel(t *testing.T, clientType tftypes.Value) *inboundapp.Inbo
 		values[name] = tftypes.NewValue(typ, nil)
 	}
 	values["client_type"] = clientType
+	values["custom_attributes"] = tftypes.NewValue(tftypes.String, "{}")
 	m := &inboundapp.InboundAppModel{}
 	if diags := (tfsdk.Plan{Schema: inboundapp.Schema, Raw: tftypes.NewValue(objType, values)}).Get(ctx, m); diags.HasError() {
 		t.Fatalf("failed to build the inbound app model: %v", diags)
@@ -326,6 +394,7 @@ func TestInboundApp(t *testing.T) {
 				"force_add_all_authorization_info": "false",
 				"force_dpop":                       "false",
 				"default_audience":                 "",
+				"tags.#":                           "0",
 			}),
 		},
 		// Test update with description and callback URLs
@@ -336,6 +405,7 @@ func TestInboundApp(t *testing.T) {
 				description = "Updated description"
 				force_pkce = true
 				approved_callback_urls = ["https://example.com/callback"]
+				tags = ["our-agent"]
 				permissions_scopes = [
 					{
 						name = "openid"
@@ -358,6 +428,8 @@ func TestInboundApp(t *testing.T) {
 				"permissions_scopes.1.name":        "email",
 				"permissions_scopes.1.description": "Access email",
 				"permissions_scopes.1.optional":    "true",
+				"tags.#":                           "1",
+				"tags.0":                           "our-agent",
 			}),
 		},
 		// Test update with session settings
@@ -636,6 +708,80 @@ func TestInboundAppGrantTypes(t *testing.T) {
 				jwt_bearer_disabled = false
 			`),
 			ExpectError: regexp.MustCompile(`jwt_bearer_disabled field cannot be false`),
+		},
+	)
+}
+
+func TestInboundAppCustomAttributes(t *testing.T) {
+	p := testacc.Project(t)
+	a := testacc.InboundApp(t)
+	attr := testacc.InboundAppAttribute(t)
+	attrConfig := attr.Block(`
+		project_id = ` + p.Path() + `.id
+		id = "managingOrg"
+		name = "Managing Organization"
+		type = "string"
+	`)
+	testacc.Run(t,
+		// An app is created with no custom attribute values by default
+		resource.TestStep{
+			Config: p.Config() + attrConfig + a.Config(`
+				project_id = `+p.Path()+`.id
+				client_type = "confidential"
+				deletion_protection = false
+			`),
+			Check: a.Check(map[string]any{
+				"custom_attributes": "{}",
+			}),
+		},
+		// The value references the attribute definition so it is applied after it
+		resource.TestStep{
+			Config: p.Config() + attrConfig + a.Config(`
+				project_id = `+p.Path()+`.id
+				client_type = "confidential"
+				deletion_protection = false
+				custom_attributes = jsonencode({ (`+attr.Path()+`.id) = "org-1" })
+			`),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(a.Path(), plancheck.ResourceActionUpdate)},
+			},
+			Check: a.Check(map[string]any{
+				"custom_attributes": testacc.AttributeMatchesJSON(`{"managingOrg":"org-1"}`),
+			}),
+		},
+		resource.TestStep{
+			Config: p.Config() + attrConfig + a.Config(`
+				project_id = `+p.Path()+`.id
+				client_type = "confidential"
+				deletion_protection = false
+				custom_attributes = jsonencode({ (`+attr.Path()+`.id) = "org-2" })
+			`),
+			Check: a.Check(map[string]any{
+				"custom_attributes": testacc.AttributeMatchesJSON(`{"managingOrg":"org-2"}`),
+			}),
+		},
+		// Import reads the stored values back
+		resource.TestStep{
+			ResourceName:      a.Path(),
+			ImportState:       true,
+			ImportStateIdFunc: testacc.GenerateImportStateID(a.Path(), "project_id", "id"),
+			ImportStateCheck: func(states []*terraform.InstanceState) error {
+				if len(states) != 1 {
+					return fmt.Errorf("expected one imported inbound app, got %d", len(states))
+				}
+				return testacc.AttributeMatchesJSON(`{"managingOrg":"org-2"}`)(states[0].Attributes["custom_attributes"])
+			},
+		},
+		// Removing the attribute from the configuration clears the values
+		resource.TestStep{
+			Config: p.Config() + attrConfig + a.Config(`
+				project_id = `+p.Path()+`.id
+				client_type = "confidential"
+				deletion_protection = false
+			`),
+			Check: a.Check(map[string]any{
+				"custom_attributes": "{}",
+			}),
 		},
 	)
 }

@@ -74,12 +74,20 @@ func AccessKeyAttribute(t *testing.T) *Resource {
 	return newResource(t, "access_key_attribute")
 }
 
+func InboundAppAttribute(t *testing.T) *Resource {
+	return newResource(t, "inbound_app_attribute")
+}
+
 func PasskeySettings(t *testing.T) *Resource {
 	return newResource(t, "passkey_settings")
 }
 
 func TOTPSettings(t *testing.T) *Resource {
 	return newResource(t, "totp_settings")
+}
+
+func EmailVerificationSettings(t *testing.T) *Resource {
+	return newResource(t, "emailverification_settings")
 }
 
 func AdminPortal(t *testing.T) *Resource {

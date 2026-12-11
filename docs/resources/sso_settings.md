@@ -28,11 +28,13 @@ Manages the project-level SSO authentication settings. This is a singleton resou
 - `disabled` (Boolean) Setting this to `true` will disallow using SSO authentication directly via API and SDK calls. Note that this does not affect authentication flows that are configured to use SSO.
 - `email_connector_id` (String) The ID of an email connector to use for sending emails. An empty value (the default) selects the built-in Descope delivery service.
 - `email_template_id` (String) The ID of the email template for SSO configuration invitation emails, taken from a `descope_email_template` resource with its `method` set to `sso`. An empty value (the default) selects the built-in System template.
+- `external_email_template_id` (String) The ID of an email template hosted by the email connector's provider, to send instead of a Descope template. An empty value (the default) sends the Descope template selected by `email_template_id`.
 - `groups_priority` (Boolean) Whether to enable groups priority.
+- `ignore_invalid_idp_phones` (Boolean) When enabled, a phone number that an identity provider sends through SCIM provisioning or the SAML or OIDC phone mapping is ignored if it is not a valid phone number, instead of being saved on the user. A new user is created without a phone and an existing user keeps their current phone. Each ignored number is recorded in the project's Troubleshooting logs.
 - `limit_mapping_to_mandatory_attributes` (Boolean) Mapping to attributes not specified in `mandatory_user_attributes` is not allowed.
 - `mandatory_user_attributes` (Attributes List) Define the required Descope attributes that must be populated when receiving SSO information. (see [below for nested schema](#nestedatt--mandatory_user_attributes))
 - `mark_email_as_unverified` (Boolean) Whether to mark the user's email as unverified when logging in via SSO.
-- `merge_users` (Boolean) Whether to merge existing user accounts with new ones created through SSO authentication.
+- `merge_users` (Boolean) Whether to convert an existing user to an SSO-only user after a successful SSO login. When enabled, an existing member of this tenant that matches the SSO identity has their login ID replaced with the SSO login ID, instead of a separate user being created.
 - `redirect_url` (String) The URL the end user is redirected to after a successful authentication. If one is specified in tenant level settings or SDK/API call, they will override this value.
 - `require_groups_attribute_name` (Boolean) When configuring SSO the groups attribute name must be specified.
 - `require_sso_domains` (Boolean) When configuring SSO an SSO domain must be specified.
@@ -70,6 +72,8 @@ Optional:
 - `hide_saml` (Boolean) Setting this to `true` will hide the SAML configuration option.
 - `hide_scim` (Boolean) Setting this to `true` will hide the SCIM configuration in the SSO Suite interface.
 - `hide_sso` (Boolean) Setting this to `true` will hide the SSO configuration in the SSO Suite interface, for tenants that only need to set up SCIM provisioning.
+- `login_flow_id` (String) The ID of a flow the SSO Suite shows so users can sign in when they open it without an existing session. Leave empty to show the authentication required page instead.
+- `login_flow_style_id` (String) The ID of the style to apply to the login flow. Leave empty to use the project's default flow style.
 - `oidc_login_id_attribute` (String) The identity provider claim the SSO Suite suggests as the Login ID when a tenant configures OIDC. Leave empty to keep the default, which suggests the `sub` claim. SAML configurations are unaffected.
 - `show_help_contact` (Boolean) Whether to display the help/support contact link in the SSO Suite UI.
 - `show_xaa` (Boolean) Whether to show the Cross-App Access (XAA) section in the SSO Suite hosted UI. Cross-App Access is opt-in: it stays hidden unless this is set.
