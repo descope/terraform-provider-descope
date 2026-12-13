@@ -26,6 +26,7 @@ var WSFedAppAttributes = map[string]schema.Attribute{
 	"description":         stringattr.Default("", stringvalidator.LengthAtMost(100000)),
 	"logo":                stringattr.Default(""),
 	"disabled":            boolattr.Default(false),
+	"assigned_role_ids":   strsetattr.Default(),
 
 	"realm":                       stringattr.Default(""),
 	"reply_url":                   stringattr.Default(""),
@@ -48,6 +49,7 @@ type WSFedAppModel struct {
 	Description        stringattr.Type `tfsdk:"description"`
 	Logo               stringattr.Type `tfsdk:"logo"`
 	Disabled           boolattr.Type   `tfsdk:"disabled"`
+	AssignedRoleIDs    strsetattr.Type `tfsdk:"assigned_role_ids"`
 
 	Realm                    stringattr.Type                      `tfsdk:"realm"`
 	ReplyURL                 stringattr.Type                      `tfsdk:"reply_url"`
@@ -62,6 +64,7 @@ type WSFedAppModel struct {
 
 func (m *WSFedAppModel) Values(h *helpers.Handler) map[string]any {
 	data := sharedAppValues(h, m.ID, m.Name, m.Description, m.Logo, m.Disabled)
+	strsetattr.Get(m.AssignedRoleIDs, data, "assignedRoleIds", h)
 	stringattr.Get(m.Realm, data, "realm")
 	stringattr.Get(m.ReplyURL, data, "replyUrl")
 	strsetattr.Get(m.ReplyAllowedCallbackURLs, data, "replyAllowedCallbacks", h)
@@ -76,6 +79,7 @@ func (m *WSFedAppModel) Values(h *helpers.Handler) map[string]any {
 
 func (m *WSFedAppModel) SetValues(h *helpers.Handler, data map[string]any) {
 	setSharedAppValues(h, data, &m.ID, &m.Name, &m.Description, &m.Logo, &m.Disabled)
+	strsetattr.Set(&m.AssignedRoleIDs, data, "assignedRoleIds", h)
 	if settings, ok := data["wsfedSettings"].(map[string]any); ok {
 		stringattr.Set(&m.Realm, settings, "realm")
 		stringattr.Set(&m.ReplyURL, settings, "replyUrl")

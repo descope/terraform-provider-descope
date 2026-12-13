@@ -22,6 +22,7 @@ Manages a single WS-Federation federated application where Descope acts as the i
 
 ### Optional
 
+- `assigned_role_ids` (Set of String) The IDs of project-level roles that grant access to this application. Users holding any of these roles can access the application, in addition to users assigned to it directly or through their tenant. Reference the `id` attribute of `descope_role` resources (e.g., `descope_role.example.id`). Tenant-scoped roles are not supported.
 - `attribute_mapping` (Attributes List) A list of attribute mappings from Descope user attributes to WS-Fed assertion attributes. (see [below for nested schema](#nestedatt--attribute_mapping))
 - `deletion_protection` (Boolean) Protects the application from being accidentally destroyed or replaced. Destroying or replacing a federated application breaks the service provider's configured integration, so these applications are protected by default. To allow the resource to be destroyed or replaced, for example in ephemeral test environments, set this attribute to `false` and apply the change first.
 - `description` (String) A description for the WS-Federation application.

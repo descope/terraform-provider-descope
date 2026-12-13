@@ -21,12 +21,37 @@ func TestSetDefault(t *testing.T) {
 		{"missing key", types.Int64Null(), map[string]any{}, types.Int64Value(8)},
 		{"missing key over value", types.Int64Value(12), map[string]any{}, types.Int64Value(12)},
 		{"missing key over unknown", types.Int64Unknown(), map[string]any{}, types.Int64Value(8)},
-		{"wrong type", types.Int64Null(), map[string]any{"key": "12"}, types.Int64Value(8)},
+		{"numeric string", types.Int64Null(), map[string]any{"key": "1764680000123"}, types.Int64Value(1764680000123)},
+		{"non-numeric string", types.Int64Null(), map[string]any{"key": "twelve"}, types.Int64Value(8)},
+		{"wrong type", types.Int64Null(), map[string]any{"key": true}, types.Int64Value(8)},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			n := c.current
 			intattr.SetDefault(&n, c.data, "key", 8)
+			assert.Equal(t, c.expected, n)
+		})
+	}
+}
+
+func TestSet(t *testing.T) {
+	cases := []struct {
+		name     string
+		current  types.Int64
+		data     map[string]any
+		expected types.Int64
+	}{
+		{"value", types.Int64Null(), map[string]any{"key": float64(12)}, types.Int64Value(12)},
+		{"int value", types.Int64Null(), map[string]any{"key": int64(12)}, types.Int64Value(12)},
+		{"numeric string", types.Int64Unknown(), map[string]any{"key": "9007199254740993"}, types.Int64Value(9007199254740993)},
+		{"non-numeric string over value", types.Int64Value(12), map[string]any{"key": "twelve"}, types.Int64Value(12)},
+		{"missing key over unknown", types.Int64Unknown(), map[string]any{}, types.Int64Value(0)},
+		{"missing key over value", types.Int64Value(12), map[string]any{}, types.Int64Value(12)},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			n := c.current
+			intattr.Set(&n, c.data, "key")
 			assert.Equal(t, c.expected, n)
 		})
 	}

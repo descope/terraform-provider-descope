@@ -4,6 +4,7 @@ import (
 	"github.com/descope/terraform-provider-descope/internal/attrs/intattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/jsonattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/listattr"
+	"github.com/descope/terraform-provider-descope/internal/attrs/objattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/stringattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/strlistattr"
 	"github.com/descope/terraform-provider-descope/internal/helpers"
@@ -26,6 +27,7 @@ var AccessKeyAttributes = map[string]schema.Attribute{
 	"custom_claims":     jsonattr.Default("{}"),
 	"custom_attributes": jsonattr.Default("{}"),
 	"permitted_ips":     strlistattr.Default(),
+	"resource":          objattr.Default[AccessKeyResourceModel](nil, AccessKeyResourceAttributes),
 	"client_id":         stringattr.Identifier(),
 	"created_time":      intattr.Generated(),
 	"created_by":        stringattr.Generated(),
@@ -37,22 +39,23 @@ var Schema = schema.Schema{
 }
 
 type AccessKeyModel struct {
-	ID               stringattr.Type                     `tfsdk:"id"`
-	ProjectID        stringattr.Type                     `tfsdk:"project_id"`
-	Name             stringattr.Type                     `tfsdk:"name"`
-	Description      stringattr.Type                     `tfsdk:"description"`
-	Status           stringattr.Type                     `tfsdk:"status"`
-	ExpireTime       intattr.Type                        `tfsdk:"expire_time"`
-	BoundUserID      stringattr.Type                     `tfsdk:"bound_user_id"`
-	Roles            strlistattr.Type                    `tfsdk:"roles"`
-	Tenants          listattr.Type[AccessKeyTenantModel] `tfsdk:"tenants"`
-	CustomClaims     jsonattr.Type                       `tfsdk:"custom_claims"`
-	CustomAttributes jsonattr.Type                       `tfsdk:"custom_attributes"`
-	PermittedIPs     strlistattr.Type                    `tfsdk:"permitted_ips"`
-	ClientID         stringattr.Type                     `tfsdk:"client_id"`
-	CreatedTime      intattr.Type                        `tfsdk:"created_time"`
-	CreatedBy        stringattr.Type                     `tfsdk:"created_by"`
-	Cleartext        stringattr.Type                     `tfsdk:"cleartext"`
+	ID               stringattr.Type                      `tfsdk:"id"`
+	ProjectID        stringattr.Type                      `tfsdk:"project_id"`
+	Name             stringattr.Type                      `tfsdk:"name"`
+	Description      stringattr.Type                      `tfsdk:"description"`
+	Status           stringattr.Type                      `tfsdk:"status"`
+	ExpireTime       intattr.Type                         `tfsdk:"expire_time"`
+	BoundUserID      stringattr.Type                      `tfsdk:"bound_user_id"`
+	Roles            strlistattr.Type                     `tfsdk:"roles"`
+	Tenants          listattr.Type[AccessKeyTenantModel]  `tfsdk:"tenants"`
+	CustomClaims     jsonattr.Type                        `tfsdk:"custom_claims"`
+	CustomAttributes jsonattr.Type                        `tfsdk:"custom_attributes"`
+	PermittedIPs     strlistattr.Type                     `tfsdk:"permitted_ips"`
+	Resource         objattr.Type[AccessKeyResourceModel] `tfsdk:"resource"`
+	ClientID         stringattr.Type                      `tfsdk:"client_id"`
+	CreatedTime      intattr.Type                         `tfsdk:"created_time"`
+	CreatedBy        stringattr.Type                      `tfsdk:"created_by"`
+	Cleartext        stringattr.Type                      `tfsdk:"cleartext"`
 }
 
 func (m *AccessKeyModel) Values(h *helpers.Handler) map[string]any {
@@ -67,6 +70,10 @@ func (m *AccessKeyModel) Values(h *helpers.Handler) map[string]any {
 	jsonattr.Get(m.CustomClaims, data, "customClaims")
 	jsonattr.Get(m.CustomAttributes, data, "customAttributes")
 	strlistattr.Get(m.PermittedIPs, data, "permittedIps", h)
+	objattr.Get(m.Resource, data, "resource", h)
+	if m.ID.ValueString() != "" && m.Resource.IsNull() {
+		data["resource"] = map[string]any{} // an empty resource turns a resource-bound key back into a regular key, and does nothing to a regular key
+	}
 
 	if m.ID.ValueString() == "" && m.Status.ValueString() == "inactive" {
 		h.Invalid("Cannot set status to inactive when creating a new access key")
@@ -77,8 +84,31 @@ func (m *AccessKeyModel) Values(h *helpers.Handler) map[string]any {
 			h.Conflict("The roles attribute cannot be set when tenants is set; specify the roles within each tenant object instead")
 		}
 	}
+	if !helpers.HasUnknownValues(m.Resource, m.Roles, m.Tenants) && !m.Resource.IsNull() {
+		if !m.Roles.IsEmpty() {
+			h.Conflict("The roles attribute cannot be set when resource is set; the access key gets its permissions from the resource scopes")
+		}
+		for tenant := range listattr.Iterator(m.Tenants, h) {
+			if !tenant.Roles.IsUnknown() && !tenant.Roles.IsEmpty() {
+				h.Conflict("The roles of a tenant cannot be set when resource is set; the access key gets its permissions from the resource scopes")
+				break
+			}
+		}
+	}
 
 	return data
+}
+
+// ModifyPlan fails a plan that removes the resource of a key bound to a user, which the server always rejects: the
+// key would otherwise get all of the user's roles. A plan that replaces the key creates a new one and gets a
+// zero-value state here, so it passes.
+func (m *AccessKeyModel) ModifyPlan(h *helpers.Handler, _, state *AccessKeyModel) {
+	if state.ID.IsNull() || state.Resource.IsNull() || state.BoundUserID.ValueString() == "" {
+		return
+	}
+	if m.Resource.IsNull() {
+		h.Invalid("The access key %s has a bound_user_id and is bound to a resource, but the configuration has no resource block. If the resource was set outside Terraform, for example in the console or before an import, add a matching resource block to the configuration. The resource of an access key with a bound_user_id cannot be removed, since the key would then get all of the user's roles: to remove it, destroy the access key and create it again without one", state.ID.ValueString())
+	}
 }
 
 func (m *AccessKeyModel) SetValues(h *helpers.Handler, data map[string]any) {
@@ -92,6 +122,13 @@ func (m *AccessKeyModel) SetValues(h *helpers.Handler, data map[string]any) {
 	jsonattr.Set(&m.CustomClaims, data, "customClaims", jsonattr.SkipIfAlreadySet)
 	jsonattr.Set(&m.CustomAttributes, data, "customAttributes", jsonattr.SkipIfAlreadySet)
 	strlistattr.Set(&m.PermittedIPs, data, "permittedIps", h)
+	// always read the resource back so a binding made outside Terraform shows up as drift, and read an unbound
+	// key's missing or empty resource as null so it plans no changes
+	if resource, _ := data["resource"].(map[string]any); resource["id"] == nil || resource["id"] == "" {
+		m.Resource = objattr.Value[AccessKeyResourceModel](nil)
+	} else {
+		objattr.Set(&m.Resource, data, "resource", h, objattr.AlwaysSetAttributeValue)
+	}
 	stringattr.Set(&m.ClientID, data, "clientId")
 	intattr.Set(&m.CreatedTime, data, "createdTime")
 	stringattr.Set(&m.CreatedBy, data, "createdBy")

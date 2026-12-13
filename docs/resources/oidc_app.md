@@ -23,6 +23,7 @@ Manages a single OIDC federated application where Descope acts as the identity p
 ### Optional
 
 - `approved_redirect_urls` (Set of String) A list of approved redirect URLs for this application (supports `*` wildcards). When set, redirect URIs are validated against this per-app list; when empty, validation falls back to the project's approved/trusted domains.
+- `assigned_role_ids` (Set of String) The IDs of project-level roles that grant access to this application. Users holding any of these roles can access the application, in addition to users assigned to it directly or through their tenant. Reference the `id` attribute of `descope_role` resources (e.g., `descope_role.example.id`). Tenant-scoped roles are not supported.
 - `authorization_code_disabled` (Boolean) Disables the `authorization_code` grant type for this application.
 - `backchannel_logout_url` (String) The URL that Descope notifies with a logout token when the user's session ends, as per the [OIDC Back-Channel Logout](https://openid.net/specs/openid-connect-backchannel-1_0.html) specification. Leave empty to disable back-channel logout notifications for this application.
 - `claims` (List of String) A list of supported claims. e.g. `sub`, `email`, `exp`.
@@ -42,5 +43,7 @@ Manages a single OIDC federated application where Descope acts as the identity p
 - `jwt_bearer_disabled` (Boolean) Disables the `urn:ietf:params:oauth:grant-type:jwt-bearer` grant type for this application.
 - `login_page_url` (String) The Flow Hosting URL. When left empty the project's default login page URL is used, and the computed value is reflected in this attribute. Read more about using this parameter with custom domain [here](https://docs.descope.com/sso-integrations/applications/saml-apps).
 - `logo` (String) A logo for the OIDC application. Should be a hosted image URL.
+- `logout_propagation` (String) How far a logout at the application's end-session endpoint reaches. Choose one of `""` (default, same as `"none"`), `"none"` to only end the user's sessions and notify the calling application alone, or `"allApps"` to also log the user out of their other applications.
+- `notify_on_force_logout` (Boolean) Whether a Force Logout of the user, from the Console or the Management API's Logout User from All Devices, sends this application a back-channel logout token. Requires `backchannel_logout_url`. When disabled, the default, a force logout doesn't notify the application.
 - `refresh_token_disabled` (Boolean) Disables the `refresh_token` grant type for this application.
 - `trusted_apps_audience` (String) Controls the audience values appended to the issued token's `aud` claim for trusted sibling applications. One of `"projectId"`, `"clientId"`, `"appId"`, `"empty"` (add none), or `""` (default — both the project ID and the client ID). Independent of `default_audience`.

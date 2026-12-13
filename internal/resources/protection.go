@@ -114,7 +114,7 @@ func checkImmutableAttributes(ctx context.Context, sc schema.Schema, name string
 	}
 }
 
-// Reports whether any top level string or bool attribute's plan modifiers require replacement; see TestRequiresReplaceModifiers.
+// Reports whether any top level string, bool or int64 attribute's plan modifiers require replacement; see TestRequiresReplaceModifiers.
 func isPlannedReplace(ctx context.Context, sc schema.Schema, req resource.ModifyPlanRequest) bool {
 	for name, attr := range sc.Attributes {
 		attrPath := path.Root(name)
@@ -152,6 +152,24 @@ func isPlannedReplace(ctx context.Context, sc schema.Schema, req resource.Modify
 			for _, m := range a.PlanModifiers {
 				mresp := planmodifier.BoolResponse{PlanValue: mreq.PlanValue}
 				m.PlanModifyBool(ctx, mreq, &mresp)
+				if mresp.RequiresReplace {
+					return true
+				}
+			}
+		case schema.Int64Attribute:
+			if len(a.PlanModifiers) == 0 {
+				continue
+			}
+			mreq := planmodifier.Int64Request{Path: attrPath, Plan: req.Plan, State: req.State, Config: req.Config}
+			diags.Append(req.Plan.GetAttribute(ctx, attrPath, &mreq.PlanValue)...)
+			diags.Append(req.State.GetAttribute(ctx, attrPath, &mreq.StateValue)...)
+			diags.Append(req.Config.GetAttribute(ctx, attrPath, &mreq.ConfigValue)...)
+			if diags.HasError() {
+				continue
+			}
+			for _, m := range a.PlanModifiers {
+				mresp := planmodifier.Int64Response{PlanValue: mreq.PlanValue}
+				m.PlanModifyInt64(ctx, mreq, &mresp)
 				if mresp.RequiresReplace {
 					return true
 				}
