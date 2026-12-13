@@ -130,6 +130,35 @@ When enabled, a unique JWT ID (jti) claim will be added to the token for trackin
 
 
 
+omit_custom_claims_from_dsr
+---------------------------
+
+- Type: `bool`
+
+When enabled, the custom claims from the template are not added to refresh tokens, other than the `aud`
+and `dtt` claims. Only applies to templates of type `user`.
+
+
+
+tags
+----
+
+- Type: `set` of `string`
+
+Tags for organizing and searching JWT templates.
+
+
+
+source
+------
+
+- Type: `string`
+
+The ID of the template library entry this JWT template was created from, or an empty string if
+it wasn't created from the library. This value is set by the server and is read-only.
+
+
+
 template
 --------
 
