@@ -36,6 +36,7 @@ import (
 
 func InjectModels() {
 	inject(accesskey.AccessKeyAttributes, docsAccessKey)
+	inject(accesskey.AccessKeyResourceAttributes, docsAccessKeyResource)
 	inject(accesskey.AccessKeyTenantAttributes, docsAccessKeyTenant)
 	inject(apppermission.AppPermissionAttributes, docsAppPermission)
 	inject(approle.AppRoleAttributes, docsAppRole)
