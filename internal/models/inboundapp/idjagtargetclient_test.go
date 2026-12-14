@@ -16,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/defaults"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
@@ -61,12 +62,16 @@ func TestInboundAppIDJAGTargetClientsKeys(t *testing.T) {
 	}
 	ctx := context.Background()
 	for key, wantErr := range map[string]bool{
-		"https://api.example.com":   false,
-		strings.Repeat("a", 1000):   false,
-		strings.Repeat("a", 1001):   true,
-		"":                          true,
-		" https://api.example.com":  true,
-		"https://api.example.com\n": true,
+		"https://api.example.com":       false,
+		strings.Repeat("a", 1000):       false,
+		strings.Repeat("a", 1001):       true,
+		"":                              true,
+		" https://api.example.com":      true,
+		"https://api.example.com\n":     true,
+		"\u00a0https://api.example.com": true,
+		"https://api.example.com\v":     true,
+		"https://api.example.com\u3000": true,
+		"https://a\nb.example.com":      false,
 	} {
 		value := types.MapValueMust(types.StringType, map[string]attr.Value{key: types.StringValue("")})
 		resp := &validator.MapResponse{}
@@ -236,4 +241,58 @@ func TestInboundAppIDJAGTargetClients(t *testing.T) {
 			}),
 		},
 	)
+}
+
+func TestInboundAppIDJAGTargetClientIDLength(t *testing.T) {
+	targetClientID, ok := inboundapp.IDJAGTargetClientAttributes["target_client_id"].(schema.StringAttribute)
+	if !ok {
+		t.Fatalf("expected target_client_id to be a string attribute")
+	}
+	for value, wantErr := range map[string]bool{strings.Repeat("a", 254): false, strings.Repeat("a", 255): true} {
+		resp := &validator.StringResponse{}
+		for _, v := range targetClientID.Validators {
+			v.ValidateString(context.Background(), validator.StringRequest{Path: path.Root("target_client_id"), ConfigValue: types.StringValue(value)}, resp)
+		}
+		if resp.Diagnostics.HasError() != wantErr {
+			t.Errorf("target client id of %d bytes: expected error %v, got %v", len(value), wantErr, resp.Diagnostics)
+		}
+	}
+}
+
+func TestInboundAppIDJAGTargetClientsSchema(t *testing.T) {
+	targets, ok := inboundapp.InboundAppAttributes["id_jag_target_clients"].(schema.MapNestedAttribute)
+	if !ok {
+		t.Fatalf("expected id_jag_target_clients to be a map nested attribute")
+	}
+	ctx := context.Background()
+
+	defaultResp := &defaults.MapResponse{}
+	targets.Default.DefaultMap(ctx, defaults.MapRequest{}, defaultResp)
+	if defaultResp.PlanValue.IsNull() || len(defaultResp.PlanValue.Elements()) != 0 {
+		t.Errorf("expected an omitted attribute to default to an empty map, got %v", defaultResp.PlanValue)
+	}
+
+	entries := map[string]attr.Value{}
+	for i := range 101 {
+		entries[fmt.Sprintf("https://api%d.example.com", i)] = types.StringValue("")
+	}
+	sizeResp := &validator.MapResponse{}
+	for _, v := range targets.Validators {
+		v.ValidateMap(ctx, validator.MapRequest{Path: path.Root("id_jag_target_clients"), ConfigValue: types.MapValueMust(types.StringType, entries)}, sizeResp)
+	}
+	if !sizeResp.Diagnostics.HasError() {
+		t.Errorf("expected more than 100 entries to be rejected")
+	}
+
+	attrTypes := map[string]attr.Type{"target_client_id": types.StringType, "continuation": types.BoolType}
+	for name, wantErr := range map[string]bool{"neither": true, "continuation": false} {
+		entry := types.ObjectValueMust(attrTypes, map[string]attr.Value{"target_client_id": types.StringValue(""), "continuation": types.BoolValue(name == "continuation")})
+		resp := &validator.ObjectResponse{}
+		for _, v := range targets.NestedObject.Validators {
+			v.ValidateObject(ctx, validator.ObjectRequest{Path: path.Root("id_jag_target_clients"), ConfigValue: entry}, resp)
+		}
+		if resp.Diagnostics.HasError() != wantErr {
+			t.Errorf("entry with %s: expected error %v, got %v", name, wantErr, resp.Diagnostics)
+		}
+	}
 }

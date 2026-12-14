@@ -5,13 +5,14 @@ import (
 	"github.com/descope/terraform-provider-descope/internal/attrs/objattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/stringattr"
 	"github.com/descope/terraform-provider-descope/internal/helpers"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
 
 var IDJAGTargetClientValidator = objattr.NewValidator[IDJAGTargetClientModel]("must set target_client_id, continuation, or both")
 
 var IDJAGTargetClientAttributes = map[string]schema.Attribute{
-	"target_client_id": stringattr.Default(""),
+	"target_client_id": stringattr.Default("", stringvalidator.LengthAtMost(254)),
 	"continuation":     boolattr.Default(false),
 }
 
