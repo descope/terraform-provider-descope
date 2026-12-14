@@ -19,7 +19,8 @@ func TestEnchantedLinkSettings(t *testing.T) {
 			Check: m.Check(map[string]any{
 				"id":                         testacc.AttributeIsSet,
 				"project_id":                 testacc.AttributeIsSet,
-				"disabled":                   false,
+				"enable_api_access":          testacc.AttributeIsSet,
+				"disabled":                   testacc.AttributeIsNotSet,
 				"expiration_time":            "3 minutes",
 				"redirect_url":               "",
 				"email_connector_id":         "",

@@ -13,34 +13,49 @@ import (
 // Embedded links are generated via the management API rather than delivered to users, so there are no message templates or delivery services.
 
 var EmbeddedLinkSettingsSchema = schema.Schema{
+	Version:             1,
 	MarkdownDescription: "Manages the project-level embedded link authentication settings. This is a singleton resource, and its id is always the project ID.",
 	Attributes:          EmbeddedLinkSettingsAttributes,
 }
 
 var EmbeddedLinkSettingsAttributes = map[string]schema.Attribute{
-	"id":              stringattr.Identifier(),
-	"project_id":      stringattr.Required(stringplanmodifier.RequiresReplace()),
-	"disabled":        boolattr.Default(false),
-	"expiration_time": durationattr.Default("3 minutes", durationattr.MinimumValue("1 minute")),
+	"id":                stringattr.Identifier(),
+	"project_id":        stringattr.Required(stringplanmodifier.RequiresReplace()),
+	"enable_api_access": boolattr.Optional(),
+	"disabled":          boolattr.Deprecated(disabledDeprecationMessage),
+	"expiration_time":   durationattr.Default("3 minutes", durationattr.MinimumValue("1 minute")),
 }
 
 type EmbeddedLinkSettingsModel struct {
-	ID             stringattr.Type `tfsdk:"id"`
-	ProjectID      stringattr.Type `tfsdk:"project_id"`
-	Disabled       boolattr.Type   `tfsdk:"disabled"`
-	ExpirationTime stringattr.Type `tfsdk:"expiration_time"`
+	ID              stringattr.Type `tfsdk:"id"`
+	ProjectID       stringattr.Type `tfsdk:"project_id"`
+	EnableAPIAccess boolattr.Type   `tfsdk:"enable_api_access"`
+	Disabled        boolattr.Type   `tfsdk:"disabled"`
+	ExpirationTime  stringattr.Type `tfsdk:"expiration_time"`
 }
 
 func (m *EmbeddedLinkSettingsModel) Values(h *helpers.Handler) map[string]any {
 	data := map[string]any{}
-	boolattr.GetNot(m.Disabled, data, "enabled")
+	boolattr.Get(m.EnableAPIAccess, data, "enabled")
 	durationattr.Get(m.ExpirationTime, data, "expirationTime")
 	return data
 }
 
 func (m *EmbeddedLinkSettingsModel) SetValues(h *helpers.Handler, data map[string]any) {
-	boolattr.SetNot(&m.Disabled, data, "enabled")
+	boolattr.Set(&m.EnableAPIAccess, data, "enabled")
 	durationattr.SetDefault(&m.ExpirationTime, data, "expirationTime", "3 minutes")
+}
+
+func (m *EmbeddedLinkSettingsModel) Validate(h *helpers.Handler) {
+	validateAPIAccess(h, m.EnableAPIAccess, m.Disabled)
+}
+
+func (m *EmbeddedLinkSettingsModel) ModifyPlan(h *helpers.Handler, config, _ *EmbeddedLinkSettingsModel) {
+	planAPIAccess(h, &m.EnableAPIAccess, config.EnableAPIAccess, config.Disabled, "embedded link")
+}
+
+func (m *EmbeddedLinkSettingsModel) UpgradeRawState(state map[string]any) {
+	upgradeAPIAccessState(state)
 }
 
 func (m *EmbeddedLinkSettingsModel) GetID() stringattr.Type        { return m.ID }

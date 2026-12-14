@@ -20,7 +20,8 @@ func TestNOTPSettings(t *testing.T) {
 			Check: m.Check(map[string]any{
 				"id":                             testacc.AttributeIsSet,
 				"project_id":                     testacc.AttributeIsSet,
-				"disabled":                       false,
+				"enable_api_access":              testacc.AttributeIsSet,
+				"disabled":                       testacc.AttributeIsNotSet,
 				"expiration_time":                "3 minutes",
 				"whatsapp_connector_id":          "",
 				"whatsapp_fallback_connector_id": "",
@@ -30,22 +31,22 @@ func TestNOTPSettings(t *testing.T) {
 		resource.TestStep{
 			Config: m.Block(`
 				project_id = "` + projectID + `"
-				disabled = true
+				enable_api_access = false
 				expiration_time = "10 minutes"
 			`),
 			Check: m.Check(map[string]any{
-				"disabled":        true,
-				"expiration_time": "10 minutes",
+				"enable_api_access": false,
+				"expiration_time":   "10 minutes",
 			}),
 		},
-		// removing optional fields reverts them to their defaults
+		// removing optional fields reverts them to their defaults, and leaves API access as is
 		resource.TestStep{
 			Config: m.Block(`
 				project_id = "` + projectID + `"
 			`),
 			Check: m.Check(map[string]any{
-				"disabled":        false,
-				"expiration_time": "3 minutes",
+				"enable_api_access": false,
+				"expiration_time":   "3 minutes",
 			}),
 		},
 		// an unknown connector is rejected
