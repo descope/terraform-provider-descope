@@ -19,7 +19,7 @@ func TestTOTPSettings(t *testing.T) {
 			Check: o.Check(map[string]any{
 				"id":            testacc.AttributeIsSet,
 				"project_id":    testacc.AttributeIsSet,
-				"disabled":      false,
+				"disabled":      testacc.AttributeIsNotSet,
 				"service_label": "",
 				"account_label": "",
 			}),
@@ -28,14 +28,14 @@ func TestTOTPSettings(t *testing.T) {
 		resource.TestStep{
 			Config: o.Block(`
 				project_id = "` + projectID + `"
-				disabled = true
+				enable_api_access = false
 				service_label = "MyService"
 				account_label = "{{user.email}}"
 			`),
 			Check: o.Check(map[string]any{
-				"disabled":      true,
-				"service_label": "MyService",
-				"account_label": "{{user.email}}",
+				"enable_api_access": false,
+				"service_label":     "MyService",
+				"account_label":     "{{user.email}}",
 			}),
 		},
 		// import using <project_id>/<id> (id == project_id for this singleton)

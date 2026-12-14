@@ -21,10 +21,11 @@ Manages the project-level one-time passcode authentication settings. This is a s
 
 ### Optional
 
-- `disabled` (Boolean) Setting this to `true` will disallow using OTP authentication directly via API and SDK calls. Note that this does not affect authentication flows that are configured to use OTP.
+- `disabled` (Boolean, Deprecated) Use `enable_api_access` instead, which has the opposite meaning. Setting this to `true` will disallow using OTP authentication directly via API and SDK calls. This attribute cannot be set together with `enable_api_access`.
 - `domain` (String) The domain to embed in OTP messages.
 - `email_connector_id` (String) The ID of an email connector to use for sending emails. An empty value (the default) selects the built-in Descope delivery service.
 - `email_template_id` (String) The ID of the email template to send to users, taken from a `descope_email_template` resource with its `method` set to `otp`. An empty value (the default) selects the built-in System template.
+- `enable_api_access` (Boolean) Whether OTP authentication can be used directly via API and SDK calls. This does not affect authentication flows that are configured to use OTP. When this is not set the current setting is left as is, and since new projects start with it turned off, set this to `true` if you use OTP authentication outside of flows.
 - `expiration_time` (String) The amount of time that an OTP code will be valid for.
 - `external_email_template_id` (String) The ID of an email template hosted by the email connector's provider, to send instead of a Descope template. An empty value (the default) sends the Descope template selected by `email_template_id`.
 - `text_connector_id` (String) The ID of an SMS connector to use for sending text messages. An empty value (the default) selects the built-in Descope delivery service.

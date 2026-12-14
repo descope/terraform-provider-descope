@@ -19,7 +19,7 @@ func TestPasskeySettings(t *testing.T) {
 			Check: o.Check(map[string]any{
 				"id":           testacc.AttributeIsSet,
 				"project_id":   testacc.AttributeIsSet,
-				"disabled":     false,
+				"disabled":     testacc.AttributeIsNotSet,
 				"display_name": "",
 			}),
 		},
@@ -27,15 +27,15 @@ func TestPasskeySettings(t *testing.T) {
 		resource.TestStep{
 			Config: o.Block(`
 				project_id = "` + projectID + `"
-				disabled = true
+				enable_api_access = false
 				display_name = "My App"
 				top_level_domain = "example.com"
 				android_fingerprints = ["00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF"]
 			`),
 			Check: o.Check(map[string]any{
-				"disabled":         true,
-				"display_name":     "My App",
-				"top_level_domain": "example.com",
+				"enable_api_access": false,
+				"display_name":      "My App",
+				"top_level_domain":  "example.com",
 			}),
 		},
 		// import using <project_id>/<id> (id == project_id for this singleton)

@@ -2944,18 +2944,26 @@ var docsEmailVerificationSettings = map[string]string{
 var docsEmbeddedLinkSettings = map[string]string{
 	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
 		"to be deleted and recreated.",
-	"disabled": "Setting this to `true` will disallow using embedded link authentication directly via API and SDK " +
-		"calls. Note that this does not affect authentication flows that are configured to use embedded " +
-		"links.",
+	"enable_api_access": "Whether embedded link authentication can be used directly via API and SDK calls. This does not " +
+		"affect authentication flows that are configured to use embedded links. When this is not set the " +
+		"current setting is left as is, and since new projects start with it turned off, set this to `true` " +
+		"if you use embedded link authentication outside of flows.",
+	"disabled": "Use `enable_api_access` instead, which has the opposite meaning. Setting this to `true` will " +
+		"disallow using embedded link authentication directly via API and SDK calls. This attribute cannot be " +
+		"set together with `enable_api_access`.",
 	"expiration_time": "How long the embedded link remains valid before it expires.",
 }
 
 var docsEnchantedLinkSettings = map[string]string{
 	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
 		"to be deleted and recreated.",
-	"disabled": "Setting this to `true` will disallow using enchanted link authentication directly via API and SDK " +
-		"calls. Note that this does not affect authentication flows that are configured to use enchanted " +
-		"links.",
+	"enable_api_access": "Whether enchanted link authentication can be used directly via API and SDK calls. This does not " +
+		"affect authentication flows that are configured to use enchanted links. When this is not set the " +
+		"current setting is left as is, and since new projects start with it turned off, set this to `true` " +
+		"if you use enchanted link authentication outside of flows.",
+	"disabled": "Use `enable_api_access` instead, which has the opposite meaning. Setting this to `true` will " +
+		"disallow using enchanted link authentication directly via API and SDK calls. This attribute cannot " +
+		"be set together with `enable_api_access`.",
 	"expiration_time":    "How long the enchanted link remains valid before it expires.",
 	"redirect_url":       "The URL to redirect users to after they log in using the enchanted link.",
 	"email_connector_id": "The ID of an email connector to use for sending emails. An empty value (the default) selects the built-in Descope delivery service.",
@@ -3011,8 +3019,13 @@ var docsInviteSettings = map[string]string{
 var docsMagicLinkSettings = map[string]string{
 	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
 		"to be deleted and recreated.",
-	"disabled": "Setting this to `true` will disallow using magic link authentication directly via API and SDK calls. " +
-		"Note that this does not affect authentication flows that are configured to use magic links.",
+	"enable_api_access": "Whether magic link authentication can be used directly via API and SDK calls. This does not affect " +
+		"authentication flows that are configured to use magic links. When this is not set the current " +
+		"setting is left as is, and since new projects start with it turned off, set this to `true` if you " +
+		"use magic link authentication outside of flows.",
+	"disabled": "Use `enable_api_access` instead, which has the opposite meaning. Setting this to `true` will " +
+		"disallow using magic link authentication directly via API and SDK calls. This attribute cannot be " +
+		"set together with `enable_api_access`.",
 	"expiration_time":    "How long the magic link remains valid before it expires.",
 	"redirect_url":       "The URL to redirect users to after they log in using the magic link.",
 	"email_connector_id": "The ID of an email connector to use for sending emails. An empty value (the default) selects the built-in Descope delivery service.",
@@ -3028,8 +3041,13 @@ var docsMagicLinkSettings = map[string]string{
 var docsNOTPSettings = map[string]string{
 	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
 		"to be deleted and recreated.",
-	"disabled": "Setting this to `true` will disallow using NOTP (WhatsApp) authentication directly via API and SDK " +
-		"calls. Note that this does not affect authentication flows that are configured to use NOTP.",
+	"enable_api_access": "Whether NOTP (WhatsApp) authentication can be used directly via API and SDK calls. This does not " +
+		"affect authentication flows that are configured to use NOTP. When this is not set the current " +
+		"setting is left as is, and since new projects start with it turned off, set this to `true` if you " +
+		"use NOTP (WhatsApp) authentication outside of flows.",
+	"disabled": "Use `enable_api_access` instead, which has the opposite meaning. Setting this to `true` will " +
+		"disallow using NOTP (WhatsApp) authentication directly via API and SDK calls. This attribute cannot " +
+		"be set together with `enable_api_access`.",
 	"expiration_time":                "How long the NOTP request remains valid before it expires.",
 	"whatsapp_connector_id":          "The ID of a WhatsApp chatbot connector to use for sending messages. An empty value (the default) selects the built-in Descope delivery service.",
 	"whatsapp_fallback_connector_id": "The ID of a WhatsApp chatbot connector to retry with when sending through the primary one fails, or `Descope` to retry with the built-in Descope delivery service. An empty value (the default) means none.",
@@ -3038,15 +3056,25 @@ var docsNOTPSettings = map[string]string{
 var docsOAuthSettings = map[string]string{
 	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
 		"to be deleted and recreated.",
-	"disabled": "Setting this to `true` will disallow using OAuth authentication directly via API and SDK calls. Note " +
-		"that this does not affect authentication flows that are configured to use OAuth.",
+	"enable_api_access": "Whether OAuth authentication can be used directly via API and SDK calls. This does not affect " +
+		"authentication flows that are configured to use OAuth. When this is not set the current setting is " +
+		"left as is, and since new projects start with it turned off, set this to `true` if you use OAuth " +
+		"authentication outside of flows.",
+	"disabled": "Use `enable_api_access` instead, which has the opposite meaning. Setting this to `true` will " +
+		"disallow using OAuth authentication directly via API and SDK calls. This attribute cannot be set " +
+		"together with `enable_api_access`.",
 }
 
 var docsOTPSettings = map[string]string{
 	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
 		"to be deleted and recreated.",
-	"disabled": "Setting this to `true` will disallow using OTP authentication directly via API and SDK calls. Note " +
-		"that this does not affect authentication flows that are configured to use OTP.",
+	"enable_api_access": "Whether OTP authentication can be used directly via API and SDK calls. This does not affect " +
+		"authentication flows that are configured to use OTP. When this is not set the current setting is " +
+		"left as is, and since new projects start with it turned off, set this to `true` if you use OTP " +
+		"authentication outside of flows.",
+	"disabled": "Use `enable_api_access` instead, which has the opposite meaning. Setting this to `true` will " +
+		"disallow using OTP authentication directly via API and SDK calls. This attribute cannot be set " +
+		"together with `enable_api_access`.",
 	"domain":             "The domain to embed in OTP messages.",
 	"expiration_time":    "The amount of time that an OTP code will be valid for.",
 	"email_connector_id": "The ID of an email connector to use for sending emails. An empty value (the default) selects the built-in Descope delivery service.",
@@ -3065,8 +3093,13 @@ var docsOTPSettings = map[string]string{
 var docsPasskeySettings = map[string]string{
 	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
 		"to be deleted and recreated.",
-	"disabled": "Setting this to `true` will disallow using passkey authentication directly via API and SDK calls. " +
-		"Note that this does not affect authentication flows that are configured to use passkeys.",
+	"enable_api_access": "Whether passkey authentication can be used directly via API and SDK calls. This does not affect " +
+		"authentication flows that are configured to use passkeys. When this is not set the current setting " +
+		"is left as is, and since new projects start with it turned off, set this to `true` if you use " +
+		"passkey authentication outside of flows.",
+	"disabled": "Use `enable_api_access` instead, which has the opposite meaning. Setting this to `true` will " +
+		"disallow using passkey authentication directly via API and SDK calls. This attribute cannot be set " +
+		"together with `enable_api_access`.",
 	"display_name": "The human-friendly name shown to users when they create or use a passkey. Some password managers " +
 		"display this name, while others display the top level domain instead. When left empty, the project " +
 		"name is used.",
@@ -3079,8 +3112,13 @@ var docsPasskeySettings = map[string]string{
 var docsPasswordSettings = map[string]string{
 	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
 		"to be deleted and recreated.",
-	"disabled": "Setting this to `true` will disallow using password authentication directly via API and SDK calls. " +
-		"Note that this does not affect authentication flows that are configured to use passwords.",
+	"enable_api_access": "Whether password authentication can be used directly via API and SDK calls. This does not affect " +
+		"authentication flows that are configured to use passwords. When this is not set the current setting " +
+		"is left as is, and since new projects start with it turned off, set this to `true` if you use " +
+		"password authentication outside of flows.",
+	"disabled": "Use `enable_api_access` instead, which has the opposite meaning. Setting this to `true` will " +
+		"disallow using password authentication directly via API and SDK calls. This attribute cannot be set " +
+		"together with `enable_api_access`.",
 	"min_length": "The minimum length of the password that users are required to use. The maximum length is always " +
 		"`64`.",
 	"lowercase":        "Whether passwords must contain at least one lowercase letter.",
@@ -3182,8 +3220,13 @@ var docsProjectSettings = map[string]string{
 var docsPushSettings = map[string]string{
 	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
 		"to be deleted and recreated.",
-	"disabled": "Setting this to `true` will disallow using push authentication directly via API and SDK calls. Note " +
-		"that this does not affect authentication flows that are configured to use push authentication.",
+	"enable_api_access": "Whether push authentication can be used directly via API and SDK calls. This does not affect " +
+		"authentication flows that are configured to use push authentication. When this is not set the " +
+		"current setting is left as is, and since new projects start with it turned off, set this to `true` " +
+		"if you use push authentication outside of flows.",
+	"disabled": "Use `enable_api_access` instead, which has the opposite meaning. Setting this to `true` will " +
+		"disallow using push authentication directly via API and SDK calls. This attribute cannot be set " +
+		"together with `enable_api_access`.",
 	"apple_connector_id":   "The ID of an APN connector to use for sending push notifications to iOS devices. An empty value (the default) means none.",
 	"android_connector_id": "The ID of an FCM connector to use for sending push notifications to Android devices. An empty value (the default) means none.",
 }
@@ -3238,8 +3281,13 @@ var docsUserMappingItem = map[string]string{
 var docsSSOSettings = map[string]string{
 	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
 		"to be deleted and recreated.",
-	"disabled": "Setting this to `true` will disallow using SSO authentication directly via API and SDK calls. " +
-		"Note that this does not affect authentication flows that are configured to use SSO.",
+	"enable_api_access": "Whether SSO authentication can be used directly via API and SDK calls. This does not affect " +
+		"authentication flows that are configured to use SSO. When this is not set the current setting is " +
+		"left as is, and since new projects start with it turned off, set this to `true` if you use SSO " +
+		"authentication outside of flows.",
+	"disabled": "Use `enable_api_access` instead, which has the opposite meaning. Setting this to `true` will " +
+		"disallow using SSO authentication directly via API and SDK calls. This attribute cannot be set " +
+		"together with `enable_api_access`.",
 	"merge_users": "Whether to convert an existing user to an SSO-only user after a successful SSO login. When enabled, an existing member of this tenant that matches the SSO identity has their login ID replaced with the SSO login ID, instead of a separate user being created. Set `merge_users_keep_login_ids` to add the SSO login ID and keep the user's existing login IDs instead.",
 	"redirect_url": "The URL the end user is redirected to after a successful authentication. If one is specified " +
 		"in tenant level settings or SDK/API call, they will override this value.",
@@ -3316,8 +3364,13 @@ var docsSSOSuite = map[string]string{
 var docsTOTPSettings = map[string]string{
 	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
 		"to be deleted and recreated.",
-	"disabled": "Setting this to `true` will disallow using TOTP authentication directly via API and SDK calls. Note " +
-		"that this does not affect authentication flows that are configured to use TOTP.",
+	"enable_api_access": "Whether TOTP authentication can be used directly via API and SDK calls. This does not affect " +
+		"authentication flows that are configured to use TOTP. When this is not set the current setting is " +
+		"left as is, and since new projects start with it turned off, set this to `true` if you use TOTP " +
+		"authentication outside of flows.",
+	"disabled": "Use `enable_api_access` instead, which has the opposite meaning. Setting this to `true` will " +
+		"disallow using TOTP authentication directly via API and SDK calls. This attribute cannot be set " +
+		"together with `enable_api_access`.",
 	"service_label": "The template for the service issuer label (issuer) shown in the authenticator app.",
 	"account_label": "The template for the account name shown in the authenticator app, for example `{{user.email}}` " +
 		"or `{{user.customAttributes.employeeId}}`. Supports `{{user.email}}`, `{{user.phone}}`, " +

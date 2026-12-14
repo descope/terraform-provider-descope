@@ -69,6 +69,10 @@ type stateUpgradeReporter interface {
 	ReportDroppedState(h *helpers.Handler)
 }
 
+type rawStateUpgrader interface {
+	UpgradeRawState(state map[string]any)
+}
+
 // planModifiableModel is the optional hook for cross-attribute plan logic, called after attribute plan modifiers on create and update
 // plans (never destroy) with the planned model as the receiver to mutate in place; on create, and on an update that a RequiresReplace
 // attribute turns into a replace, state is a zero-value model (all nulls).
@@ -348,6 +352,10 @@ func (r *baseResource[T, M]) upgradeState(ctx context.Context, req resource.Upgr
 		if _, ok := r.schema.Attributes[name]; !ok && value != nil {
 			dropped = true
 		}
+	}
+
+	if upgrader, ok := any(M(new(T))).(rawStateUpgrader); ok {
+		upgrader.UpgradeRawState(upgraded)
 	}
 
 	if reporter, ok := any(M(new(T))).(stateUpgradeReporter); ok && dropped {

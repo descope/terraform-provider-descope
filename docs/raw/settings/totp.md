@@ -14,13 +14,26 @@ to be deleted and recreated.
 
 
 
+enable_api_access
+-----------------
+
+- Type: `bool`
+
+Whether TOTP authentication can be used directly via API and SDK calls. This does not affect
+authentication flows that are configured to use TOTP. When this is not set the current setting is
+left as is, and since new projects start with it turned off, set this to `true` if you use TOTP
+authentication outside of flows.
+
+
+
 disabled
 --------
 
 - Type: `bool`
 
-Setting this to `true` will disallow using TOTP authentication directly via API and SDK calls. Note
-that this does not affect authentication flows that are configured to use TOTP.
+Use `enable_api_access` instead, which has the opposite meaning. Setting this to `true` will
+disallow using TOTP authentication directly via API and SDK calls. This attribute cannot be set
+together with `enable_api_access`.
 
 
 

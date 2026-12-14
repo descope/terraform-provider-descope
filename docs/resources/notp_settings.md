@@ -21,7 +21,8 @@ Manages the project-level NOTP (WhatsApp) authentication settings. This is a sin
 
 ### Optional
 
-- `disabled` (Boolean) Setting this to `true` will disallow using NOTP (WhatsApp) authentication directly via API and SDK calls. Note that this does not affect authentication flows that are configured to use NOTP.
+- `disabled` (Boolean, Deprecated) Use `enable_api_access` instead, which has the opposite meaning. Setting this to `true` will disallow using NOTP (WhatsApp) authentication directly via API and SDK calls. This attribute cannot be set together with `enable_api_access`.
+- `enable_api_access` (Boolean) Whether NOTP (WhatsApp) authentication can be used directly via API and SDK calls. This does not affect authentication flows that are configured to use NOTP. When this is not set the current setting is left as is, and since new projects start with it turned off, set this to `true` if you use NOTP (WhatsApp) authentication outside of flows.
 - `expiration_time` (String) How long the NOTP request remains valid before it expires.
 - `whatsapp_connector_id` (String) The ID of a WhatsApp chatbot connector to use for sending messages. An empty value (the default) selects the built-in Descope delivery service.
 - `whatsapp_fallback_connector_id` (String) The ID of a WhatsApp chatbot connector to retry with when sending through the primary one fails, or `Descope` to retry with the built-in Descope delivery service. An empty value (the default) means none.
