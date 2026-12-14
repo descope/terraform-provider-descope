@@ -19,7 +19,6 @@ func TestMagicLinkSettings(t *testing.T) {
 			Check: m.Check(map[string]any{
 				"id":                         testacc.AttributeIsSet,
 				"project_id":                 testacc.AttributeIsSet,
-				"disabled":                   false,
 				"expiration_time":            "3 minutes",
 				"redirect_url":               "",
 				"email_connector_id":         "",
@@ -31,12 +30,15 @@ func TestMagicLinkSettings(t *testing.T) {
 		resource.TestStep{
 			Config: m.Block(`
 				project_id = "` + projectID + `"
+				enable_api_access = true
 				expiration_time = "10 minutes"
 				redirect_url = "https://example.com/magiclink"
 			`),
 			Check: m.Check(map[string]any{
-				"expiration_time": "10 minutes",
-				"redirect_url":    "https://example.com/magiclink",
+				"enable_api_access": true,
+				"disabled":          false,
+				"expiration_time":   "10 minutes",
+				"redirect_url":      "https://example.com/magiclink",
 			}),
 		},
 		// removing optional fields reverts them to their defaults
@@ -45,6 +47,7 @@ func TestMagicLinkSettings(t *testing.T) {
 				project_id = "` + projectID + `"
 			`),
 			Check: m.Check(map[string]any{
+				"enable_api_access":  true,
 				"expiration_time":    "3 minutes",
 				"redirect_url":       "",
 				"email_connector_id": "",

@@ -81,19 +81,22 @@ Your new Descope project will appear in the [Descope console](https://app.descop
 
 ## Step 3: Configure Authentication
 
-Add settings resources for the authentication methods your app will use. This example configures Magic Link and Password:
+Add settings resources for the authentication methods your app will use. This example configures Magic Link and Password, and sets
+`enable_api_access` so they can also be used directly via API and SDK calls and not only in flows:
 
 ```hcl
 resource "descope_magiclink_settings" "myapp" {
-  project_id      = descope_project.myapp.id
-  expiration_time = "1 hour"
+  project_id        = descope_project.myapp.id
+  enable_api_access = true
+  expiration_time   = "1 hour"
 }
 
 resource "descope_password_settings" "myapp" {
-  project_id    = descope_project.myapp.id
-  min_length    = 10
-  lock          = true
-  lock_attempts = 5
+  project_id        = descope_project.myapp.id
+  enable_api_access = true
+  min_length        = 10
+  lock              = true
+  lock_attempts     = 5
 }
 ```
 

@@ -20,7 +20,8 @@ var OTPSettingsSchema = schema.Schema{
 var OTPSettingsAttributes = map[string]schema.Attribute{
 	"id":                         stringattr.Identifier(),
 	"project_id":                 stringattr.Required(stringplanmodifier.RequiresReplace()),
-	"disabled":                   boolattr.Default(false),
+	"enable_api_access":          boolattr.Optional(),
+	"disabled":                   boolattr.Deprecated(disabledDeprecationMessage),
 	"domain":                     stringattr.Default("", stringattr.StandardLenValidator),
 	"expiration_time":            durationattr.Default("3 minutes", durationattr.MinimumValue("1 minute")),
 	"email_connector_id":         stringattr.Default(""),
@@ -35,6 +36,7 @@ var OTPSettingsAttributes = map[string]schema.Attribute{
 type OTPSettingsModel struct {
 	ID                      stringattr.Type `tfsdk:"id"`
 	ProjectID               stringattr.Type `tfsdk:"project_id"`
+	EnableAPIAccess         boolattr.Type   `tfsdk:"enable_api_access"`
 	Disabled                boolattr.Type   `tfsdk:"disabled"`
 	Domain                  stringattr.Type `tfsdk:"domain"`
 	ExpirationTime          stringattr.Type `tfsdk:"expiration_time"`
@@ -49,7 +51,7 @@ type OTPSettingsModel struct {
 
 func (m *OTPSettingsModel) Values(h *helpers.Handler) map[string]any {
 	data := map[string]any{}
-	boolattr.GetNot(m.Disabled, data, "enabled")
+	boolattr.Get(m.EnableAPIAccess, data, "enabled")
 	stringattr.Get(m.Domain, data, "domain")
 	durationattr.Get(m.ExpirationTime, data, "expirationTime")
 	stringattr.Get(m.EmailConnectorID, data, "emailConnectorId")
@@ -63,7 +65,7 @@ func (m *OTPSettingsModel) Values(h *helpers.Handler) map[string]any {
 }
 
 func (m *OTPSettingsModel) SetValues(h *helpers.Handler, data map[string]any) {
-	boolattr.SetNot(&m.Disabled, data, "enabled")
+	setAPIAccess(&m.EnableAPIAccess, &m.Disabled, data)
 	stringattr.Set(&m.Domain, data, "domain")
 	durationattr.SetDefault(&m.ExpirationTime, data, "expirationTime", "3 minutes")
 	stringattr.Set(&m.EmailConnectorID, data, "emailConnectorId")
@@ -73,6 +75,14 @@ func (m *OTPSettingsModel) SetValues(h *helpers.Handler, data map[string]any) {
 	stringattr.Set(&m.ExternalEmailTemplateID, data, "externalEmailTemplateId")
 	stringattr.Set(&m.TextTemplateID, data, "textTemplateId")
 	stringattr.Set(&m.VoiceTemplateID, data, "voiceTemplateId")
+}
+
+func (m *OTPSettingsModel) Validate(h *helpers.Handler) {
+	validateAPIAccess(h, m.EnableAPIAccess, m.Disabled)
+}
+
+func (m *OTPSettingsModel) ModifyPlan(h *helpers.Handler, config, _ *OTPSettingsModel) {
+	planAPIAccess(h, &m.EnableAPIAccess, &m.Disabled, config.EnableAPIAccess, config.Disabled, "OTP")
 }
 
 func (m *OTPSettingsModel) GetID() stringattr.Type        { return m.ID }

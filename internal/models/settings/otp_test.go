@@ -19,7 +19,6 @@ func TestOTPSettings(t *testing.T) {
 			Check: m.Check(map[string]any{
 				"id":                         testacc.AttributeIsSet,
 				"project_id":                 testacc.AttributeIsSet,
-				"disabled":                   false,
 				"domain":                     "",
 				"email_connector_id":         "",
 				"external_email_template_id": "",
@@ -32,12 +31,15 @@ func TestOTPSettings(t *testing.T) {
 		resource.TestStep{
 			Config: m.Block(`
 				project_id = "` + projectID + `"
+				enable_api_access = true
 				domain = "example.com"
 				expiration_time = "10 minutes"
 			`),
 			Check: m.Check(map[string]any{
-				"domain":          "example.com",
-				"expiration_time": "10 minutes",
+				"enable_api_access": true,
+				"disabled":          false,
+				"domain":            "example.com",
+				"expiration_time":   "10 minutes",
 			}),
 		},
 		// removing optional fields reverts them to their defaults
@@ -46,6 +48,7 @@ func TestOTPSettings(t *testing.T) {
 				project_id = "` + projectID + `"
 			`),
 			Check: m.Check(map[string]any{
+				"enable_api_access":  true,
 				"domain":             "",
 				"email_connector_id": "",
 				"text_connector_id":  "",

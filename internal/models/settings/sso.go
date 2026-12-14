@@ -22,7 +22,8 @@ var SSOSettingsSchema = schema.Schema{
 var SSOSettingsAttributes = map[string]schema.Attribute{
 	"id":                                      stringattr.Identifier(),
 	"project_id":                              stringattr.Required(stringplanmodifier.RequiresReplace()),
-	"disabled":                                boolattr.Default(false),
+	"enable_api_access":                       boolattr.Optional(),
+	"disabled":                                boolattr.Deprecated(disabledDeprecationMessage),
 	"merge_users":                             boolattr.Default(false),
 	"redirect_url":                            stringattr.Default("", stringattr.URLValidator),
 	"allow_duplicate_domains":                 boolattr.Default(false),
@@ -47,6 +48,7 @@ var SSOSettingsAttributes = map[string]schema.Attribute{
 type SSOSettingsModel struct {
 	ID                                 stringattr.Type                            `tfsdk:"id"`
 	ProjectID                          stringattr.Type                            `tfsdk:"project_id"`
+	EnableAPIAccess                    boolattr.Type                              `tfsdk:"enable_api_access"`
 	Disabled                           boolattr.Type                              `tfsdk:"disabled"`
 	MergeUsers                         boolattr.Type                              `tfsdk:"merge_users"`
 	RedirectURL                        stringattr.Type                            `tfsdk:"redirect_url"`
@@ -71,7 +73,7 @@ type SSOSettingsModel struct {
 
 func (m *SSOSettingsModel) Values(h *helpers.Handler) map[string]any {
 	data := map[string]any{}
-	boolattr.GetNot(m.Disabled, data, "enabled")
+	boolattr.Get(m.EnableAPIAccess, data, "enabled")
 	boolattr.Get(m.MergeUsers, data, "mergeUsers")
 	stringattr.Get(m.RedirectURL, data, "redirectUrl")
 	boolattr.Get(m.AllowDuplicateDomains, data, "allowDuplicateSSODomainsInOtherTenants")
@@ -95,7 +97,7 @@ func (m *SSOSettingsModel) Values(h *helpers.Handler) map[string]any {
 }
 
 func (m *SSOSettingsModel) SetValues(h *helpers.Handler, data map[string]any) {
-	boolattr.SetNot(&m.Disabled, data, "enabled")
+	setAPIAccess(&m.EnableAPIAccess, &m.Disabled, data)
 	boolattr.Set(&m.MergeUsers, data, "mergeUsers")
 	stringattr.Set(&m.RedirectURL, data, "redirectUrl")
 	boolattr.Set(&m.AllowDuplicateDomains, data, "allowDuplicateSSODomainsInOtherTenants")
@@ -115,6 +117,14 @@ func (m *SSOSettingsModel) SetValues(h *helpers.Handler, data map[string]any) {
 	stringattr.Set(&m.EmailConnectorID, data, "emailConnectorId")
 	stringattr.Set(&m.EmailTemplateID, data, "emailTemplateId")
 	stringattr.Set(&m.ExternalEmailTemplateID, data, "externalEmailTemplateId")
+}
+
+func (m *SSOSettingsModel) Validate(h *helpers.Handler) {
+	validateAPIAccess(h, m.EnableAPIAccess, m.Disabled)
+}
+
+func (m *SSOSettingsModel) ModifyPlan(h *helpers.Handler, config, _ *SSOSettingsModel) {
+	planAPIAccess(h, &m.EnableAPIAccess, &m.Disabled, config.EnableAPIAccess, config.Disabled, "SSO")
 }
 
 func (m *SSOSettingsModel) GetID() stringattr.Type        { return m.ID }

@@ -163,7 +163,7 @@ func TestOAuthSettingsAndProviders(t *testing.T) {
 		resource.TestStep{
 			Config: config,
 			Check: resource.ComposeAggregateTestCheckFunc(
-				settings.Check(map[string]any{"disabled": false}),
+				settings.Check(map[string]any{"project_id": testacc.AttributeIsSet}),
 				google.Check(map[string]any{"id": "github"}),
 				custom.Check(map[string]any{"id": "custom_idp"}),
 			),

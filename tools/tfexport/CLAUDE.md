@@ -27,7 +27,7 @@ refresh takes, so the tool never grows a second opinion about what an attribute 
 
 ## Pruning
 
-Dropped: computed-only attributes, unset ones, and anything equal to its schema default. Three comparisons
+Dropped: computed-only and deprecated attributes, unset ones, and anything equal to its schema default. Three comparisons
 are not the obvious one:
 
 - **Custom value types.** The models' types have a type-strict `Equal`, so identical content compares as

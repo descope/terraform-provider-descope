@@ -20,7 +20,6 @@ func TestSSOSettings(t *testing.T) {
 			Check: m.Check(map[string]any{
 				"id":                            testacc.AttributeIsSet,
 				"project_id":                    testacc.AttributeIsSet,
-				"disabled":                      false,
 				"merge_users":                   false,
 				"redirect_url":                  "",
 				"allow_duplicate_domains":       false,
@@ -36,6 +35,7 @@ func TestSSOSettings(t *testing.T) {
 		resource.TestStep{
 			Config: m.Block(`
 				project_id = "` + projectID + `"
+				enable_api_access = true
 				merge_users = true
 				redirect_url = "https://example.com/sso"
 				allow_duplicate_domains = true
@@ -70,6 +70,8 @@ func TestSSOSettings(t *testing.T) {
 				}
 			`),
 			Check: m.Check(map[string]any{
+				"enable_api_access":                            true,
+				"disabled":                                     false,
 				"merge_users":                                  true,
 				"redirect_url":                                 "https://example.com/sso",
 				"allow_duplicate_domains":                      true,
@@ -137,6 +139,7 @@ func TestSSOSettings(t *testing.T) {
 				project_id = "` + projectID + `"
 			`),
 			Check: m.Check(map[string]any{
+				"enable_api_access":                       true,
 				"merge_users":                             false,
 				"redirect_url":                            "",
 				"allow_duplicate_domains":                 false,

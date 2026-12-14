@@ -20,7 +20,8 @@ var EnchantedLinkSettingsSchema = schema.Schema{
 var EnchantedLinkSettingsAttributes = map[string]schema.Attribute{
 	"id":                         stringattr.Identifier(),
 	"project_id":                 stringattr.Required(stringplanmodifier.RequiresReplace()),
-	"disabled":                   boolattr.Default(false),
+	"enable_api_access":          boolattr.Optional(),
+	"disabled":                   boolattr.Deprecated(disabledDeprecationMessage),
 	"expiration_time":            durationattr.Default("3 minutes", durationattr.MinimumValue("1 minute")),
 	"redirect_url":               stringattr.Default("", stringattr.URLValidator),
 	"email_connector_id":         stringattr.Default(""),
@@ -33,6 +34,7 @@ var EnchantedLinkSettingsAttributes = map[string]schema.Attribute{
 type EnchantedLinkSettingsModel struct {
 	ID                      stringattr.Type `tfsdk:"id"`
 	ProjectID               stringattr.Type `tfsdk:"project_id"`
+	EnableAPIAccess         boolattr.Type   `tfsdk:"enable_api_access"`
 	Disabled                boolattr.Type   `tfsdk:"disabled"`
 	ExpirationTime          stringattr.Type `tfsdk:"expiration_time"`
 	RedirectURL             stringattr.Type `tfsdk:"redirect_url"`
@@ -45,7 +47,7 @@ type EnchantedLinkSettingsModel struct {
 
 func (m *EnchantedLinkSettingsModel) Values(h *helpers.Handler) map[string]any {
 	data := map[string]any{}
-	boolattr.GetNot(m.Disabled, data, "enabled")
+	boolattr.Get(m.EnableAPIAccess, data, "enabled")
 	durationattr.Get(m.ExpirationTime, data, "expirationTime")
 	stringattr.Get(m.RedirectURL, data, "redirectUrl")
 	stringattr.Get(m.EmailConnectorID, data, "emailConnectorId")
@@ -57,7 +59,7 @@ func (m *EnchantedLinkSettingsModel) Values(h *helpers.Handler) map[string]any {
 }
 
 func (m *EnchantedLinkSettingsModel) SetValues(h *helpers.Handler, data map[string]any) {
-	boolattr.SetNot(&m.Disabled, data, "enabled")
+	setAPIAccess(&m.EnableAPIAccess, &m.Disabled, data)
 	durationattr.SetDefault(&m.ExpirationTime, data, "expirationTime", "3 minutes")
 	stringattr.Set(&m.RedirectURL, data, "redirectUrl")
 	stringattr.Set(&m.EmailConnectorID, data, "emailConnectorId")
@@ -65,6 +67,14 @@ func (m *EnchantedLinkSettingsModel) SetValues(h *helpers.Handler, data map[stri
 	stringattr.Set(&m.EmailTemplateID, data, "emailTemplateId")
 	stringattr.Set(&m.ExternalEmailTemplateID, data, "externalEmailTemplateId")
 	stringattr.Set(&m.TextTemplateID, data, "textTemplateId")
+}
+
+func (m *EnchantedLinkSettingsModel) Validate(h *helpers.Handler) {
+	validateAPIAccess(h, m.EnableAPIAccess, m.Disabled)
+}
+
+func (m *EnchantedLinkSettingsModel) ModifyPlan(h *helpers.Handler, config, _ *EnchantedLinkSettingsModel) {
+	planAPIAccess(h, &m.EnableAPIAccess, &m.Disabled, config.EnableAPIAccess, config.Disabled, "enchanted link")
 }
 
 func (m *EnchantedLinkSettingsModel) GetID() stringattr.Type        { return m.ID }

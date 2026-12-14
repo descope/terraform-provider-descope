@@ -18,29 +18,39 @@ var EmbeddedLinkSettingsSchema = schema.Schema{
 }
 
 var EmbeddedLinkSettingsAttributes = map[string]schema.Attribute{
-	"id":              stringattr.Identifier(),
-	"project_id":      stringattr.Required(stringplanmodifier.RequiresReplace()),
-	"disabled":        boolattr.Default(false),
-	"expiration_time": durationattr.Default("3 minutes", durationattr.MinimumValue("1 minute")),
+	"id":                stringattr.Identifier(),
+	"project_id":        stringattr.Required(stringplanmodifier.RequiresReplace()),
+	"enable_api_access": boolattr.Optional(),
+	"disabled":          boolattr.Deprecated(disabledDeprecationMessage),
+	"expiration_time":   durationattr.Default("3 minutes", durationattr.MinimumValue("1 minute")),
 }
 
 type EmbeddedLinkSettingsModel struct {
-	ID             stringattr.Type `tfsdk:"id"`
-	ProjectID      stringattr.Type `tfsdk:"project_id"`
-	Disabled       boolattr.Type   `tfsdk:"disabled"`
-	ExpirationTime stringattr.Type `tfsdk:"expiration_time"`
+	ID              stringattr.Type `tfsdk:"id"`
+	ProjectID       stringattr.Type `tfsdk:"project_id"`
+	EnableAPIAccess boolattr.Type   `tfsdk:"enable_api_access"`
+	Disabled        boolattr.Type   `tfsdk:"disabled"`
+	ExpirationTime  stringattr.Type `tfsdk:"expiration_time"`
 }
 
 func (m *EmbeddedLinkSettingsModel) Values(h *helpers.Handler) map[string]any {
 	data := map[string]any{}
-	boolattr.GetNot(m.Disabled, data, "enabled")
+	boolattr.Get(m.EnableAPIAccess, data, "enabled")
 	durationattr.Get(m.ExpirationTime, data, "expirationTime")
 	return data
 }
 
 func (m *EmbeddedLinkSettingsModel) SetValues(h *helpers.Handler, data map[string]any) {
-	boolattr.SetNot(&m.Disabled, data, "enabled")
+	setAPIAccess(&m.EnableAPIAccess, &m.Disabled, data)
 	durationattr.SetDefault(&m.ExpirationTime, data, "expirationTime", "3 minutes")
+}
+
+func (m *EmbeddedLinkSettingsModel) Validate(h *helpers.Handler) {
+	validateAPIAccess(h, m.EnableAPIAccess, m.Disabled)
+}
+
+func (m *EmbeddedLinkSettingsModel) ModifyPlan(h *helpers.Handler, config, _ *EmbeddedLinkSettingsModel) {
+	planAPIAccess(h, &m.EnableAPIAccess, &m.Disabled, config.EnableAPIAccess, config.Disabled, "embedded link")
 }
 
 func (m *EmbeddedLinkSettingsModel) GetID() stringattr.Type        { return m.ID }
