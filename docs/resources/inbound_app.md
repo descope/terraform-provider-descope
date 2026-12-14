@@ -73,6 +73,7 @@ resource "descope_inbound_app" "partner_backend" {
 - `force_add_all_authorization_info` (Boolean) When enabled, all of the user's tenants, roles, and permissions will always be included in issued tokens.
 - `force_dpop` (Boolean) Require clients to use DPoP (Demonstrating Proof of Possession), binding access tokens to a key held by the client so a stolen token cannot be used by anyone else.
 - `force_pkce` (Boolean) When enabled, the authorization code flow requires PKCE in addition to the normal client authentication. A confidential client must then present both its client secret and a valid PKCE `code_verifier`. Public clients always use PKCE regardless of this setting.
+- `id_jag_target_clients` (Attributes Map) Cross-App Access (ID-JAG) settings for this app, keyed by the resource URI of each target resource. Each entry sets the client ID the target authorization server knows this app by, and whether the app may continue a user's identity chain for that resource. Removing the attribute clears all entries. (see [below for nested schema](#nestedatt--id_jag_target_clients))
 - `jwt_bearer_disabled` (Boolean) Disables the `urn:ietf:params:oauth:grant-type:jwt-bearer` grant type for this inbound app. When omitted, the current setting is kept, and a new app has the grant type enabled unless `client_type` is `public`. Public clients cannot use this grant type, so it cannot be set to `false` for one.
 - `login_page_url` (String) The Flow Hosting URL.
 - `logo_url` (String) A URL to the inbound app's logo image.
@@ -129,6 +130,15 @@ Optional:
 
 - `optional` (Boolean) Whether this scope is optional. When `false`, the scope is mandatory and must be granted during authorization. When `true`, the user may choose to withhold it.
 - `values` (List of String) The identifiers of the relevant permission, attribute or connection scopes.
+
+
+<a id="nestedatt--id_jag_target_clients"></a>
+### Nested Schema for `id_jag_target_clients`
+
+Optional:
+
+- `continuation` (Boolean) Whether this app can continue a user's identity chain for the resource in this entry's key: it can present an identity continuation assertion for a hop issued for that resource and receive an ID-JAG for its next hop. Set it on an app that represents a gateway you run, keyed by the gateway's own resource URI.
+- `target_client_id` (String) The client ID the target authorization server knows this app by. Can be left empty for an entry that only sets `continuation`.
 
 
 <a id="nestedatt--permissions_scopes"></a>
