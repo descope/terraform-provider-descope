@@ -21,7 +21,7 @@ Manages the project-level email verification authentication settings (beta). Thi
 
 ### Optional
 
-- `enabled` (Boolean) Whether flows can sign users in with an email verification token, a proof from the user's email provider that the browser hands the flow instead of a code. Email verification is in beta and can only be enabled for projects it is available to.
+- `enabled` (Boolean) Whether the email verification API & SDK setting is on. Flows can use the email verification actions whether or not it is on. Email verification is in beta and can only be enabled for projects it is available to.
 
 ### Read-Only
 
