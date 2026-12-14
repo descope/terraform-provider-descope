@@ -2,10 +2,13 @@ package inboundapp
 
 import (
 	"github.com/descope/terraform-provider-descope/internal/attrs/boolattr"
+	"github.com/descope/terraform-provider-descope/internal/attrs/objattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/stringattr"
 	"github.com/descope/terraform-provider-descope/internal/helpers"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
+
+var IDJAGTargetClientValidator = objattr.NewValidator[IDJAGTargetClientModel]("must set target_client_id, continuation, or both")
 
 var IDJAGTargetClientAttributes = map[string]schema.Attribute{
 	"target_client_id": stringattr.Default(""),
@@ -27,4 +30,13 @@ func (m *IDJAGTargetClientModel) Values(h *helpers.Handler) map[string]any {
 func (m *IDJAGTargetClientModel) SetValues(h *helpers.Handler, data map[string]any) {
 	stringattr.SetDefault(&m.TargetClientID, data, "targetClientId", "")
 	boolattr.SetDefault(&m.Continuation, data, "continuation", false)
+}
+
+func (m *IDJAGTargetClientModel) Validate(h *helpers.Handler) {
+	if helpers.HasUnknownValues(m.TargetClientID, m.Continuation) {
+		return
+	}
+	if m.TargetClientID.ValueString() == "" && !m.Continuation.ValueBool() {
+		h.Missing("Each id_jag_target_clients entry must set target_client_id or continuation")
+	}
 }

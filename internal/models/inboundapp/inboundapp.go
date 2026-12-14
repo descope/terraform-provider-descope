@@ -2,6 +2,7 @@ package inboundapp
 
 import (
 	"context"
+	"regexp"
 
 	"github.com/descope/terraform-provider-descope/internal/attrs/boolattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/jsonattr"
@@ -39,7 +40,7 @@ var InboundAppAttributes = map[string]schema.Attribute{
 	"connections_scopes":               listattr.Default[ApplicationScopeModel](ApplicationScopeAttributes),
 	"session_settings":                 objattr.Optional[SessionSettingsModel](SessionSettingsAttributes),
 	"token_hook_settings":              objattr.Optional[TokenHookSettingsModel](TokenHookSettingsAttributes, TokenHookSettingsValidator, objectplanmodifier.UseStateForUnknown()),
-	"id_jag_target_clients":            mapattr.Default[IDJAGTargetClientModel](IDJAGTargetClientAttributes, mapvalidator.SizeAtMost(100), mapvalidator.KeysAre(stringvalidator.LengthBetween(1, 1000))),
+	"id_jag_target_clients":            mapattr.Default[IDJAGTargetClientModel](IDJAGTargetClientAttributes, IDJAGTargetClientValidator, mapvalidator.SizeAtMost(100), mapvalidator.KeysAre(stringvalidator.LengthBetween(1, 1000), stringvalidator.RegexMatches(regexp.MustCompile(`^\S(.*\S)?$`), "must not start or end with whitespace"))),
 	"audience_whitelist":               strsetattr.Default(),
 	"force_add_all_authorization_info": boolattr.Default(false),
 	"force_dpop":                       boolattr.Default(false),

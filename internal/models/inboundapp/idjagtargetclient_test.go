@@ -12,7 +12,11 @@ import (
 	"github.com/descope/terraform-provider-descope/internal/helpers"
 	"github.com/descope/terraform-provider-descope/internal/models/inboundapp"
 	"github.com/descope/terraform-provider-descope/tools/testacc"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -21,6 +25,58 @@ import (
 
 func newIDJAGTargetClient(targetClientID string, continuation bool) *inboundapp.IDJAGTargetClientModel {
 	return &inboundapp.IDJAGTargetClientModel{TargetClientID: types.StringValue(targetClientID), Continuation: types.BoolValue(continuation)}
+}
+
+func TestInboundAppIDJAGTargetClientValidation(t *testing.T) {
+	testCases := []struct {
+		name   string
+		client *inboundapp.IDJAGTargetClientModel
+		valid  bool
+	}{
+		{"target client id", newIDJAGTargetClient("client-at-target", false), true},
+		{"continuation", newIDJAGTargetClient("", true), true},
+		{"both", newIDJAGTargetClient("client-at-target", true), true},
+		{"neither", newIDJAGTargetClient("", false), false},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			if diags := validate(t, tc.client); diags.HasError() == tc.valid {
+				t.Errorf("expected valid=%t, got %v", tc.valid, diags)
+			}
+		})
+	}
+	t.Run("unknown target client id is not validated", func(t *testing.T) {
+		client := newIDJAGTargetClient("", false)
+		client.TargetClientID = types.StringUnknown()
+		if diags := validate(t, client); diags.HasError() {
+			t.Errorf("expected an unknown target client id to pass validation, got %v", diags)
+		}
+	})
+}
+
+func TestInboundAppIDJAGTargetClientsKeys(t *testing.T) {
+	targets, ok := inboundapp.InboundAppAttributes["id_jag_target_clients"].(schema.MapNestedAttribute)
+	if !ok {
+		t.Fatalf("expected id_jag_target_clients to be a map nested attribute")
+	}
+	ctx := context.Background()
+	for key, wantErr := range map[string]bool{
+		"https://api.example.com":   false,
+		strings.Repeat("a", 1000):   false,
+		strings.Repeat("a", 1001):   true,
+		"":                          true,
+		" https://api.example.com":  true,
+		"https://api.example.com\n": true,
+	} {
+		value := types.MapValueMust(types.StringType, map[string]attr.Value{key: types.StringValue("")})
+		resp := &validator.MapResponse{}
+		for _, v := range targets.Validators {
+			v.ValidateMap(ctx, validator.MapRequest{Path: path.Root("id_jag_target_clients"), ConfigValue: value}, resp)
+		}
+		if resp.Diagnostics.HasError() != wantErr {
+			t.Errorf("key %q: expected error %v, got %v", key, wantErr, resp.Diagnostics)
+		}
+	}
 }
 
 func TestInboundAppIDJAGTargetClientsValues(t *testing.T) {
@@ -89,6 +145,28 @@ func TestInboundAppIDJAGTargetClientsConfigValidation(t *testing.T) {
 				}
 			`),
 			ExpectError: regexp.MustCompile(`id_jag_target_clients`),
+		},
+		// The backend trims keys, so a key with surrounding spaces would not read back as written
+		resource.TestStep{
+			PlanOnly: true,
+			Config: p.Config() + a.Config(`
+				project_id = `+p.Path()+`.id
+				id_jag_target_clients = {
+					" https://api.example.com" = { target_client_id = "client-at-target" }
+				}
+			`),
+			ExpectError: regexp.MustCompile(`id_jag_target_clients`),
+		},
+		// An entry with neither a target client id nor continuation does nothing and is not stored
+		resource.TestStep{
+			PlanOnly: true,
+			Config: p.Config() + a.Config(`
+				project_id = `+p.Path()+`.id
+				id_jag_target_clients = {
+					"https://api.example.com" = {}
+				}
+			`),
+			ExpectError: regexp.MustCompile(`target_client_id or continuation`),
 		},
 	)
 }

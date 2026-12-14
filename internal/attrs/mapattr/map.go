@@ -2,6 +2,7 @@ package mapattr
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/descope/terraform-provider-descope/internal/attrs/types/maptype"
 	"github.com/descope/terraform-provider-descope/internal/helpers"
@@ -24,15 +25,30 @@ func valueOf[T any](ctx context.Context, values map[string]*T) Type[T] {
 	return helpers.Require(maptype.NewValue(ctx, values))
 }
 
-func Default[T any](attributes map[string]schema.Attribute, validators ...validator.Map) schema.MapNestedAttribute {
+func Default[T any](attributes map[string]schema.Attribute, extras ...any) schema.MapNestedAttribute {
+	mapValidators, objectValidators := parseExtras(extras)
 	return schema.MapNestedAttribute{
 		Optional:     true,
 		Computed:     true,
-		NestedObject: schema.NestedAttributeObject{Attributes: attributes},
+		NestedObject: schema.NestedAttributeObject{Attributes: attributes, Validators: objectValidators},
 		CustomType:   maptype.NewType[T](context.Background()),
-		Validators:   validators,
+		Validators:   mapValidators,
 		Default:      mapdefault.StaticValue(Empty[T]().MapValue),
 	}
+}
+
+func parseExtras(extras []any) (mapValidators []validator.Map, objectValidators []validator.Object) {
+	for _, e := range extras {
+		switch v := e.(type) {
+		case validator.Map:
+			mapValidators = append(mapValidators, v)
+		case validator.Object:
+			objectValidators = append(objectValidators, v)
+		default:
+			panic(fmt.Sprintf("unexpected extra value of type %T in map attribute", e))
+		}
+	}
+	return
 }
 
 func Get[T any, M helpers.Model[T]](s Type[T], data map[string]any, key string, h *helpers.Handler) {
