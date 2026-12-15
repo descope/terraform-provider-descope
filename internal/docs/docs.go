@@ -2754,7 +2754,12 @@ var docsSSOSettings = map[string]string{
 		"to be deleted and recreated.",
 	"disabled": "Setting this to `true` will disallow using SSO authentication directly via API and SDK calls. " +
 		"Note that this does not affect authentication flows that are configured to use SSO.",
-	"merge_users": "Whether to convert an existing user to an SSO-only user after a successful SSO login. When enabled, an existing member of this tenant that matches the SSO identity has their login ID replaced with the SSO login ID, instead of a separate user being created.",
+	"merge_users": "Whether to convert an existing user to an SSO-only user after a successful SSO login. When enabled, an existing member of this tenant that matches the SSO identity has their login ID replaced with the SSO login ID, instead of a separate user being created. Set `merge_users_keep_login_ids` to add the SSO login ID and keep the user's existing login IDs instead.",
+	"merge_users_keep_login_ids": "When enabled together with `merge_users`, an existing user linked to SSO keeps their existing login IDs and the SSO " +
+		"login ID is added to them, instead of replacing them and making the user SSO-only. Each tenant's `enforce_sso` and its " +
+		"exclusions then decide who must use SSO: while `enforce_sso` is off, linked users can still log in without SSO, for " +
+		"example with a password, which bypasses offboarding and MFA in the identity provider. Applies only to users linked after " +
+		"it is enabled. Requires `merge_users`.",
 	"redirect_url": "The URL the end user is redirected to after a successful authentication. If one is specified " +
 		"in tenant level settings or SDK/API call, they will override this value.",
 	"allow_duplicate_domains":               "Whether to allow duplicate SSO domains across tenants.",
