@@ -342,6 +342,11 @@ func (g *configGenerator) pairings(resourceType string, generation int) ([]strin
 	case "descope_project_settings":
 		emit(fmt.Sprintf(`  test_users_static_otp = "12345%d"`, generation), "test_users_static_otp")
 		emit(`  test_users_verifier_regexp = "^cov-.*$"`, "test_users_verifier_regexp")
+	case "descope_sso_settings":
+		// keeping login IDs requires merge_users (the API rejects it alone with E073113), so merge_users is pinned on
+		// and the flag alternates
+		emit("  merge_users = true", "merge_users")
+		emit(fmt.Sprintf("  merge_users_keep_login_ids = %t", generation%2 == 0), "merge_users_keep_login_ids")
 	case "descope_admin_portal":
 		emit("  enabled = true", "enabled")
 		emit(`  widgets = [{ widget_id = "user-management", type = "user-management" }]`, "widgets")
