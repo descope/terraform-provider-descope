@@ -153,6 +153,8 @@ func (p *descopeProvider) Resources(_ context.Context) []func() resource.Resourc
 		resources.NewSAMLAppResource,
 		resources.NewWSFedAppResource,
 		resources.NewOutboundAppResource,
+		resources.NewAPIResourceResource,
+		resources.NewMCPResourceResource,
 		resources.NewAppRoleResource,
 		resources.NewAppPermissionResource,
 		resources.NewFGASchemaResource,
