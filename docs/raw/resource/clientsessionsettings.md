@@ -9,7 +9,7 @@ refresh_token_expiration
 
 - Type: `duration`
 
-The expiration duration for refresh tokens issued to the resource's clients.
+The expiration duration for refresh tokens issued to the resource's clients. Must be at least 3 minutes.
 
 
 
@@ -19,7 +19,7 @@ session_token_expiration
 - Type: `duration`
 
 The expiration duration for session tokens issued to the resource's clients. Must be between
-3 minutes and one month.
+3 minutes and 30 days, and no longer than `refresh_token_expiration`.
 
 
 
@@ -28,7 +28,8 @@ key_session_token_expiration
 
 - Type: `duration`
 
-The expiration duration for the session tokens of access keys that are bound to the resource.
+The expiration duration for the session tokens of access keys that are bound to the resource. Must be
+between 3 minutes and 30 days.
 
 
 

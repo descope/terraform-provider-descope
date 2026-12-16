@@ -293,6 +293,38 @@ func TestResourceKeySessionTimeoutUnset(t *testing.T) {
 	require.False(t, diags.HasError(), "unexpected error: %v", diags)
 }
 
+func TestResourceClientSessionSettingsValidation(t *testing.T) {
+	testCases := []struct {
+		name    string
+		session string
+		refresh string
+		message string
+	}{
+		{"session shorter than refresh", "1 hour", "1 day", ""},
+		{"session equal to refresh", "1 hour", "60 minutes", ""},
+		{"session longer than refresh", "2 hours", "1 hour", "cannot be longer than the refresh_token_expiration"},
+		{"only the session is set", "2 hours", "", ""},
+		{"only the refresh is set", "", "5 minutes", ""},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			m := &res.ResourceClientSessionSettingsModel{SessionTokenExpiration: types.StringNull(), RefreshTokenExpiration: types.StringNull()}
+			if tc.session != "" {
+				m.SessionTokenExpiration = types.StringValue(tc.session)
+			}
+			if tc.refresh != "" {
+				m.RefreshTokenExpiration = types.StringValue(tc.refresh)
+			}
+			diags := validate(t, m)
+			if tc.message == "" {
+				require.False(t, diags.HasError(), "unexpected error: %v", diags)
+			} else {
+				requireInvalid(t, diags, tc.message)
+			}
+		})
+	}
+}
+
 func TestMCPResourceLegacyIssuerType(t *testing.T) {
 	for _, settings := range []map[string]any{{"issuerType": ""}, {}} {
 		var diags diag.Diagnostics
@@ -358,6 +390,51 @@ func TestMCPResourceConfigErrors(t *testing.T) {
 				login_page_url = "login.example.com"
 			`),
 			ExpectError: regexp.MustCompile(`login_page_url must be a valid URL`),
+		},
+		resource.TestStep{
+			Config: r.Config(`
+				project_id = "` + projectID + `"
+				issuer_type = "mcpServer"
+				uris = ["https://mcp.example.com"]
+				session_settings = {
+					session_token_expiration = "1 minute"
+				}
+			`),
+			ExpectError: regexp.MustCompile(`session_token_expiration`),
+		},
+		resource.TestStep{
+			Config: r.Config(`
+				project_id = "` + projectID + `"
+				issuer_type = "mcpServer"
+				uris = ["https://mcp.example.com"]
+				session_settings = {
+					key_session_token_expiration = "60 days"
+				}
+			`),
+			ExpectError: regexp.MustCompile(`key_session_token_expiration`),
+		},
+		resource.TestStep{
+			Config: r.Config(`
+				project_id = "` + projectID + `"
+				issuer_type = "mcpServer"
+				uris = ["https://mcp.example.com"]
+				session_settings = {
+					refresh_token_expiration = "1 minute"
+				}
+			`),
+			ExpectError: regexp.MustCompile(`refresh_token_expiration`),
+		},
+		resource.TestStep{
+			Config: r.Config(`
+				project_id = "` + projectID + `"
+				issuer_type = "mcpServer"
+				uris = ["https://mcp.example.com"]
+				session_settings = {
+					session_token_expiration = "2 hours"
+					refresh_token_expiration = "1 hour"
+				}
+			`),
+			ExpectError: regexp.MustCompile(`cannot be longer than`),
 		},
 		resource.TestStep{
 			Config: r.Config(`

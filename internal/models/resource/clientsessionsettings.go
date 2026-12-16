@@ -3,20 +3,23 @@ package resource
 import (
 	"github.com/descope/terraform-provider-descope/internal/attrs/boolattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/durationattr"
+	"github.com/descope/terraform-provider-descope/internal/attrs/objattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/stringattr"
 	"github.com/descope/terraform-provider-descope/internal/helpers"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
 
 var ResourceClientSessionSettingsAttributes = map[string]schema.Attribute{
-	"refresh_token_expiration":     durationattr.Default("4 weeks"),
-	"session_token_expiration":     durationattr.Default("10 minutes"),
-	"key_session_token_expiration": durationattr.Default("10 minutes"),
+	"refresh_token_expiration":     durationattr.Default("4 weeks", durationattr.MinimumValue("3 minutes")),
+	"session_token_expiration":     durationattr.Default("10 minutes", durationattr.MinimumValue("3 minutes"), durationattr.MaximumValue("30 days")),
+	"key_session_token_expiration": durationattr.Default("10 minutes", durationattr.MinimumValue("3 minutes"), durationattr.MaximumValue("30 days")),
 	"user_template_id":             stringattr.Default(""),
 	"key_template_id":              stringattr.Default(""),
 	"enable_inactivity":            boolattr.Default(false),
 	"inactivity_time":              durationattr.Default("12 minutes"),
 }
+
+var ResourceClientSessionSettingsValidator = objattr.NewValidator[ResourceClientSessionSettingsModel]("must have a valid configuration")
 
 type ResourceClientSessionSettingsModel struct {
 	RefreshTokenExpiration    durationattr.Type `tfsdk:"refresh_token_expiration"`
@@ -49,4 +52,14 @@ func (m *ResourceClientSessionSettingsModel) SetValues(h *helpers.Handler, data 
 	stringattr.SetDefault(&m.KeyTemplateID, data, "keyTemplateId", "")
 	boolattr.SetDefault(&m.EnableInactivity, data, "enableInactivity", false)
 	durationattr.SetDefault(&m.InactivityTime, data, "inactivityTime", "12 minutes")
+}
+
+func (m *ResourceClientSessionSettingsModel) Validate(h *helpers.Handler) {
+	session, ok := durationattr.GetSeconds(m.SessionTokenExpiration)
+	if !ok {
+		return
+	}
+	if refresh, ok := durationattr.GetSeconds(m.RefreshTokenExpiration); ok && session > refresh {
+		h.Invalid("The session_token_expiration value %s cannot be longer than the refresh_token_expiration value %s", m.SessionTokenExpiration.ValueString(), m.RefreshTokenExpiration.ValueString())
+	}
 }

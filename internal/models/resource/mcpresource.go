@@ -44,7 +44,7 @@ var MCPResourceAttributes = map[string]schema.Attribute{
 	"force_add_all_authorization_info": boolattr.Default(false),
 	"tags":                             strsetattr.Default(),
 	"fallback_client_logo":             stringattr.Default(""),
-	"session_settings":                 objattr.Default[ResourceClientSessionSettingsModel](nil, ResourceClientSessionSettingsAttributes),
+	"session_settings":                 objattr.Default[ResourceClientSessionSettingsModel](nil, ResourceClientSessionSettingsAttributes, ResourceClientSessionSettingsValidator),
 }
 
 var MCPResourceSchema = schema.Schema{
