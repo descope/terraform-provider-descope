@@ -134,6 +134,14 @@ func EmbeddedLinkSettings(t *testing.T) *Resource {
 	return newResource(t, "embeddedlink_settings")
 }
 
+func NOTPSettings(t *testing.T) *Resource {
+	return newResource(t, "notp_settings")
+}
+
+func PushSettings(t *testing.T) *Resource {
+	return newResource(t, "push_settings")
+}
+
 func PasswordSettings(t *testing.T) *Resource {
 	return newResource(t, "password_settings")
 }
