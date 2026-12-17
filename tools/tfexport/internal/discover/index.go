@@ -110,6 +110,12 @@ func Instances(files map[string]any, connectorTypes map[string]string) (instance
 		instances = append(instances, Instance{Resource: "descope_list", ID: id, Name: name})
 	}
 
+	for _, template := range objectList(files, "resources.json", "dynamicRegistrationTemplates") {
+		id, _ := template["id"].(string)
+		name, _ := template["name"].(string)
+		instances = append(instances, Instance{Resource: "descope_dynamic_registration_template", ID: id, Name: name})
+	}
+
 	for _, role := range objectList(files, "roles.json", "roles") {
 		instances = append(instances, roleOrPermission(role, "descope_role", "descope_app_role"))
 	}

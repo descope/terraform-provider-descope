@@ -173,6 +173,8 @@ var nestedValueOverrides = map[string]string{
 	"descope_auth_access_rule.conditions":       `[{ key = "request.ip", operator = "inCidr", values = ["10.0.0.0/8"] }]|[{ key = "user.email", operator = "in", values = ["a@example.com", "b@example.com"] }]`,
 
 	"descope_password_settings.role_policies": `[{ roles = [descope_role.cov_role.name], min_length = 16 }]|[{ roles = [descope_role.cov_role.name], uppercase = true, enforce_strength = "strong" }]`,
+
+	"descope_dynamic_registration_template.session_settings": `{ enabled = true, refresh_token_expiration = "2 weeks", session_token_expiration = "15 minutes", enable_inactivity = true, inactivity_time = "2 hours" }|{ enabled = false }`,
 }
 
 var namePatternValues = []struct {
