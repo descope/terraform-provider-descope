@@ -14,13 +14,26 @@ to be deleted and recreated.
 
 
 
+enable_api_access
+-----------------
+
+- Type: `bool`
+
+Whether SSO authentication can be used directly via API and SDK calls. This does not affect
+authentication flows that are configured to use SSO. When this is not set the current setting is
+left as is, and since new projects start with it turned off, set this to `true` if you use SSO
+authentication outside of flows.
+
+
+
 disabled
 --------
 
 - Type: `bool`
 
-Setting this to `true` will disallow using SSO authentication directly via API and SDK calls.
-Note that this does not affect authentication flows that are configured to use SSO.
+Use `enable_api_access` instead, which has the opposite meaning. Setting this to `true` will
+disallow using SSO authentication directly via API and SDK calls. This attribute cannot be set
+together with `enable_api_access`.
 
 
 
@@ -30,19 +43,6 @@ merge_users
 - Type: `bool`
 
 Whether to convert an existing user to an SSO-only user after a successful SSO login. When enabled, an existing member of this tenant that matches the SSO identity has their login ID replaced with the SSO login ID, instead of a separate user being created. Set `merge_users_keep_login_ids` to add the SSO login ID and keep the user's existing login IDs instead.
-
-
-
-merge_users_keep_login_ids
---------------------------
-
-- Type: `bool`
-
-When enabled together with `merge_users`, an existing user linked to SSO keeps their existing login IDs and the SSO
-login ID is added to them, instead of replacing them and making the user SSO-only. Each tenant's `enforce_sso` and its
-exclusions then decide who must use SSO: while `enforce_sso` is off, linked users can still log in without SSO, for
-example with a password, which bypasses offboarding and MFA in the identity provider. Applies only to users linked after
-it is enabled. Requires `merge_users`.
 
 
 
@@ -155,6 +155,19 @@ allow_merge_users_with_multiple_tenants
 - Type: `bool`
 
 Whether to allow converting an existing user who is already a member of this tenant into this SSO connection even when the user also belongs to other tenants. Disabled by default because it increases the risk of cross-tenant account takeover.
+
+
+
+merge_users_keep_login_ids
+--------------------------
+
+- Type: `bool`
+
+When enabled together with `merge_users`, an existing user linked to SSO keeps their existing login IDs and the SSO
+login ID is added to them, instead of replacing them and making the user SSO-only. Each tenant's `enforce_sso` and its
+exclusions then decide who must use SSO: while `enforce_sso` is off, linked users can still log in without SSO, for
+example with a password, which bypasses offboarding and MFA in the identity provider. Applies only to users linked after
+it is enabled. Requires `merge_users`.
 
 
 

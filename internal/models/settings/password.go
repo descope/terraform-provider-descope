@@ -20,6 +20,7 @@ import (
 // The password reset email templates are managed by the descope_email_template resource and selected here by id.
 
 var PasswordSettingsSchema = schema.Schema{
+	Version:             1,
 	MarkdownDescription: "Manages the project-level password authentication settings. This is a singleton resource, and its id is always the project ID.",
 	Attributes:          PasswordSettingsAttributes,
 }
@@ -27,7 +28,8 @@ var PasswordSettingsSchema = schema.Schema{
 var PasswordSettingsAttributes = map[string]schema.Attribute{
 	"id":                         stringattr.Identifier(),
 	"project_id":                 stringattr.Required(stringplanmodifier.RequiresReplace()),
-	"disabled":                   boolattr.Default(false),
+	"enable_api_access":          boolattr.Optional(),
+	"disabled":                   boolattr.Deprecated(disabledDeprecationMessage),
 	"min_length":                 intattr.Default(8, int64validator.Between(4, 64)),
 	"lowercase":                  boolattr.Default(true),
 	"uppercase":                  boolattr.Default(true),
@@ -56,6 +58,7 @@ var PasswordSettingsAttributes = map[string]schema.Attribute{
 type PasswordSettingsModel struct {
 	ID                      stringattr.Type                        `tfsdk:"id"`
 	ProjectID               stringattr.Type                        `tfsdk:"project_id"`
+	EnableAPIAccess         boolattr.Type                          `tfsdk:"enable_api_access"`
 	Disabled                boolattr.Type                          `tfsdk:"disabled"`
 	MinLength               intattr.Type                           `tfsdk:"min_length"`
 	Lowercase               boolattr.Type                          `tfsdk:"lowercase"`
@@ -84,7 +87,7 @@ type PasswordSettingsModel struct {
 
 func (m *PasswordSettingsModel) Values(h *helpers.Handler) map[string]any {
 	data := map[string]any{}
-	boolattr.GetNot(m.Disabled, data, "enabled")
+	boolattr.Get(m.EnableAPIAccess, data, "enabled")
 	intattr.Get(m.MinLength, data, "minLength")
 	boolattr.Get(m.Lowercase, data, "lowercase")
 	boolattr.Get(m.Uppercase, data, "uppercase")
@@ -118,7 +121,7 @@ func (m *PasswordSettingsModel) Values(h *helpers.Handler) map[string]any {
 }
 
 func (m *PasswordSettingsModel) SetValues(h *helpers.Handler, data map[string]any) {
-	boolattr.SetNot(&m.Disabled, data, "enabled")
+	boolattr.Set(&m.EnableAPIAccess, data, "enabled")
 	intattr.Set(&m.MinLength, data, "minLength")
 	boolattr.Set(&m.Lowercase, data, "lowercase")
 	boolattr.Set(&m.Uppercase, data, "uppercase")
@@ -147,6 +150,18 @@ func (m *PasswordSettingsModel) SetValues(h *helpers.Handler, data map[string]an
 	stringattr.Set(&m.EmailTemplateID, data, "emailTemplateId")
 	stringattr.Set(&m.ExternalEmailTemplateID, data, "externalEmailTemplateId")
 	listattr.Set(&m.RolePolicies, data, "rolePolicies", h)
+}
+
+func (m *PasswordSettingsModel) Validate(h *helpers.Handler) {
+	validateAPIAccess(h, m.EnableAPIAccess, m.Disabled)
+}
+
+func (m *PasswordSettingsModel) ModifyPlan(h *helpers.Handler, config, _ *PasswordSettingsModel) {
+	planAPIAccess(h, &m.EnableAPIAccess, config.EnableAPIAccess, config.Disabled, "password")
+}
+
+func (m *PasswordSettingsModel) UpgradeRawState(state map[string]any) {
+	upgradeAPIAccessState(state)
 }
 
 func (m *PasswordSettingsModel) GetID() stringattr.Type        { return m.ID }
