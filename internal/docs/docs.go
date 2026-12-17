@@ -405,6 +405,10 @@ var docsAmplitudeConnector = map[string]string{
 		"in Amplitude.",
 	"server_zone": "`EU` or `US`. Sets the Amplitude server zone. Set this to `EU` for Amplitude " +
 		"projects created in `EU` data center. Default is `US`.",
+	"browser_api_key": "The API key of your Amplitude project, used to load the Amplitude Browser SDK " +
+		"and Session Replay on the flow screens where this connector is selected. Unlike " +
+		"the API Key field, this value is visible to end users, which is how Amplitude's " +
+		"browser SDK works. Leave it empty to keep the connector server-side only.",
 }
 
 var docsArkoseConnector = map[string]string{
@@ -1276,7 +1280,9 @@ var docsHTTPConnector = map[string]string{
 	"rfc9421_key_id": "Identifier for the signing key. This will be included in the signature metadata " +
 		"to help the recipient identify which key was used for verification",
 	"rfc9421_components": "HTTP message components to include in the signature (e.g., @method, @target-uri, " +
-		"@authority, content-type, content-digest). Leave empty to use defaults: @method, " +
+		"@authority, content-type, content-digest). Include content-digest to sign the " +
+		"request body: a Content-Digest header (RFC 9530, sha-256) is computed over the " +
+		"body and sent with the request. Leave empty to use defaults: @method, " +
 		"@target-uri, @authority",
 	"rfc9421_signature_ttl": "How long the signature is valid for, in seconds. Default is 300 seconds (5 " +
 		"minutes). The signature includes automatic replay protection via a randomly " +
@@ -1668,7 +1674,7 @@ var docsSegmentConnector = map[string]string{
 	"browser_analytics": "Load Segment's analytics.js library in your end users' browsers during flows, so " +
 		"Segment can recognize the same visitor across your sites. Loading the library " +
 		"sends no events on its own, and you choose which screens or actions load it. " +
-		"With Auto Audit on, it loads in every flow.",
+		"With Auto Audit on, it loads in every audited flow.",
 	"public_write_key": "The write key of your Segment JavaScript Website source. This is a different " +
 		"Segment source than the Write Key field, and unlike it this value is visible to " +
 		"end users, which is how Segment's browser library works.",
@@ -1866,6 +1872,11 @@ var docsSplunkConnector = map[string]string{
 		"created on or after November 29, 2026, which stream company-level audit events " +
 		"only through the company audit connector.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
+	"auto_trigger": "When enabled, an event is sent to Splunk after every flow step, without adding " +
+		"this connector to flows.",
+	"auto_trigger_flow_scope": "Audit every flow, or only flows with Auto audit opt-in turned on in their flow " +
+		"settings. Subflows follow the flow that started them.",
+	"auto_trigger_step_types": "Which flow steps send an event. Errors sends failed steps of any type.",
 }
 
 var docsSplunkOnCallConnector = map[string]string{
@@ -2932,22 +2943,6 @@ var docsSSOSettings = map[string]string{
 	"disabled": "Setting this to `true` will disallow using SSO authentication directly via API and SDK calls. " +
 		"Note that this does not affect authentication flows that are configured to use SSO.",
 	"merge_users": "Whether to convert an existing user to an SSO-only user after a successful SSO login. When enabled, an existing member of this tenant that matches the SSO identity has their login ID replaced with the SSO login ID, instead of a separate user being created. Set `merge_users_keep_login_ids` to add the SSO login ID and keep the user's existing login IDs instead.",
-	"merge_users_keep_login_ids": "When enabled together with `merge_users`, an existing user linked to SSO keeps their existing login IDs and the SSO " +
-		"login ID is added to them, instead of replacing them and making the user SSO-only. Each tenant's `enforce_sso` and its " +
-		"exclusions then decide who must use SSO: while `enforce_sso` is off, linked users can still log in without SSO, for " +
-		"example with a password, which bypasses offboarding and MFA in the identity provider. It does not change users that " +
-		"SSO or SCIM creates (see `link_users_across_tenants`). Applies only to users linked after it is enabled. Requires " +
-		"`merge_users`.",
-	"link_users_across_tenants": "When enabled, a user that SSO or SCIM creates also keeps their original login ID (the SAML NameID, the OIDC email or " +
-		"the SCIM userName, without the tenant suffix) when it is their email and the email's domain is one of the tenant's " +
-		"SSO domains. A later SSO sign-in or SCIM create in another tenant that finds that " +
-		"login ID links to the existing user instead of creating a separate one: the tenant and its SSO login ID are added to " +
-		"the user, which keeps its other tenants and login IDs. A user is linked only when it has the same email, verified (so users that SSO or SCIM creates while `mark_email_as_unverified` is on are not linked to), and belongs to " +
-		"another tenant that has the email's domain as an SSO domain, and the signing-in tenant also has that domain as an SSO " +
-		"domain. Requires `merge_users`, `block_if_email_domain_mismatch` and `sso_suite_settings.force_domain_verification`. " +
-		"Tenants share an SSO domain only when `allow_duplicate_domains` is enabled. Only SSO domains added after " +
-		"`force_domain_verification` is enabled are verified, so review the SSO domains tenants already have before " +
-		"enabling this.",
 	"redirect_url": "The URL the end user is redirected to after a successful authentication. If one is specified " +
 		"in tenant level settings or SDK/API call, they will override this value.",
 	"allow_duplicate_domains":               "Whether to allow duplicate SSO domains across tenants.",
@@ -2964,8 +2959,23 @@ var docsSSOSettings = map[string]string{
 		"saved on the user. A new user is created without a phone and an existing user keeps their " +
 		"current phone. Each ignored number is recorded in the project's Troubleshooting logs.",
 	"allow_merge_users_with_multiple_tenants": "Whether to allow converting an existing user who is already a member of this tenant into this SSO connection even when the user also belongs to other tenants. Disabled by default because it increases the risk of cross-tenant account takeover.",
-	"sso_suite_settings":                      "Configuration block for the SSO Suite.",
-	"email_connector_id":                      "The ID of an email connector to use for sending emails. An empty value (the default) selects the built-in Descope delivery service.",
+	"merge_users_keep_login_ids": "When enabled together with `merge_users`, an existing user linked to SSO keeps their existing login IDs and the SSO " +
+		"login ID is added to them, instead of replacing them and making the user SSO-only. Each tenant's `enforce_sso` and its " +
+		"exclusions then decide who must use SSO: while `enforce_sso` is off, linked users can still log in without SSO, for " +
+		"example with a password, which bypasses offboarding and MFA in the identity provider. It does not change users that " +
+		"SSO or SCIM creates (see `link_users_across_tenants`). Applies only to users linked after it is enabled. Requires " +
+		"`merge_users`.",
+	"link_users_across_tenants": "When enabled, a user that SSO or SCIM creates also keeps their original login ID (the SAML NameID, the OIDC email or " +
+		"the SCIM userName, without the tenant suffix) when it is their email and the email's domain is one of the tenant's SSO " +
+		"domains. A later SSO sign-in or SCIM create in another tenant that finds that " +
+		"login ID links to the existing user instead of creating a separate one: the tenant and its SSO login ID are added to " +
+		"the user, which keeps its other tenants and login IDs. A user is linked only when it has the same email, verified (so users that SSO or SCIM creates while `mark_email_as_unverified` is on are not linked to), and belongs to " +
+		"another tenant that has the email's domain as an SSO domain, and the signing-in tenant also has that domain as an SSO " +
+		"domain. Requires `merge_users`, `block_if_email_domain_mismatch` and `sso_suite_settings.force_domain_verification`. " +
+		"Tenants share an SSO domain only when `allow_duplicate_domains` is enabled. Only SSO domains added after " +
+		"`force_domain_verification` is enabled are verified, so review the SSO domains tenants already have before enabling this.",
+	"sso_suite_settings": "Configuration block for the SSO Suite.",
+	"email_connector_id": "The ID of an email connector to use for sending emails. An empty value (the default) selects the built-in Descope delivery service.",
 	"email_template_id": "The ID of the email template for SSO configuration invitation emails, taken from a " +
 		"`descope_email_template` resource with its `method` set to `sso`. An empty value (the default) " +
 		"selects the built-in System template.",

@@ -54,13 +54,19 @@ func Optional(extras ...any) schema.SetAttribute {
 }
 
 func Default(extras ...any) schema.SetAttribute {
+	values := []string{}
+	if len(extras) > 0 {
+		if v, ok := extras[0].([]string); ok {
+			values, extras = v, extras[1:]
+		}
+	}
 	return schema.SetAttribute{
 		Optional:    true,
 		Computed:    true,
 		CustomType:  valuesettype.NewType[types.String](context.Background()),
 		ElementType: types.StringType,
 		Validators:  parseExtras(extras),
-		Default:     setdefault.StaticValue(Empty().SetValue),
+		Default:     setdefault.StaticValue(Value(values).SetValue),
 	}
 }
 

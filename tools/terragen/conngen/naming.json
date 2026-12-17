@@ -494,6 +494,18 @@
       "attribute": "authentication",
       "struct": "Authentication"
     },
+    "autoTrigger": {
+      "attribute": "auto_trigger",
+      "struct": "AutoTrigger"
+    },
+    "autoTriggerFlowScope": {
+      "attribute": "auto_trigger_flow_scope",
+      "struct": "AutoTriggerFlowScope"
+    },
+    "autoTriggerStepTypes": {
+      "attribute": "auto_trigger_step_types",
+      "struct": "AutoTriggerStepTypes"
+    },
     "awsAccessKeyId": {
       "attribute": "aws_access_key_id",
       "struct": "AWSAccessKeyID"
@@ -557,6 +569,10 @@
     "browserAnalytics": {
       "attribute": "browser_analytics",
       "struct": "BrowserAnalytics"
+    },
+    "browserApiKey": {
+      "attribute": "browser_api_key",
+      "struct": "BrowserAPIKey"
     },
     "bucket": {
       "attribute": "bucket",

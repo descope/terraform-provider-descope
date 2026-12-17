@@ -23,6 +23,7 @@ Manages a Amplitude connector and its configuration in a Descope project. Track 
 
 ### Optional
 
+- `browser_api_key` (String) The API key of your Amplitude project, used to load the Amplitude Browser SDK and Session Replay on the flow screens where this connector is selected. Unlike the API Key field, this value is visible to end users, which is how Amplitude's browser SDK works. Leave it empty to keep the connector server-side only.
 - `description` (String) A description of what your connector is used for.
 - `disabled` (Boolean) Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.
 - `server_url` (String) The server URL of the Amplitude API, when using different api or a custom domain in Amplitude.
