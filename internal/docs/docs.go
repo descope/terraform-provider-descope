@@ -2707,7 +2707,11 @@ var docsProjectSettings = map[string]string{
 		"gateway. Must be at least 64 visible ASCII characters with no spaces, for example the output of " +
 		"`openssl rand -base64 48`. Requires vanity domains to be enabled on the company license. This value " +
 		"is write-only and never read back from the server. Removing it from the configuration keeps the " +
-		"stored secret, set it to an empty string to clear it.",
+		"stored secret, set it to an empty string to clear it. Changing it rotates the secret with no downtime: " +
+		"the replaced secret keeps working for 7 days so every proxy can move to the new one. Rotating again " +
+		"while a replaced secret still works fails, revoke it first in the console or with the management API. " +
+		"If the secret leaked, set it to an empty string first: that stops the current and the replaced secret at once. " +
+		"Then set a new one.",
 }
 
 var docsPushSettings = map[string]string{
