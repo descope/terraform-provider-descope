@@ -427,6 +427,28 @@ var docsArkoseConnector = map[string]string{
 		"`https://verify-api.arkoselabs.com/api/v4` will be used.",
 }
 
+var docsAu10tixConnector = map[string]string{
+	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"api_url": "The AU10TIX regional API base URL, e.g.: https://eus-api.au10tixservices.com " +
+		"(Eastern USA), https://weu-api.au10tixservices.com (Western Europe), " +
+		"https://wus-api.au10tixservices.com (Western USA), " +
+		"https://ejp-api.au10tixservices.com (Japan).",
+	"client_id": "Your AU10TIX client ID, shown in the AU10TIX Console under Settings > API, on " +
+		"the API Access tab.",
+	"key_id": "The Public Key ID you chose when uploading your public key in the AU10TIX " +
+		"Console under Settings > API > Public Keys > Upload New.",
+	"private_key": "The unencrypted RSA private key in PEM format, matching the public key uploaded " +
+		"to AU10TIX. It is used to sign the assertion that is exchanged for an AU10TIX " +
+		"access token.",
+	"workflow_id": "The AU10TIX Web App workflow to run. Defaults to the dynamic ID verification " +
+		"workflow, which picks its services from the configuration AU10TIX holds for your " +
+		"account. Change it only to another Web App workflow AU10TIX has provisioned for " +
+		"you.",
+}
+
 var docsAuditWebhookConnector = map[string]string{
 	"project_id":     "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
 	"name":           "A custom name for your connector.",
@@ -607,6 +629,42 @@ var docsBitsightConnector = map[string]string{
 		"Intelligence.",
 }
 
+var docsClickHouseConnector = map[string]string{
+	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"auth_type": "How to authenticate with ClickHouse. API key authentication is available for " +
+		"ClickHouse Cloud only.",
+	"url": "The HTTPS URL of your ClickHouse HTTP interface, including the port. For " +
+		"example: `https://abc123.us-east-1.aws.clickhouse.cloud:8443`.",
+	"username": "The ClickHouse user to insert logs with. We recommend a dedicated user with " +
+		"INSERT permission only on the target table.",
+	"password": "The password of the ClickHouse user.",
+	"database": "The database of the logs table. The default is `otel`, used by ClickStack.",
+	"table": "The logs table, using the OpenTelemetry logs schema. The default is `otel_logs`, " +
+		"used by ClickStack.",
+	"query_endpoint_id": "The ID of the ClickHouse Cloud Query API Endpoint for a saved query that inserts " +
+		"into the logs table, for example `INSERT INTO otel.otel_logs`. It is the ID at " +
+		"the end of the endpoint URL (`https://queries.clickhouse.cloud/run/<id>`).",
+	"api_key_id":     "The ID of a ClickHouse Cloud API key with access to the query endpoint.",
+	"api_key_secret": "The secret of the ClickHouse Cloud API key.",
+	"audit_enabled":  "Whether to enable streaming of audit events.",
+	"audit_filters": "Specify which events will be sent to the external audit service (including " +
+		"tenant selection).",
+	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
+		"key changes, to this connector. Stream them once for the whole company with the " +
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
+	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
+	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
+		"about what is masked: " +
+		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
+	"override_logs_prefix": "Enable this option to use a custom prefix for log fields.",
+	"logs_prefix":          "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
+}
+
 var docsCompanyAuditWebhookConnector = map[string]string{
 	"name":           "A custom name for your connector.",
 	"description":    "A description of what your connector is used for.",
@@ -685,12 +743,59 @@ var docsCompanyAzureMonitorConnector = map[string]string{
 		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
 }
 
+var docsCompanyClickHouseConnector = map[string]string{
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"auth_type": "How to authenticate with ClickHouse. API key authentication is available for " +
+		"ClickHouse Cloud only.",
+	"url": "The HTTPS URL of your ClickHouse HTTP interface, including the port. For " +
+		"example: `https://abc123.us-east-1.aws.clickhouse.cloud:8443`.",
+	"username": "The ClickHouse user to insert logs with. We recommend a dedicated user with " +
+		"INSERT permission only on the target table.",
+	"password": "The password of the ClickHouse user.",
+	"database": "The database of the logs table. The default is `otel`, used by ClickStack.",
+	"table": "The logs table, using the OpenTelemetry logs schema. The default is `otel_logs`, " +
+		"used by ClickStack.",
+	"query_endpoint_id": "The ID of the ClickHouse Cloud Query API Endpoint for a saved query that inserts " +
+		"into the logs table, for example `INSERT INTO otel.otel_logs`. It is the ID at " +
+		"the end of the endpoint URL (`https://queries.clickhouse.cloud/run/<id>`).",
+	"api_key_id":     "The ID of a ClickHouse Cloud API key with access to the query endpoint.",
+	"api_key_secret": "The secret of the ClickHouse Cloud API key.",
+	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
+		"about what is masked: " +
+		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
+	"override_logs_prefix": "Enable this option to use a custom prefix for log fields.",
+	"logs_prefix":          "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
+}
+
 var docsCompanyCoralogixConnector = map[string]string{
 	"name":         "A custom name for your connector.",
 	"description":  "A description of what your connector is used for.",
 	"disabled":     "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
 	"endpoint":     "The ingress OpenTelemetry endpoint URL.",
 	"bearer_token": "Bearer token issued by Coralogix as Send-Your-Data API key",
+	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
+		"about what is masked: " +
+		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
+}
+
+var docsCompanyCortexXSIAMConnector = map[string]string{
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"collector_url": "The URL of your XSIAM HTTP Log Collector, for example " +
+		"https://api-<tenant>.xdr.<region>.paloaltonetworks.com/logs/v1/event. Copy it " +
+		"from the collector's View Example in Settings > Data Sources & Integrations. The " +
+		"tenant host alone is also accepted and the /logs/v1/event path is added " +
+		"automatically.",
+	"api_key": "The API key generated for the HTTP Log Collector. XSIAM shows the key only once " +
+		"when the collector is created, so generate a new key if it was lost.",
+	"gzip": "Compress requests with gzip. This must match the Compression setting of the HTTP " +
+		"Log Collector in XSIAM; a mismatch makes XSIAM reject every request with a 500 " +
+		"status.",
+	"source": "An optional value for the source field on every record sent to XSIAM, useful for " +
+		"telling Descope projects or environments apart in XQL (defaults to 'descope').",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
 		"about what is masked: " +
 		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
@@ -757,6 +862,21 @@ var docsCompanyGroundcoverConnector = map[string]string{
 		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
 }
 
+var docsCompanyLogzIOConnector = map[string]string{
+	"name":           "A custom name for your connector.",
+	"description":    "A description of what your connector is used for.",
+	"disabled":       "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"shipping_token": "The log shipping token of the Logz.io account you want to ship to.",
+	"listener_url": "Your Logz.io listener URL for the selected region. For HTTP bulk shipping use " +
+		"the listener host with the HTTPS port, e.g. `https://listener.logz.io:8071` " +
+		"(`listener-eu.logz.io` for EU). For OpenTelemetry use the OTLP listener, e.g. " +
+		"`https://otlp-listener.logz.io`.",
+	"shipping_method": "How to ship logs to Logz.io: HTTP bulk (newline-delimited JSON to the listener) " +
+		"or OpenTelemetry (OTLP/HTTP). Default is HTTP bulk.",
+	"log_type": "The Logz.io log type used for parsing (the `type` field). Applies to HTTP bulk " +
+		"shipping only. Cannot contain spaces. Default is `descope`.",
+}
+
 var docsCompanyMicrosoftSentinelConnector = map[string]string{
 	"name":        "A custom name for your connector.",
 	"description": "A description of what your connector is used for.",
@@ -804,6 +924,25 @@ var docsCompanyNewRelicConnector = map[string]string{
 		"`EU`, `FedRAMP`. Default is `US`.",
 	"override_logs_prefix": "Enable this option to use a custom prefix for log fields.",
 	"logs_prefix":          "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
+}
+
+var docsCompanyOneUptimeConnector = map[string]string{
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"url": "The base URL of your OneUptime instance. Use `https://oneuptime.com` for " +
+		"OneUptime Cloud, or your own host for a self-hosted instance. Must be HTTPS and " +
+		"publicly reachable.",
+	"ingestion_key": "The secret key of a OneUptime telemetry ingestion key. Create one under Project " +
+		"Settings > Telemetry & APM > Ingestion Keys.",
+	"service_name": "The telemetry service the logs appear under in OneUptime (the `service.name` " +
+		"resource attribute). OneUptime creates the service on first send. Default is " +
+		"`descope`.",
+	"override_logs_prefix": "Enable this option to use a custom prefix for log fields.",
+	"logs_prefix":          "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
+	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
+		"about what is masked: " +
+		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
 }
 
 var docsCompanyOpenTelemetryConnector = map[string]string{
@@ -907,6 +1046,38 @@ var docsCoralogixConnector = map[string]string{
 		"created on or after November 29, 2026, which stream company-level audit events " +
 		"only through the company audit connector.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
+	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
+		"about what is masked: " +
+		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
+}
+
+var docsCortexXSIAMConnector = map[string]string{
+	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"collector_url": "The URL of your XSIAM HTTP Log Collector, for example " +
+		"https://api-<tenant>.xdr.<region>.paloaltonetworks.com/logs/v1/event. Copy it " +
+		"from the collector's View Example in Settings > Data Sources & Integrations. The " +
+		"tenant host alone is also accepted and the /logs/v1/event path is added " +
+		"automatically.",
+	"api_key": "The API key generated for the HTTP Log Collector. XSIAM shows the key only once " +
+		"when the collector is created, so generate a new key if it was lost.",
+	"gzip": "Compress requests with gzip. This must match the Compression setting of the HTTP " +
+		"Log Collector in XSIAM; a mismatch makes XSIAM reject every request with a 500 " +
+		"status.",
+	"source": "An optional value for the source field on every record sent to XSIAM, useful for " +
+		"telling Descope projects or environments apart in XQL (defaults to 'descope').",
+	"audit_enabled": "Whether to enable streaming of audit events.",
+	"audit_filters": "Specify which events will be sent to the external audit service (including " +
+		"tenant selection).",
+	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
+		"key changes, to this connector. Stream them once for the whole company with the " +
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
+	"troubleshoot_log_enabled": "Whether to send troubleshooting events. They are sent to the same collector as " +
+		"audit events with the logType field set to troubleshoot.",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
 		"about what is masked: " +
 		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
@@ -1108,6 +1279,16 @@ var docsForterConnector = map[string]string{
 	"override_user_email": "Override the user email.",
 }
 
+var docsFullStoryConnector = map[string]string{
+	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"api_key":     "The FullStory server API key. A Standard key is enough to send users and events.",
+	"base_url": "The FullStory API URL for your data region. If you log in at " +
+		"app.eu1.fullstory.com, use `https://api.eu1.fullstory.com`.",
+}
+
 var docsGenericEmailGatewayConnector = map[string]string{
 	"project_id":     "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
 	"name":           "A custom name for your connector.",
@@ -1148,6 +1329,29 @@ var docsGenericSMSGatewayConnector = map[string]string{
 		"the provided signature",
 	"insecure":       "Will ignore certificate errors raised by the client",
 	"use_static_ips": "Whether the connector should send all requests from specific static IPs.",
+}
+
+var docsGlobalDataConnector = map[string]string{
+	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"api_key": "Your Global Data API key, generated in the Global Data API portal. Sandbox and " +
+		"live keys are different - use the one that matches the environment below.",
+	"environment": "The Global Data environment to call: `sandbox` (default) or `live`. New Global " +
+		"Data accounts start in sandbox; live access is granted by Global Data.",
+}
+
+var docsGoogleAnalyticsConnector = map[string]string{
+	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"measurement_id": "The measurement ID of your Google Analytics 4 web data stream, such as " +
+		"`G-XXXXXXXXXX`. Find it in Google Analytics under Admin, Data streams.",
+	"api_secret": "A Measurement Protocol API secret for the same data stream. Create one in Google " +
+		"Analytics under Admin, Data streams, your web stream, Measurement Protocol API " +
+		"secrets.",
 }
 
 var docsGoogleCloudLoggingConnector = map[string]string{
@@ -1343,6 +1547,31 @@ var docsLDAPConnector = map[string]string{
 		"private network. Leave empty to run the connector in the Descope backend.",
 }
 
+var docsLogzIOConnector = map[string]string{
+	"project_id":     "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":           "A custom name for your connector.",
+	"description":    "A description of what your connector is used for.",
+	"disabled":       "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"shipping_token": "The log shipping token of the Logz.io account you want to ship to.",
+	"listener_url": "Your Logz.io listener URL for the selected region. For HTTP bulk shipping use " +
+		"the listener host with the HTTPS port, e.g. `https://listener.logz.io:8071` " +
+		"(`listener-eu.logz.io` for EU). For OpenTelemetry use the OTLP listener, e.g. " +
+		"`https://otlp-listener.logz.io`.",
+	"shipping_method": "How to ship logs to Logz.io: HTTP bulk (newline-delimited JSON to the listener) " +
+		"or OpenTelemetry (OTLP/HTTP). Default is HTTP bulk.",
+	"log_type": "The Logz.io log type used for parsing (the `type` field). Applies to HTTP bulk " +
+		"shipping only. Cannot contain spaces. Default is `descope`.",
+	"audit_enabled": "Whether to enable streaming of audit events.",
+	"audit_filters": "Specify which events will be sent to the external audit service (including " +
+		"tenant selection).",
+	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
+		"key changes, to this connector. Stream them once for the whole company with the " +
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
+	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
+}
+
 var docsLokaliseConnector = map[string]string{
 	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
 	"name":        "A custom name for your connector.",
@@ -1461,6 +1690,35 @@ var docsNewRelicConnector = map[string]string{
 	"logs_prefix":              "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
 }
 
+var docsOneUptimeConnector = map[string]string{
+	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"url": "The base URL of your OneUptime instance. Use `https://oneuptime.com` for " +
+		"OneUptime Cloud, or your own host for a self-hosted instance. Must be HTTPS and " +
+		"publicly reachable.",
+	"ingestion_key": "The secret key of a OneUptime telemetry ingestion key. Create one under Project " +
+		"Settings > Telemetry & APM > Ingestion Keys.",
+	"service_name": "The telemetry service the logs appear under in OneUptime (the `service.name` " +
+		"resource attribute). OneUptime creates the service on first send. Default is " +
+		"`descope`.",
+	"audit_enabled": "Whether to enable streaming of audit events.",
+	"audit_filters": "Specify which events will be sent to the external audit service (including " +
+		"tenant selection).",
+	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
+		"key changes, to this connector. Stream them once for the whole company with the " +
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
+	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
+	"override_logs_prefix":     "Enable this option to use a custom prefix for log fields.",
+	"logs_prefix":              "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
+	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
+		"about what is masked: " +
+		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
+}
+
 var docsOpenTelemetryConnector = map[string]string{
 	"project_id":     "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
 	"name":           "A custom name for your connector.",
@@ -1514,6 +1772,17 @@ var docsPingDirectoryConnector = map[string]string{
 	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
 	"host":        "PingDirectory's REST API host.",
 	"port":        "PingDirectory's REST API port.",
+}
+
+var docsPostHogConnector = map[string]string{
+	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"host": "PostHog ingestion host. Defaults to US Cloud (https://us.i.posthog.com). EU " +
+		"Cloud is https://eu.i.posthog.com. A public self-hosted origin is also allowed.",
+	"project_api_key": "PostHog project API key (phc_...). This is a write key for capture, not a " +
+		"personal API key.",
 }
 
 var docsPostmarkConnector = map[string]string{
@@ -1713,6 +1982,25 @@ var docsSESConnector = map[string]string{
 	"configuration_set_name": "The SES configuration set to send every email with, so SES events such as " +
 		"bounces, complaints and deliveries carry it. It must exist in the same AWS " +
 		"account and region.",
+}
+
+var docsSessionMigrationHTTPConnector = map[string]string{
+	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"endpoint": "The OAuth 2.0 Token Introspection (RFC 7662) endpoint URL. Descope will send the " +
+		"external session token in the 'token' form parameter, and expects a JSON " +
+		"response with a boolean 'active' field and the token claims.",
+	"auth_method":   "How the client credentials are sent to the introspection endpoint.",
+	"client_id":     "The client ID used to authenticate to the introspection endpoint.",
+	"client_secret": "The client secret used to authenticate to the introspection endpoint.",
+	"headers":       "Additional headers to send with the request",
+	"secret_headers": "Additional headers to send with the request. Values set here are stored " +
+		"encrypted and are never returned by the API, so they are not read back into the " +
+		"Terraform state.",
+	"insecure":       "Will ignore certificate errors raised by the client",
+	"use_static_ips": "Whether the connector should send all requests from specific static IPs.",
 }
 
 var docsAuditFilterField = map[string]string{
@@ -2011,6 +2299,16 @@ var docsUnibeamConnector = map[string]string{
 	"client_secret":   "OAuth2 client secret for authentication.",
 	"hmac_secret":     "HMAC secret supplied by Unibeam for securing communications.",
 	"default_message": "Default message to display when no message is provided in the command.",
+}
+
+var docsVeriffConnector = map[string]string{
+	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"api_key":     "Your Veriff API key. Find it in Veriff Station under Integrations.",
+	"secret_key":  "Your Veriff shared secret key. Find it in Veriff Station under Integrations.",
+	"base_url":    "The Veriff API base URL. Defaults to https://stationapi.veriff.com.",
 }
 
 var docsVonageConnector = map[string]string{
