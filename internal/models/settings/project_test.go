@@ -33,6 +33,7 @@ func TestProjectSettings(t *testing.T) {
 				"test_users_static_otp":               "",
 				"test_users_verifier_regexp":          "",
 				"trusted_proxy_secret":                testacc.AttributeIsNotSet,
+				"trusted_proxy_any_hostname":          false,
 			}),
 		},
 		// static otp and verifier regexp must be set together
@@ -80,6 +81,7 @@ func TestProjectSettings(t *testing.T) {
 				test_users_static_otp = "123456"
 				test_users_verifier_regexp = ".*"
 				trusted_proxy_secret = "` + strings.Repeat("testacc-proxy-secret-", 4) + `"
+				trusted_proxy_any_hostname = true
 			`),
 			Check: m.Check(map[string]any{
 				"app_url":                             "https://app.example.com",
@@ -91,6 +93,7 @@ func TestProjectSettings(t *testing.T) {
 				"test_users_static_otp":               "123456",
 				"test_users_verifier_regexp":          ".*",
 				"trusted_proxy_secret":                strings.Repeat("testacc-proxy-secret-", 4),
+				"trusted_proxy_any_hostname":          true,
 			}),
 		},
 		// removing optional fields reverts them to their defaults, and an empty secret clears the stored one
@@ -109,6 +112,7 @@ func TestProjectSettings(t *testing.T) {
 				"test_users_loginid_regexp":           "",
 				"test_users_static_otp":               "",
 				"test_users_verifier_regexp":          "",
+				"trusted_proxy_any_hostname":          false,
 			}),
 		},
 		resource.TestStep{

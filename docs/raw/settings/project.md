@@ -139,3 +139,16 @@ gateway. Must be at least 64 visible ASCII characters with no spaces, for exampl
 `openssl rand -base64 48`. Requires vanity domains to be enabled on the company license. This value
 is write-only and never read back from the server. Removing it from the configuration keeps the
 stored secret, set it to an empty string to clear it.
+
+
+
+trusted_proxy_any_hostname
+--------------------------
+
+- Type: `bool`
+
+Whether the trusted reverse proxy (see `trusted_proxy_secret`) may forward any hostname, and not
+only tenant vanity domains. A hostname that is a tenant's vanity domain is still bound to that
+tenant. Any other hostname is served at the project level with no tenant binding, and is trusted
+for redirect and verification URLs on the requests it forwards. The proxy then decides which
+hostnames reach the project, so it must only forward hostnames you own.
