@@ -2424,6 +2424,155 @@ var docsProject = map[string]string{
 	"tags": "Descriptive tags for your Descope project. Each tag must be no more than 50 characters long.",
 }
 
+var docsAPIResource = map[string]string{
+	"project_id": "The ID of the Descope project this API resource belongs to. Changing this value will require the " +
+		"resource to be deleted and recreated.",
+	"deletion_protection": "Protects the API resource from being accidentally destroyed or replaced. Destroying or " +
+		"replacing an API resource also deletes the resource policies that refer to it and breaks the " +
+		"clients and access keys that request it as their audience, so API resources are protected by " +
+		"default. To allow the resource to be destroyed or replaced, for example in ephemeral test " +
+		"environments, set this attribute to `false` and apply the change first.",
+	"name":        "A name for the API resource.",
+	"description": "A description for the API resource.",
+	"uris": "The URIs that identify the resource, which clients request as the audience of their access tokens. At least " +
+		"one is required, and each must be unique in the project. The scheme and host are case insensitive and a " +
+		"trailing slash is ignored, so two URIs that differ only in those are the same audience and are rejected.",
+	"permissions_scopes": "A list of permission scopes that clients can request for the resource. Permission scopes provide a client " +
+		"with the ability to act on behalf of a user based on their roles and permissions.",
+	"connections_scopes": "A list of connection scopes that clients can request for the resource. Connection scopes provide a client " +
+		"with the ability to access external tokens based on the mapped scopes.",
+	"translation": "Translates the descriptions of the resource's scopes that users see on the consent screen. Scope names are " +
+		"never translated. Translation is off when this attribute is not set.",
+	"rar_schemas": "The authorization details types that clients can request for the resource with Rich Authorization Requests " +
+		"(RFC 9396). Every URI of the resource must be an absolute URL when any are set.",
+	"id_jag_target": "Makes the resource a target for identity assertion authorization grants (ID-JAG), so that a client can " +
+		"exchange a user's token for an assertion to present to the resource's own authorization server. The " +
+		"resource is not a target when this attribute is not set.",
+	"session_settings": "Overrides the project's session settings for access keys that are bound to the resource. The project's " +
+		"settings are used when this attribute is not set.",
+}
+
+var docsResourceCIMD = map[string]string{
+	"domain_policies": "The domains that a client's metadata document can be served from, checked in order. The first policy " +
+		"whose pattern matches decides whether the client is allowed, and a client that matches none is refused. " +
+		"At least one is required, and at most 100.",
+}
+
+var docsResourceCIMDDomainPolicy = map[string]string{
+	"domain_pattern": "The domain to match. A plain domain such as `example.com` matches only that domain, `*.example.com` matches " +
+		"it and all of its subdomains, and `*` matches every domain. A pattern that starts with `https://` is matched " +
+		"against the whole URL of the metadata document instead, where a `*` stands for any part of one path segment.",
+	"enabled": "Whether clients whose metadata document is served from a matching domain are allowed. Use `false` to " +
+		"refuse a domain that a later, broader policy would allow.",
+}
+
+var docsResourceClientSessionSettings = map[string]string{
+	"refresh_token_expiration": "The expiration duration for refresh tokens issued to the resource's clients. Must be at least 3 minutes.",
+	"session_token_expiration": "The expiration duration for session tokens issued to the resource's clients. Must be between " +
+		"3 minutes and 30 days, and no longer than `refresh_token_expiration`.",
+	"key_session_token_expiration": "The expiration duration for the session tokens of access keys that are bound to the resource. Must be " +
+		"between 3 minutes and 30 days.",
+	"user_template_id": "The ID of the JWT template to use for user JWTs issued to the resource's clients.",
+	"key_template_id":  "The ID of the JWT template to use for the JWTs of access keys that are bound to the resource.",
+	"enable_inactivity": "Whether a session of one of the resource's clients expires after the user is inactive for the duration " +
+		"set in `inactivity_time`.",
+	"inactivity_time": "The duration of inactivity after which a session expires. Must be longer than " +
+		"`session_token_expiration`. Only used when `enable_inactivity` is `true`.",
+}
+
+var docsResourceDynamicRegistration = map[string]string{
+	"flow_id": "The ID of a flow to run whenever a client registers. No flow runs when this is empty.",
+	"disable_approved_scopes_as_default": "Whether a client that registers without requesting any scopes gets none. When `false`, such a client " +
+		"gets all of the resource's connection scopes.",
+}
+
+var docsResourceIDJagTarget = map[string]string{
+	"authorization_server": "The issuer of the resource's own authorization server, as an absolute URL. It becomes the audience of " +
+		"the assertion.",
+	"target_tenant": "The ID of the tenant as the resource's authorization server knows it. The user's current tenant ID is " +
+		"used when this is empty.",
+}
+
+var docsResourceKeySessionSettings = map[string]string{
+	"key_template_id": "The ID of the JWT template to use for the JWTs of access keys that are bound to the resource. The " +
+		"project's access key JWT template is used when this is empty.",
+	"key_session_token_expiration": "The expiration duration for the session tokens of access keys that are bound to the resource. Must be " +
+		"between 3 minutes and 30 days. The shorter of this and the project's own setting applies, and the project's " +
+		"setting is used when this is not set.",
+}
+
+var docsMCPResource = map[string]string{
+	"project_id": "The ID of the Descope project this MCP resource belongs to. Changing this value will require the " +
+		"resource to be deleted and recreated.",
+	"deletion_protection": "Protects the MCP resource from being accidentally destroyed or replaced. Destroying or " +
+		"replacing an MCP resource also deletes the clients that registered against it and the resource " +
+		"policies that refer to it, so MCP resources are protected by default. To allow the resource to " +
+		"be destroyed or replaced, for example in ephemeral test environments, set this attribute to " +
+		"`false` and apply the change first.",
+	"name":        "A name for the MCP resource.",
+	"description": "A description for the MCP resource.",
+	"uris": "The URIs that identify the resource, which clients request as the audience of their access tokens. At least " +
+		"one is required, and each must be unique in the project. The scheme and host are case insensitive and a " +
+		"trailing slash is ignored, so two URIs that differ only in those are the same audience and are rejected.",
+	"permissions_scopes": "A list of permission scopes that clients can request for the resource. Permission scopes provide a client " +
+		"with the ability to act on behalf of a user based on their roles and permissions.",
+	"connections_scopes": "A list of connection scopes that clients can request for the resource. Connection scopes provide a client " +
+		"with the ability to access external tokens based on the mapped scopes.",
+	"translation": "Translates the descriptions of the resource's scopes that users see on the consent screen. Scope names are " +
+		"never translated. Translation is off when this attribute is not set.",
+	"rar_schemas": "The authorization details types that clients can request for the resource with Rich Authorization Requests " +
+		"(RFC 9396). Every URI of the resource must be an absolute URL when any are set.",
+	"issuer_type": "Which issuer signs the access tokens for the resource and registers its clients. With `mcpServer` the " +
+		"resource has an issuer of its own, and its clients are registered with the settings of this resource. With " +
+		"`project` it uses the project's issuer, and its clients are registered with the project's settings unless " +
+		"`override_project_settings` is set.",
+	"override_project_settings": "Whether a resource whose `issuer_type` is `project` uses its own `cimd`, template and client settings " +
+		"instead of the project's. Clients still register through the project's dynamic registration settings, and " +
+		"`cimd` can only narrow the domains the project allows. Has no effect when `issuer_type` is `mcpServer`.",
+	"dynamic_registration": "Lets clients register themselves against the resource with Dynamic Client Registration (RFC 7591). " +
+		"Dynamic registration is off when this attribute is not set. It cannot be set when `issuer_type` is " +
+		"`project`, as clients then register through the project's own dynamic registration settings.",
+	"cimd": "Lets clients identify themselves to the resource with a Client ID Metadata Document, a URL that serves " +
+		"the client's metadata. This is off when the attribute is not set. When `issuer_type` is `project` it can " +
+		"only be set together with `override_project_settings`, as the project's own settings are used otherwise.",
+	"use_template": "Whether clients that register against the resource get their settings from the dynamic registration " +
+		"template set in `template_id`, instead of from the attributes of this resource.",
+	"template_id": "The ID of the dynamic registration template to use. Required when `use_template` is `true`.",
+	"login_page_url": "The URL of the page where users log in and consent when a client requests access to the resource. Must " +
+		"be an absolute URL. Required when `dynamic_registration` or `cimd` is set, unless `use_template` is `true` " +
+		"or `issuer_type` is `project`.",
+	"skip_consent_screen": "Whether users are not shown the consent screen when a client requests access to the resource.",
+	"force_add_all_authorization_info": "When enabled, all of the user's tenants, roles, and permissions will always be included in the tokens issued " +
+		"to the resource's clients.",
+	"tags": "A set of tags to give to the clients that register against the resource. The `gateway` tag is reserved " +
+		"for resources managed by an agent gateway and cannot be used.",
+	"fallback_client_logo": "A logo to show for clients that register against the resource without one of their own, as a data URI.",
+	"session_settings": "Overrides the project's session settings for the clients that register against the resource, and for " +
+		"access keys that are bound to it. The project's settings are used when this attribute is not set.",
+}
+
+var docsResourceRARSchema = map[string]string{
+	"type":   "The `type` value of the authorization details that this schema describes.",
+	"schema": "A JSON Schema, as a JSON string, of the fields that authorization details of this type carry.",
+}
+
+var docsResourceScope = map[string]string{
+	"name": "A name for the scope, which is the value clients request. It can only contain printable ASCII characters, " +
+		"without spaces, double quotes or backslashes.",
+	"description": "A description for the scope, shown to users on the consent screen.",
+	"optional": "Whether this scope is optional. When `false`, the scope is mandatory and must be granted during " +
+		"authorization. When `true`, the user may choose to withhold it.",
+	"values": "What the scope maps to. For a permission scope, the IDs of the roles and permissions that the scope grants, " +
+		"such as `descope_role.viewer.id` or `descope_permission.read_orders.id`. For a connection scope, values of " +
+		"the form `<outbound app id>:<scope>`, or `<outbound app id>:*` for every scope of an API key connection.",
+}
+
+var docsResourceTranslation = map[string]string{
+	"connector_id":     "The ID of the translation connector to translate with.",
+	"source_language":  "The language that the scope descriptions are written in, as a language code such as `en`.",
+	"target_languages": "The languages to translate to, as language codes. At least one is required.",
+}
+
 var docsRole = map[string]string{
 	"project_id": "The ID of the project that this role belongs to. Changing this value will require the resource " +
 		"to be deleted and recreated.",

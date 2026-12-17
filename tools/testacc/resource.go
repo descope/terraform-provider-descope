@@ -50,6 +50,18 @@ func OutboundApp(t *testing.T) *Resource {
 	return newResource(t, "outbound_app")
 }
 
+func APIResource(t *testing.T) *Resource {
+	r := newResource(t, "api_resource")
+	r.Defaults = []string{"deletion_protection = false"}
+	return r
+}
+
+func MCPResource(t *testing.T) *Resource {
+	r := newResource(t, "mcp_resource")
+	r.Defaults = []string{"deletion_protection = false"}
+	return r
+}
+
 func Engine(t *testing.T) *Resource {
 	return newResource(t, "engine")
 }
