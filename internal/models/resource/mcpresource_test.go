@@ -430,6 +430,17 @@ func TestMCPResourceConfigErrors(t *testing.T) {
 				issuer_type = "mcpServer"
 				uris = ["https://mcp.example.com"]
 				session_settings = {
+					inactivity_time = "5 minutes"
+				}
+			`),
+			ExpectError: regexp.MustCompile(`inactivity_time`),
+		},
+		resource.TestStep{
+			Config: r.Config(`
+				project_id = "` + projectID + `"
+				issuer_type = "mcpServer"
+				uris = ["https://mcp.example.com"]
+				session_settings = {
 					session_token_expiration = "2 hours"
 					refresh_token_expiration = "1 hour"
 				}

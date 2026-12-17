@@ -16,7 +16,7 @@ var ResourceClientSessionSettingsAttributes = map[string]schema.Attribute{
 	"user_template_id":             stringattr.Default(""),
 	"key_template_id":              stringattr.Default(""),
 	"enable_inactivity":            boolattr.Default(false),
-	"inactivity_time":              durationattr.Default("12 minutes"),
+	"inactivity_time":              durationattr.Default("12 minutes", durationattr.MinimumValue("10 minutes")),
 }
 
 var ResourceClientSessionSettingsValidator = objattr.NewValidator[ResourceClientSessionSettingsModel]("must have a valid configuration")
