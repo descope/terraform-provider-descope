@@ -1,10 +1,17 @@
 package testacc
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"regexp"
 	"strings"
+	"sync"
+
+	"github.com/descope/terraform-provider-descope/internal/provider"
+	fwresource "github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
 var AttributeIsSet = struct{ int }{1}
@@ -57,3 +64,63 @@ func convertJSON(s string) (string, error) {
 	}
 	return string(b), nil
 }
+
+func isNumberOrBool(resourceType, key string) bool {
+	attr := schemaAttribute(resourceType, key)
+	return attr != nil && hasNumberOrBoolType(attr)
+}
+
+func isServerSetNumberOrBool(resourceType, key string) bool {
+	attr := schemaAttribute(resourceType, key)
+	return attr != nil && hasNumberOrBoolType(attr) && attr.IsComputed() && !attr.IsOptional() && !attr.IsRequired()
+}
+
+func hasNumberOrBoolType(attr schema.Attribute) bool {
+	t := attr.GetType().TerraformType(context.Background())
+	return t.Is(tftypes.Number) || t.Is(tftypes.Bool)
+}
+
+func schemaAttribute(resourceType, key string) schema.Attribute {
+	attrs := resourceSchemas()["descope_"+resourceType]
+	var attr schema.Attribute
+	element := false
+	for part := range strings.SplitSeq(key, ".") {
+		if attrs == nil || part == "#" || part == "%" {
+			return nil
+		}
+		if element {
+			element = false
+			continue
+		}
+		if attr = attrs[part]; attr == nil {
+			return nil
+		}
+		switch a := attr.(type) {
+		case schema.SingleNestedAttribute:
+			attrs = a.Attributes
+		case schema.ListNestedAttribute:
+			attrs, element = a.NestedObject.Attributes, true
+		case schema.SetNestedAttribute:
+			attrs, element = a.NestedObject.Attributes, true
+		case schema.MapNestedAttribute:
+			attrs, element = a.NestedObject.Attributes, true
+		default:
+			attrs = nil
+		}
+	}
+	return attr
+}
+
+var resourceSchemas = sync.OnceValue(func() map[string]map[string]schema.Attribute {
+	ctx := context.Background()
+	schemas := map[string]map[string]schema.Attribute{}
+	for _, newResource := range provider.NewDescopeProvider("test")().Resources(ctx) {
+		res := newResource()
+		metadata := fwresource.MetadataResponse{}
+		res.Metadata(ctx, fwresource.MetadataRequest{ProviderTypeName: "descope"}, &metadata)
+		response := fwresource.SchemaResponse{}
+		res.Schema(ctx, fwresource.SchemaRequest{}, &response)
+		schemas[metadata.TypeName] = response.Schema.Attributes
+	}
+	return schemas
+})
