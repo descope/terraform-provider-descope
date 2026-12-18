@@ -2570,6 +2570,16 @@ var docsMagicLinkSettings = map[string]string{
 		"its `method` set to `magiclink`. An empty value (the default) selects the built-in System template.",
 }
 
+var docsNOTPSettings = map[string]string{
+	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
+		"to be deleted and recreated.",
+	"disabled": "Setting this to `true` will disallow using NOTP (WhatsApp) authentication directly via API and SDK " +
+		"calls. Note that this does not affect authentication flows that are configured to use NOTP.",
+	"expiration_time":                "How long the NOTP request remains valid before it expires.",
+	"whatsapp_connector_id":          "The ID of a WhatsApp chatbot connector to use for sending messages. An empty value (the default) selects the built-in Descope delivery service.",
+	"whatsapp_fallback_connector_id": "The ID of a WhatsApp chatbot connector to retry with when sending through the primary one fails, or `Descope` to retry with the built-in Descope delivery service. An empty value (the default) means none.",
+}
+
 var docsOAuthSettings = map[string]string{
 	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
 		"to be deleted and recreated.",
@@ -2711,6 +2721,15 @@ var docsProjectSettings = map[string]string{
 		"stored secret, set it to an empty string to clear it.",
 }
 
+var docsPushSettings = map[string]string{
+	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
+		"to be deleted and recreated.",
+	"disabled": "Setting this to `true` will disallow using push authentication directly via API and SDK calls. Note " +
+		"that this does not affect authentication flows that are configured to use push authentication.",
+	"apple_connector_id":   "The ID of an APN connector to use for sending push notifications to iOS devices. An empty value (the default) means none.",
+	"android_connector_id": "The ID of an FCM connector to use for sending push notifications to Android devices. An empty value (the default) means none.",
+}
+
 var docsSettingsSessionSettings = map[string]string{
 	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
 		"to be deleted and recreated.",
@@ -2763,7 +2782,12 @@ var docsSSOSettings = map[string]string{
 		"to be deleted and recreated.",
 	"disabled": "Setting this to `true` will disallow using SSO authentication directly via API and SDK calls. " +
 		"Note that this does not affect authentication flows that are configured to use SSO.",
-	"merge_users": "Whether to convert an existing user to an SSO-only user after a successful SSO login. When enabled, an existing member of this tenant that matches the SSO identity has their login ID replaced with the SSO login ID, instead of a separate user being created.",
+	"merge_users": "Whether to convert an existing user to an SSO-only user after a successful SSO login. When enabled, an existing member of this tenant that matches the SSO identity has their login ID replaced with the SSO login ID, instead of a separate user being created. Set `merge_users_keep_login_ids` to add the SSO login ID and keep the user's existing login IDs instead.",
+	"merge_users_keep_login_ids": "When enabled together with `merge_users`, an existing user linked to SSO keeps their existing login IDs and the SSO " +
+		"login ID is added to them, instead of replacing them and making the user SSO-only. Each tenant's `enforce_sso` and its " +
+		"exclusions then decide who must use SSO: while `enforce_sso` is off, linked users can still log in without SSO, for " +
+		"example with a password, which bypasses offboarding and MFA in the identity provider. Applies only to users linked after " +
+		"it is enabled. Requires `merge_users`.",
 	"redirect_url": "The URL the end user is redirected to after a successful authentication. If one is specified " +
 		"in tenant level settings or SDK/API call, they will override this value.",
 	"allow_duplicate_domains":               "Whether to allow duplicate SSO domains across tenants.",
