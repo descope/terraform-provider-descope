@@ -158,9 +158,13 @@ var attributeValueOverrides = map[string]string{
 	"descope_auth_access_rule.expire_time":      `0|2000000000`,
 	"descope_auth_access_policy.default_action": `"allow"|"block"`,
 	"descope_auth_access_policy.rule_ids":       `[descope_auth_access_rule.cov_auth_access_rule.id]`,
-	"descope_wellknown_settings.hidden_fields":  `["end_session_endpoint"]|["userinfo_endpoint", "revocation_endpoint"]`,
-	"descope_inbound_app_attribute.type":        `"string"`,
-	"descope_inbound_app.custom_attributes":     `jsonencode({ (descope_inbound_app_attribute.cov_inbound_app_attribute.id) = "cov 0" })|jsonencode({ (descope_inbound_app_attribute.cov_inbound_app_attribute.id) = "cov 1" })`,
+
+	"descope_api_resource.user_access":         `""|"allow"`,
+	"descope_api_resource.client_access":       `""|"allow"`,
+	"descope_api_resource.uri":                 `"https://api-resource.example.com"`,
+	"descope_wellknown_settings.hidden_fields": `["end_session_endpoint"]|["userinfo_endpoint", "revocation_endpoint"]`,
+	"descope_inbound_app_attribute.type":       `"string"`,
+	"descope_inbound_app.custom_attributes":    `jsonencode({ (descope_inbound_app_attribute.cov_inbound_app_attribute.id) = "cov 0" })|jsonencode({ (descope_inbound_app_attribute.cov_inbound_app_attribute.id) = "cov 1" })`,
 }
 
 var nestedValueOverrides = map[string]string{
