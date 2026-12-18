@@ -56,6 +56,17 @@ authentication methods.
 
 
 
+apply_approved_domains_on_flow_execution
+----------------------------------------
+
+- Type: `bool`
+
+When enabled, the `approved_domains` list is also enforced when flows are executed, so a flow
+that runs from a page whose domain is not in the list is rejected. This has no effect while
+`approved_domains` is empty.
+
+
+
 default_no_sso_apps
 -------------------
 

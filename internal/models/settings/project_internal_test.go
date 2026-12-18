@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/descope/terraform-provider-descope/internal/attrs/boolattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/stringattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/strsetattr"
 	"github.com/descope/terraform-provider-descope/internal/helpers"
@@ -36,4 +37,27 @@ func TestProjectSettingsAppsCustomDomain(t *testing.T) {
 	m = &ProjectSettingsModel{AppsCustomDomain: stringattr.Value("https://apps.acme.com")}
 	m.Validate(h)
 	assert.True(t, diags.HasError())
+}
+
+func TestProjectSettingsApplyApprovedDomainsOnFlowExecution(t *testing.T) {
+	var diags diag.Diagnostics
+	h := helpers.NewHandler(context.Background(), &diags)
+
+	m := &ProjectSettingsModel{ApplyApprovedDomainsOnFlowExecution: boolattr.Value(true), ApprovedDomains: strsetattr.Value([]string{})}
+	assert.Equal(t, true, m.Values(h)["applyTrustedDomainsOnFlows"])
+
+	m.ApplyApprovedDomainsOnFlowExecution = boolattr.Value(false)
+	data := m.Values(h)
+	assert.Contains(t, data, "applyTrustedDomainsOnFlows")
+	assert.Equal(t, false, data["applyTrustedDomainsOnFlows"])
+
+	m = &ProjectSettingsModel{}
+	m.SetValues(h, map[string]any{"applyTrustedDomainsOnFlows": true})
+	assert.True(t, m.ApplyApprovedDomainsOnFlowExecution.ValueBool())
+
+	m = &ProjectSettingsModel{}
+	m.SetValues(h, map[string]any{})
+	assert.False(t, m.ApplyApprovedDomainsOnFlowExecution.IsNull())
+	assert.False(t, m.ApplyApprovedDomainsOnFlowExecution.ValueBool())
+	assert.False(t, diags.HasError())
 }

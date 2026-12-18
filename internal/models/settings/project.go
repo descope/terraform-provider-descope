@@ -22,40 +22,42 @@ var ProjectSettingsSchema = schema.Schema{
 }
 
 var ProjectSettingsAttributes = map[string]schema.Attribute{
-	"id":                                  stringattr.Identifier(),
-	"project_id":                          stringattr.Required(stringplanmodifier.RequiresReplace()),
-	"app_url":                             stringattr.Default("", stringattr.URLValidator),
-	"custom_domain":                       stringattr.Default(""),
-	"apps_custom_domain":                  stringattr.Default(""),
-	"approved_domains":                    strsetattr.Default(strsetattr.CommaSeparatedValidator),
-	"default_no_sso_apps":                 boolattr.Default(false),
-	"tenant_user_isolation":               boolattr.Default(false),
-	"allow_auth_hosting_iframe_embedding": boolattr.Default(false),
-	"disable_auth_hosting":                boolattr.Default(false),
-	"test_users_loginid_regexp":           stringattr.Default(""),
-	"test_users_static_otp":               stringattr.Default("", stringattr.OTPValidator),
-	"test_users_verifier_regexp":          stringattr.Default(""),
-	"trusted_proxy_secret":                stringattr.SecretOptional(trustedProxySecretValidator),
+	"id":                 stringattr.Identifier(),
+	"project_id":         stringattr.Required(stringplanmodifier.RequiresReplace()),
+	"app_url":            stringattr.Default("", stringattr.URLValidator),
+	"custom_domain":      stringattr.Default(""),
+	"apps_custom_domain": stringattr.Default(""),
+	"approved_domains":   strsetattr.Default(strsetattr.CommaSeparatedValidator),
+	"apply_approved_domains_on_flow_execution": boolattr.Default(false),
+	"default_no_sso_apps":                      boolattr.Default(false),
+	"tenant_user_isolation":                    boolattr.Default(false),
+	"allow_auth_hosting_iframe_embedding":      boolattr.Default(false),
+	"disable_auth_hosting":                     boolattr.Default(false),
+	"test_users_loginid_regexp":                stringattr.Default(""),
+	"test_users_static_otp":                    stringattr.Default("", stringattr.OTPValidator),
+	"test_users_verifier_regexp":               stringattr.Default(""),
+	"trusted_proxy_secret":                     stringattr.SecretOptional(trustedProxySecretValidator),
 }
 
 // an empty string clears the secret, otherwise the backend requires 64 to 256 visible ASCII characters
 var trustedProxySecretValidator = stringvalidator.RegexMatches(regexp.MustCompile(`^([\x21-\x7e]{64,256})?$`), "must be 64 to 256 visible ASCII characters with no spaces, or empty to clear it")
 
 type ProjectSettingsModel struct {
-	ID                              stringattr.Type `tfsdk:"id"`
-	ProjectID                       stringattr.Type `tfsdk:"project_id"`
-	AppURL                          stringattr.Type `tfsdk:"app_url"`
-	CustomDomain                    stringattr.Type `tfsdk:"custom_domain"`
-	AppsCustomDomain                stringattr.Type `tfsdk:"apps_custom_domain"`
-	ApprovedDomains                 strsetattr.Type `tfsdk:"approved_domains"`
-	DefaultNoSSOApps                boolattr.Type   `tfsdk:"default_no_sso_apps"`
-	TenantUserIsolation             boolattr.Type   `tfsdk:"tenant_user_isolation"`
-	AllowAuthHostingIframeEmbedding boolattr.Type   `tfsdk:"allow_auth_hosting_iframe_embedding"`
-	DisableAuthHosting              boolattr.Type   `tfsdk:"disable_auth_hosting"`
-	TestUsersLoginIDRegExp          stringattr.Type `tfsdk:"test_users_loginid_regexp"`
-	TestUsersStaticOTP              stringattr.Type `tfsdk:"test_users_static_otp"`
-	TestUsersVerifierRegExp         stringattr.Type `tfsdk:"test_users_verifier_regexp"`
-	TrustedProxySecret              stringattr.Type `tfsdk:"trusted_proxy_secret"`
+	ID                                  stringattr.Type `tfsdk:"id"`
+	ProjectID                           stringattr.Type `tfsdk:"project_id"`
+	AppURL                              stringattr.Type `tfsdk:"app_url"`
+	CustomDomain                        stringattr.Type `tfsdk:"custom_domain"`
+	AppsCustomDomain                    stringattr.Type `tfsdk:"apps_custom_domain"`
+	ApprovedDomains                     strsetattr.Type `tfsdk:"approved_domains"`
+	ApplyApprovedDomainsOnFlowExecution boolattr.Type   `tfsdk:"apply_approved_domains_on_flow_execution"`
+	DefaultNoSSOApps                    boolattr.Type   `tfsdk:"default_no_sso_apps"`
+	TenantUserIsolation                 boolattr.Type   `tfsdk:"tenant_user_isolation"`
+	AllowAuthHostingIframeEmbedding     boolattr.Type   `tfsdk:"allow_auth_hosting_iframe_embedding"`
+	DisableAuthHosting                  boolattr.Type   `tfsdk:"disable_auth_hosting"`
+	TestUsersLoginIDRegExp              stringattr.Type `tfsdk:"test_users_loginid_regexp"`
+	TestUsersStaticOTP                  stringattr.Type `tfsdk:"test_users_static_otp"`
+	TestUsersVerifierRegExp             stringattr.Type `tfsdk:"test_users_verifier_regexp"`
+	TrustedProxySecret                  stringattr.Type `tfsdk:"trusted_proxy_secret"`
 }
 
 func (m *ProjectSettingsModel) Values(h *helpers.Handler) map[string]any {
@@ -64,6 +66,7 @@ func (m *ProjectSettingsModel) Values(h *helpers.Handler) map[string]any {
 	stringattr.Get(m.CustomDomain, data, "customDomain")
 	stringattr.Get(m.AppsCustomDomain, data, "appsCustomDomain")
 	strsetattr.GetCommaSeparated(m.ApprovedDomains, data, "trustedDomains", h)
+	boolattr.Get(m.ApplyApprovedDomainsOnFlowExecution, data, "applyTrustedDomainsOnFlows")
 	boolattr.Get(m.DefaultNoSSOApps, data, "defaultNoSSOApps")
 	boolattr.Get(m.TenantUserIsolation, data, "tenantUserIsolation")
 	boolattr.Get(m.AllowAuthHostingIframeEmbedding, data, "allowAuthHostingIframeEmbedding")
@@ -81,6 +84,7 @@ func (m *ProjectSettingsModel) SetValues(h *helpers.Handler, data map[string]any
 	stringattr.Set(&m.CustomDomain, data, "customDomain")
 	stringattr.SetDefault(&m.AppsCustomDomain, data, "appsCustomDomain", "")
 	strsetattr.SetCommaSeparated(&m.ApprovedDomains, data, "trustedDomains", h)
+	boolattr.SetDefault(&m.ApplyApprovedDomainsOnFlowExecution, data, "applyTrustedDomainsOnFlows", false)
 	boolattr.Set(&m.DefaultNoSSOApps, data, "defaultNoSSOApps")
 	boolattr.Set(&m.TenantUserIsolation, data, "tenantUserIsolation")
 	boolattr.Set(&m.AllowAuthHostingIframeEmbedding, data, "allowAuthHostingIframeEmbedding")
