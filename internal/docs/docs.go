@@ -2103,6 +2103,14 @@ var docsClientAssertion = map[string]string{
 		"supported asymmetric algorithm.",
 }
 
+var docsIDJAGTargetClient = map[string]string{
+	"target_client_id": "The client ID the target authorization server knows this app by. Can be left empty for an entry that only " +
+		"sets `continuation`.",
+	"continuation": "Whether this app can continue a user's identity chain for the resource in this entry's key: it can present " +
+		"an identity continuation assertion for a hop issued for that resource and receive an ID-JAG for its next hop. " +
+		"Set it on an app that represents a gateway you run, keyed by the gateway's own resource URI.",
+}
+
 var docsInboundApp = map[string]string{
 	"project_id": "The ID of the Descope project this inbound app belongs to. Changing this value will require the " +
 		"resource to be deleted and recreated.",
@@ -2127,6 +2135,9 @@ var docsInboundApp = map[string]string{
 		"app, and can add claims to the token, remove claims from it, or reject the request. Available only when " +
 		"enabled for the project by Descope, and saving a hook otherwise fails. When omitted, the current setting " +
 		"is kept. To remove the hook, set `flow_id` to an empty string and leave the other fields unset.",
+	"id_jag_target_clients": "Cross-App Access (ID-JAG) settings for this app, keyed by the resource URI of each target resource. Each " +
+		"entry sets the client ID the target authorization server knows this app by, and whether the app may continue " +
+		"a user's identity chain for that resource. Removing the attribute clears all entries.",
 	"audience_whitelist": "A set of allowed custom `aud` claim values that the inbound app can request via the `resource` " +
 		"parameter, per RFC 8707.",
 	"force_add_all_authorization_info": "When enabled, all of the user's tenants, roles, and permissions will always be included in issued tokens.",

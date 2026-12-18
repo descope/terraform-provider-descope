@@ -123,6 +123,17 @@ is kept. To remove the hook, set `flow_id` to an empty string and leave the othe
 
 
 
+id_jag_target_clients
+---------------------
+
+- Type: `map` of `inboundapp.IDJAGTargetClient`
+
+Cross-App Access (ID-JAG) settings for this app, keyed by the resource URI of each target resource. Each
+entry sets the client ID the target authorization server knows this app by, and whether the app may continue
+a user's identity chain for that resource. Removing the attribute clears all entries.
+
+
+
 audience_whitelist
 ------------------
 
