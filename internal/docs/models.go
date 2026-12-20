@@ -101,6 +101,7 @@ func InjectModels() {
 	inject(connectors.ForterConnectorAttributes, docsForterConnector)
 	inject(connectors.GenericEmailGatewayConnectorAttributes, docsGenericEmailGatewayConnector)
 	inject(connectors.GenericSMSGatewayConnectorAttributes, docsGenericSMSGatewayConnector)
+	inject(connectors.GenericVoiceGatewayConnectorAttributes, docsGenericVoiceGatewayConnector)
 	inject(connectors.GoogleCloudLoggingConnectorAttributes, docsGoogleCloudLoggingConnector)
 	inject(connectors.GoogleCloudTranslationConnectorAttributes, docsGoogleCloudTranslationConnector)
 	inject(connectors.GoogleMapsPlacesConnectorAttributes, docsGoogleMapsPlacesConnector)

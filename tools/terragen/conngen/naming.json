@@ -140,6 +140,11 @@
       "file": "genericsmsgateway",
       "struct": "GenericSMSGateway"
     },
+    "generic-voice-gateway": {
+      "attribute": "generic_voice_gateway",
+      "file": "genericvoicegateway",
+      "struct": "GenericVoiceGateway"
+    },
     "google-cloud-translation": {
       "attribute": "google_cloud_translation",
       "file": "googlecloudtranslation",
