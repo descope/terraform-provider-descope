@@ -38,7 +38,7 @@ func resourceOps(kind string) operations {
 		if err := checkEntityType(entity, "type", kind, "resource", id); err != nil {
 			return nil, err
 		}
-		return entity, checkResourceManageable(entity, id)
+		return entity, checkResourceManageable(entity, kind, id)
 	}
 
 	update := func(ctx context.Context, c *infra.Client, projectID, id string, data map[string]any) (map[string]any, error) {
@@ -78,8 +78,11 @@ func resourceOps(kind string) operations {
 	}
 }
 
-func checkResourceManageable(entity map[string]any, id string) error {
+func checkResourceManageable(entity map[string]any, kind, id string) error {
 	settings, _ := entity["dynamicRegistrationSettings"].(map[string]any)
+	if kind == "api" && settings != nil {
+		return fmt.Errorf("the resource with id %s cannot be managed because it is an api resource with mcp server settings, which only mcp resources support", id)
+	}
 	if tags, _ := settings["tags"].([]any); slices.Contains(tags, any("gateway")) {
 		return fmt.Errorf("the resource with id %s cannot be managed because it belongs to an agent gateway, which keeps it in sync with its routes", id)
 	}

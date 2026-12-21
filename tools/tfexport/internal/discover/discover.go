@@ -78,6 +78,10 @@ func resourceInstances(entities []map[string]any) (instances []Instance, warning
 			warnings = append(warnings, warn.Lost("Skipped %s %s %q: its %s access is %q, and only resources that allow all users and clients are supported", resource, id, name, subject, access))
 			continue
 		}
+		if settings, _ := entity["dynamicRegistrationSettings"].(map[string]any); entity["type"] == "api" && settings != nil {
+			warnings = append(warnings, warn.Lost("Skipped %s %s %q: it has mcp server settings, which only mcp resources support", resource, id, name))
+			continue
+		}
 		instances = append(instances, Instance{Resource: resource, ID: id, Name: name})
 	}
 	return instances, warnings

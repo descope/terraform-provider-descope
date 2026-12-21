@@ -12,12 +12,14 @@ func TestCheckResourceManageable(t *testing.T) {
 	tagged := func(tags ...any) map[string]any {
 		return map[string]any{"dynamicRegistrationSettings": map[string]any{"tags": tags}}
 	}
-	require.NoError(t, checkResourceManageable(map[string]any{}, "R1"))
-	require.NoError(t, checkResourceManageable(map[string]any{"userAccess": "allow", "clientAccess": ""}, "R1"))
-	require.NoError(t, checkResourceManageable(tagged("internal"), "R1"))
-	require.ErrorContains(t, checkResourceManageable(map[string]any{"userAccess": "deny"}, "R1"), `the resource with id R1 cannot be managed because its user access is "deny"`)
-	require.ErrorContains(t, checkResourceManageable(map[string]any{"clientAccess": "allowViaPolicy"}, "R1"), `its client access is "allowViaPolicy"`)
-	require.ErrorContains(t, checkResourceManageable(tagged("internal", "gateway"), "R1"), "the resource with id R1 cannot be managed because it belongs to an agent gateway")
+	require.NoError(t, checkResourceManageable(map[string]any{}, "mcp", "R1"))
+	require.NoError(t, checkResourceManageable(map[string]any{"userAccess": "allow", "clientAccess": ""}, "api", "R1"))
+	require.NoError(t, checkResourceManageable(tagged("internal"), "mcp", "R1"))
+	require.NoError(t, checkResourceManageable(map[string]any{"dynamicRegistrationSettings": nil}, "api", "R1"))
+	require.ErrorContains(t, checkResourceManageable(map[string]any{"userAccess": "deny"}, "api", "R1"), `the resource with id R1 cannot be managed because its user access is "deny"`)
+	require.ErrorContains(t, checkResourceManageable(map[string]any{"clientAccess": "allowViaPolicy"}, "mcp", "R1"), `its client access is "allowViaPolicy"`)
+	require.ErrorContains(t, checkResourceManageable(tagged("internal", "gateway"), "mcp", "R1"), "the resource with id R1 cannot be managed because it belongs to an agent gateway")
+	require.ErrorContains(t, checkResourceManageable(tagged("internal"), "api", "R1"), "the resource with id R1 cannot be managed because it is an api resource with mcp server settings")
 }
 
 func TestResourceUpdateError(t *testing.T) {

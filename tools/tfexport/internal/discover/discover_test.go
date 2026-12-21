@@ -16,15 +16,19 @@ func TestResourceInstances(t *testing.T) {
 		{"id": "R4", "name": "policy mcp", "type": "mcp", "userAccess": "", "clientAccess": "allowViaPolicy"},
 		{"id": "R5", "name": "gateway mcp", "type": "mcp", "userAccess": "deny", "dynamicRegistrationSettings": gateway},
 		{"id": "R6", "name": "other", "type": "unknown"},
+		{"id": "R7", "name": "plain api", "type": "api", "dynamicRegistrationSettings": nil},
+		{"id": "R8", "name": "odd api", "type": "api", "dynamicRegistrationSettings": map[string]any{"tags": []any{"internal"}}},
 	})
 	assert.Equal(t, []Instance{
 		{Resource: "descope_api_resource", ID: "R1", Name: "open api"},
 		{Resource: "descope_mcp_resource", ID: "R2", Name: "old mcp"},
+		{Resource: "descope_api_resource", ID: "R7", Name: "plain api"},
 	}, instances)
-	require.Len(t, warnings, 2)
+	require.Len(t, warnings, 3)
 	for _, w := range warnings {
 		assert.True(t, w.Lossy)
 	}
 	assert.Equal(t, `Skipped descope_api_resource R3 "denied api": its user access is "deny", and only resources that allow all users and clients are supported`, warnings[0].Text)
 	assert.Equal(t, `Skipped descope_mcp_resource R4 "policy mcp": its client access is "allowViaPolicy", and only resources that allow all users and clients are supported`, warnings[1].Text)
+	assert.Equal(t, `Skipped descope_api_resource R8 "odd api": it has mcp server settings, which only mcp resources support`, warnings[2].Text)
 }
