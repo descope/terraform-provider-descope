@@ -2687,8 +2687,8 @@ var docsProjectSettings = map[string]string{
 	"approved_domains": "List of approved domains that are allowed for redirect and verification URLs for different " +
 		"authentication methods.",
 	"apply_approved_domains_on_flow_execution": "When enabled, the `approved_domains` list is also enforced when flows are executed, so a flow " +
-		"that runs from a page whose domain is not in the list is rejected. This has no effect while " +
-		"`approved_domains` is empty.",
+		"that runs from a page whose domain is not in the list is rejected. Requires `approved_domains` " +
+		"to be set.",
 	"default_no_sso_apps": "Whether new users should not be given access to any federated applications by default.",
 	"tenant_user_isolation": "Isolate users per tenant so the same login ID is treated as a separate identity in each tenant, " +
 		"with independent credentials and MFA state.",

@@ -60,6 +60,14 @@ func TestProjectSettings(t *testing.T) {
 			`),
 			ExpectError: regexp.MustCompile(`configured custom domains`),
 		},
+		// approved domains can only be applied on flow execution when there are any
+		resource.TestStep{
+			Config: m.Block(`
+				project_id = "` + projectID + `"
+				apply_approved_domains_on_flow_execution = true
+			`),
+			ExpectError: regexp.MustCompile(`requires the\s+approved_domains attribute`),
+		},
 		// trusted proxy secret must be long enough
 		resource.TestStep{
 			Config: m.Block(`

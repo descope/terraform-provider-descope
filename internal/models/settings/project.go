@@ -99,6 +99,10 @@ func (m *ProjectSettingsModel) SetValues(h *helpers.Handler, data map[string]any
 }
 
 func (m *ProjectSettingsModel) Validate(h *helpers.Handler) {
+	if !helpers.HasUnknownValues(m.ApplyApprovedDomainsOnFlowExecution, m.ApprovedDomains) && m.ApplyApprovedDomainsOnFlowExecution.ValueBool() && len(m.ApprovedDomains.Elements()) == 0 {
+		h.Missing("The apply_approved_domains_on_flow_execution attribute requires the approved_domains attribute to be set")
+	}
+
 	if helpers.HasUnknownValues(m.AppURL, m.CustomDomain, m.AppsCustomDomain, m.TestUsersStaticOTP, m.TestUsersVerifierRegExp) {
 		return
 	}
