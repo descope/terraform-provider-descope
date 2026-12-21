@@ -2972,7 +2972,7 @@ var docsSSOSuite = map[string]string{
 	"hide_saml":           "Setting this to `true` will hide the SAML configuration option.",
 	"hide_oidc":           "Setting this to `true` will hide the OIDC configuration option.",
 	"force_domain_verification": "Setting this to `true` will allow only verified domains to be used. The management API also rejects tenant SSO " +
-		"domains and self-provisioning domains newly added to a tenant that the tenant did not verify with a DNS TXT record. " +
+		"domains newly added to a tenant that the tenant did not verify with a DNS TXT record. " +
 		"Domains a tenant already has keep working.",
 	"support_email":     "Email address shown to end-users in the SSO Suite UI as a support contact.",
 	"show_help_contact": "Whether to display the help/support contact link in the SSO Suite UI.",

@@ -318,7 +318,7 @@ force_domain_verification
 - Type: `bool`
 
 Setting this to `true` will allow only verified domains to be used. The management API also rejects tenant SSO
-domains and self-provisioning domains newly added to a tenant that the tenant did not verify with a DNS TXT record.
+domains newly added to a tenant that the tenant did not verify with a DNS TXT record.
 Domains a tenant already has keep working.
 
 

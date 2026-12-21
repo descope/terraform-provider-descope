@@ -62,7 +62,7 @@ Optional:
 
 Optional:
 
-- `force_domain_verification` (Boolean) Setting this to `true` will allow only verified domains to be used. The management API also rejects tenant SSO domains and self-provisioning domains newly added to a tenant that the tenant did not verify with a DNS TXT record. Domains a tenant already has keep working.
+- `force_domain_verification` (Boolean) Setting this to `true` will allow only verified domains to be used. The management API also rejects tenant SSO domains newly added to a tenant that the tenant did not verify with a DNS TXT record. Domains a tenant already has keep working.
 - `hide_audit` (Boolean) Setting this to `true` will hide the audit log of SSO and SCIM events in the SSO Suite interface.
 - `hide_domains` (Boolean) Setting this to `true` will hide the domains configuration section in the SSO Suite interface.
 - `hide_fga_mapping` (Boolean) Setting this to `true` will hide the FGA mapping configuration section in the SSO Suite interface.
