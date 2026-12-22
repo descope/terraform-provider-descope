@@ -45,6 +45,8 @@ func TestSSOSettings(t *testing.T) {
 				allow_merge_users_with_multiple_tenants = true
 				ignore_invalid_idp_phones = true
 				merge_users_keep_login_ids = true
+				block_if_email_domain_mismatch = true
+				link_users_across_tenants = true
 				mandatory_user_attributes = [
 					{
 						id = "email"
@@ -58,6 +60,7 @@ func TestSSOSettings(t *testing.T) {
 					hide_scim = true
 					hide_role_mapping = true
 					hide_fga_mapping = true
+					force_domain_verification = true
 					show_xaa = true
 					hide_audit = true
 					support_email = "help@example.com"
@@ -67,29 +70,32 @@ func TestSSOSettings(t *testing.T) {
 				}
 			`),
 			Check: m.Check(map[string]any{
-				"merge_users":                             true,
-				"redirect_url":                            "https://example.com/sso",
-				"allow_duplicate_domains":                 true,
-				"groups_priority":                         true,
-				"require_sso_domains":                     true,
-				"require_groups_attribute_name":           true,
-				"allow_merge_users_with_multiple_tenants": true,
-				"ignore_invalid_idp_phones":               true,
-				"merge_users_keep_login_ids":              true,
-				"mandatory_user_attributes.#":             "2",
-				"mandatory_user_attributes.0.id":          "email",
-				"mandatory_user_attributes.0.custom":      false,
-				"mandatory_user_attributes.1.id":          "department",
-				"mandatory_user_attributes.1.custom":      true,
-				"sso_suite_settings.hide_scim":            true,
-				"sso_suite_settings.hide_role_mapping":    true,
-				"sso_suite_settings.hide_fga_mapping":     true,
-				"sso_suite_settings.show_xaa":             true,
-				"sso_suite_settings.hide_audit":           true,
-				"sso_suite_settings.support_email":        "help@example.com",
-				"sso_suite_settings.show_help_contact":    true,
-				"sso_suite_settings.login_flow_id":        "sign-in",
-				"sso_suite_settings.login_flow_style_id":  "login-style",
+				"merge_users":                                  true,
+				"redirect_url":                                 "https://example.com/sso",
+				"allow_duplicate_domains":                      true,
+				"groups_priority":                              true,
+				"require_sso_domains":                          true,
+				"require_groups_attribute_name":                true,
+				"allow_merge_users_with_multiple_tenants":      true,
+				"ignore_invalid_idp_phones":                    true,
+				"merge_users_keep_login_ids":                   true,
+				"block_if_email_domain_mismatch":               true,
+				"link_users_across_tenants":                    true,
+				"sso_suite_settings.force_domain_verification": true,
+				"mandatory_user_attributes.#":                  "2",
+				"mandatory_user_attributes.0.id":               "email",
+				"mandatory_user_attributes.0.custom":           false,
+				"mandatory_user_attributes.1.id":               "department",
+				"mandatory_user_attributes.1.custom":           true,
+				"sso_suite_settings.hide_scim":                 true,
+				"sso_suite_settings.hide_role_mapping":         true,
+				"sso_suite_settings.hide_fga_mapping":          true,
+				"sso_suite_settings.show_xaa":                  true,
+				"sso_suite_settings.hide_audit":                true,
+				"sso_suite_settings.support_email":             "help@example.com",
+				"sso_suite_settings.show_help_contact":         true,
+				"sso_suite_settings.login_flow_id":             "sign-in",
+				"sso_suite_settings.login_flow_style_id":       "login-style",
 			}),
 		},
 		// conflicting sso suite settings are rejected
@@ -140,6 +146,8 @@ func TestSSOSettings(t *testing.T) {
 				"allow_merge_users_with_multiple_tenants": false,
 				"ignore_invalid_idp_phones":               false,
 				"merge_users_keep_login_ids":              false,
+				"block_if_email_domain_mismatch":          false,
+				"link_users_across_tenants":               false,
 				"mandatory_user_attributes.#":             "0",
 				"sso_suite_settings.hide_scim":            false,
 				"sso_suite_settings.hide_role_mapping":    false,
