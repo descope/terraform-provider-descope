@@ -51,13 +51,13 @@ link_users_across_tenants
 
 - Type: `bool`
 
-When enabled, a user who signs in through SSO or is provisioned through SCIM to one tenant and has no user in that
-tenant is linked to the existing user with the same email in another tenant, instead of a separate user being created.
-The tenant and its SSO login ID are added to the existing user, which keeps its other tenants and login IDs. A user is
-linked only when exactly one active user has the email and belongs to another tenant that has the email's domain as an
-SSO domain, and the signing-in tenant also has that domain as an SSO domain. Requires `block_if_email_domain_mismatch`
-and `sso_suite_settings.force_domain_verification`. Tenants share an SSO domain only when `allow_duplicate_domains` is
-enabled.
+When enabled, a user that SSO or SCIM creates also keeps their original login ID (the SAML NameID, the OIDC email or
+the SCIM userName, without the tenant suffix). A later SSO sign-in or SCIM create in another tenant that finds that
+login ID links to the existing user instead of creating a separate one: the tenant and its SSO login ID are added to
+the user, which keeps its other tenants and login IDs. A user is linked only when it has the same email and belongs to
+another tenant that has the email's domain as an SSO domain, and the signing-in tenant also has that domain as an SSO
+domain. Requires `block_if_email_domain_mismatch` and `sso_suite_settings.force_domain_verification`. Tenants share an
+SSO domain only when `allow_duplicate_domains` is enabled.
 
 
 
