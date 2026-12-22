@@ -785,7 +785,8 @@ var docsCompanyMixpanelConnector = map[string]string{
 	"eu_residency":             "Indicates if your Mixpanel project data is stored in the EU region.",
 	"flatten_audit_data": "Send each value inside the audit event data as its own property, such as " +
 		"`descope.data.browser`, so it can be searched and filtered in Mixpanel. Lists, " +
-		"and values beyond the first 200, stay in the data property.",
+		"values nested more than 10 levels deep, and values beyond the first 200 stay in " +
+		"the data property.",
 	"override_logs_prefix": "Enable this option to use a custom prefix for log fields.",
 	"logs_prefix":          "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
 }
@@ -1411,7 +1412,8 @@ var docsMixpanelConnector = map[string]string{
 		"only through the company audit connector.",
 	"flatten_audit_data": "Send each value inside the audit event data as its own property, such as " +
 		"`descope.data.browser`, so it can be searched and filtered in Mixpanel. Lists, " +
-		"and values beyond the first 200, stay in the data property.",
+		"values nested more than 10 levels deep, and values beyond the first 200 stay in " +
+		"the data property.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
 	"override_logs_prefix":     "Enable this option to use a custom prefix for log fields.",
 	"logs_prefix":              "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
