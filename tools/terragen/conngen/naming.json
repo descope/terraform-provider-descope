@@ -726,6 +726,10 @@
       "attribute": "federated_app_id",
       "struct": "FederatedAppID"
     },
+    "flattenAuditData": {
+      "attribute": "flatten_audit_data",
+      "struct": "FlattenAuditData"
+    },
     "flowId": {
       "attribute": "flow_id",
       "struct": "FlowID"
