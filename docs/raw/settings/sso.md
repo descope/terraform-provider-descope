@@ -41,8 +41,9 @@ merge_users_keep_login_ids
 When enabled together with `merge_users`, an existing user linked to SSO keeps their existing login IDs and the SSO
 login ID is added to them, instead of replacing them and making the user SSO-only. Each tenant's `enforce_sso` and its
 exclusions then decide who must use SSO: while `enforce_sso` is off, linked users can still log in without SSO, for
-example with a password, which bypasses offboarding and MFA in the identity provider. Applies only to users linked after
-it is enabled. Requires `merge_users`.
+example with a password, which bypasses offboarding and MFA in the identity provider. A user that SSO or SCIM creates
+also keeps their original login ID (the SAML NameID, the OIDC email or the SCIM userName, without the tenant suffix), so
+a later merge finds them by it. Applies only to users linked or created after it is enabled. Requires `merge_users`.
 
 
 
@@ -56,8 +57,8 @@ the SCIM userName, without the tenant suffix). A later SSO sign-in or SCIM creat
 login ID links to the existing user instead of creating a separate one: the tenant and its SSO login ID are added to
 the user, which keeps its other tenants and login IDs. A user is linked only when it has the same email and belongs to
 another tenant that has the email's domain as an SSO domain, and the signing-in tenant also has that domain as an SSO
-domain. Requires `block_if_email_domain_mismatch` and `sso_suite_settings.force_domain_verification`. Tenants share an
-SSO domain only when `allow_duplicate_domains` is enabled.
+domain. Requires `merge_users`, `block_if_email_domain_mismatch` and `sso_suite_settings.force_domain_verification`.
+Tenants share an SSO domain only when `allow_duplicate_domains` is enabled.
 
 
 
