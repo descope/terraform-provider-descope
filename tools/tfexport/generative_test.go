@@ -107,6 +107,9 @@ var generativeSkippedAttributes = map[string]string{
 	"descope_oauth_provider.claim_mapping":                "claims must map to existing descope attributes",
 	"descope_admin_portal.enabled":                        "requires widgets, handled by pairing",
 	"descope_outbound_app.id":                             "a chosen id replaces the app, exercised by the outbound app test",
+	"descope_gateway_route.catalog_id":                    "only for catalog routes, exercised by the gateways scenario",
+	"descope_gateway_route.outbound_app_id":               "only for catalog routes, exercised by the gateways scenario",
+	"descope_gateway_route.server_url":                    "only for custom routes, exercised by the gateways scenario",
 	"descope_mcp_resource.template_id":                    "references a dynamic registration template, which has no resource to create one",
 }
 
@@ -165,6 +168,10 @@ var attributeValueOverrides = map[string]string{
 	"descope_api_resource.uris":                 `["https://api.example.com/cov"]|["https://api.example.com/cov2", "https://api.example.com/cov"]`,
 	"descope_mcp_resource.uris":                 `["https://mcp.example.com/cov"]|["https://mcp.example.com/cov2", "https://mcp.example.com/cov"]`,
 	"descope_mcp_resource.issuer_type":          `"mcpServer"`,
+	"descope_gateway.base_url":                  `"https://gateway.example.com"`,
+	"descope_gateway_route.gateway_id":          `descope_gateway.cov_gateway.id`,
+	"descope_gateway_route.type":                `"resource"`,
+	"descope_gateway_route.slug":                `"cov"`,
 }
 
 var nestedValueOverrides = map[string]string{
@@ -332,6 +339,9 @@ func (g *configGenerator) pairings(resourceType string, generation int) ([]strin
 	case "descope_mcp_resource":
 		emit("  use_template = false", "use_template")
 		emit(fmt.Sprintf(`  login_page_url = "https://example.com/cov/login%d"`, generation), "login_page_url")
+	case "descope_gateway_route":
+		emit("  resource_id = descope_api_resource.cov_api_resource.id", "resource_id")
+		emit(fmt.Sprintf(`  open_api_schema_url = "https://example.com/cov/openapi%d.json"`, generation), "open_api_schema_url")
 	case "descope_email_template":
 		// required unless use_plain_text_body is enabled, so pinned in every generation
 		emit(fmt.Sprintf(`  html_body = "cov body %d"`, generation), "html_body")

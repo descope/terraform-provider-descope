@@ -2094,6 +2094,61 @@ var docsFlow = map[string]string{
 		"`.tf` file using the `data = file(\"...\")` syntax.",
 }
 
+var docsGatewayConfig = map[string]string{
+	"project_id": "The ID of the Descope project that the gateway belongs to.",
+	"gateway_id": "The ID of the gateway to read the configuration file of.",
+	"yaml": "The configuration file for the deployed gateway, in YAML format. It has a placeholder for the client " +
+		"secret and never the secret itself, which the deployment gets separately from the `client_secret` " +
+		"attribute of the `descope_gateway` resource.",
+}
+
+var docsGateway = map[string]string{
+	"project_id": "The ID of the Descope project this gateway belongs to. Changing this value will require the resource " +
+		"to be deleted and recreated.",
+	"base_url": "The public URL that the gateway is deployed at, with only a scheme and a host, for example " +
+		"`https://gateway.example.com`. Agents connect to the gateway at this URL followed by `/mcp`. Changing " +
+		"this value will require the gateway to be deleted and recreated, with a new client ID and secret.",
+	"deletion_protection": "Protects the gateway from being accidentally destroyed or replaced. Destroying or replacing a gateway " +
+		"also deletes its routes and the client that its deployment authenticates with, so gateways are " +
+		"protected by default. To allow the gateway to be destroyed or replaced, for example in ephemeral test " +
+		"environments, set this attribute to `false` and apply the change first.",
+	"name":        "A name for the gateway.",
+	"description": "A description for the gateway.",
+	"client_id":   "The client ID that the deployed gateway authenticates to Descope with.",
+	"client_secret": "The client secret that the deployed gateway authenticates to Descope with. It is only available when " +
+		"the gateway is created by Terraform, and is empty for an imported gateway.",
+}
+
+var docsGatewayRoute = map[string]string{
+	"project_id": "The ID of the Descope project this route belongs to. Changing this value will require the resource to " +
+		"be deleted and recreated.",
+	"gateway_id": "The ID of the gateway this route belongs to. Changing this value will require the route to be deleted " +
+		"and recreated.",
+	"type": "What the route connects the gateway to. Use `resource` for an MCP or API resource in the project, which " +
+		"is called with a Descope token for that resource, `catalog` for an MCP server in the Descope catalog, " +
+		"which is called with the user's token from an outbound app, or `custom` for any other MCP server, which " +
+		"is called without credentials. Changing this value will require the route to be deleted and recreated.",
+	"slug": "A short name for the route that is unique in its gateway. It is part of the route's URL and a prefix of " +
+		"the names of its tools. Must be at most 63 lowercase letters, digits, hyphens or periods. Changing " +
+		"this value will require the route to be deleted and recreated.",
+	"resource_id": "The ID of the `descope_mcp_resource` or `descope_api_resource` to connect to. Required when `type` is " +
+		"`resource`, and cannot be set otherwise. Changing this value will require the route to be deleted and " +
+		"recreated.",
+	"catalog_id": "The server in the Descope catalog to connect to. Must be one of `amplitude`, `asana`, `github`, " +
+		"`hubspot`, `linear`, `notion`, `paypal`, `salesforce`, `salesforce-sandbox`, `sentry` or `stripe`. " +
+		"Required when `type` is `catalog`, and cannot be set otherwise. Changing this value will require the " +
+		"route to be deleted and recreated.",
+	"outbound_app_id": "The ID of the `descope_outbound_app` that has the user's token for the catalog server. An app that " +
+		"uses OAuth must have `default_scopes`, which the route takes when it is created. Required when `type` " +
+		"is `catalog`, and cannot be set otherwise. Changing this value will require the route to be deleted " +
+		"and recreated.",
+	"server_url": "The URL of the MCP server to connect to. Required when `type` is `custom`, and cannot be set otherwise. " +
+		"Changing this value will require the route to be deleted and recreated.",
+	"name": "A name for the route.",
+	"open_api_schema_url": "The URL of the OpenAPI document that describes the API, whose operations the gateway serves as tools. " +
+		"Required when `resource_id` is a `descope_api_resource`, and cannot be set otherwise.",
+}
+
 var docsApplicationScope = map[string]string{
 	"name":        "A name for the scope.",
 	"description": "A description for the scope.",

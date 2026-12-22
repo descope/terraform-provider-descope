@@ -27,7 +27,19 @@ func ReadProject(ctx context.Context, client *infra.Client, projectID, only stri
 	if _, ok := loaded["descope_project"]; ok {
 		instances = append(instances, discover.Instance{Resource: "descope_project", ID: projectID, Name: "imported_project"})
 	}
-	inboundApps, err := discover.InboundApps(ctx, client, projectID)
+	gateways, gatewayClientIDs, err := discover.Gateways(ctx, client, projectID)
+	if err != nil {
+		warnings = append(warnings, warn.Lost("Failed to list gateways: %s", err.Error()))
+	}
+	instances = append(instances, gateways...)
+	for _, gateway := range gateways {
+		routes, err := discover.GatewayRoutes(ctx, client, projectID, gateway.ID)
+		if err != nil {
+			warnings = append(warnings, warn.Lost("Failed to list the routes of gateway %s: %s", gateway.ID, err.Error()))
+		}
+		instances = append(instances, routes...)
+	}
+	inboundApps, err := discover.InboundApps(ctx, client, projectID, gatewayClientIDs)
 	if err != nil {
 		warnings = append(warnings, warn.Lost("Failed to list inbound apps: %s", err.Error()))
 	}
