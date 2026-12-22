@@ -2929,15 +2929,19 @@ var docsSSOSettings = map[string]string{
 		"exclusions then decide who must use SSO: while `enforce_sso` is off, linked users can still log in without SSO, for " +
 		"example with a password, which bypasses offboarding and MFA in the identity provider. A user that SSO or SCIM " +
 		"creates also keeps their original login ID (the SAML NameID, the OIDC email or the SCIM userName, without the tenant " +
-		"suffix), so a later merge finds them by it. Applies only to users linked or created after it is enabled. Requires " +
+		"suffix) when it is their email and the email's domain is one of the tenant's SSO domains, so a later merge finds " +
+		"them by it. Applies only to users linked or created after it is enabled. Requires " +
 		"`merge_users`.",
 	"link_users_across_tenants": "When enabled, a user that SSO or SCIM creates also keeps their original login ID (the SAML NameID, the OIDC email or " +
-		"the SCIM userName, without the tenant suffix). A later SSO sign-in or SCIM create in another tenant that finds that " +
+		"the SCIM userName, without the tenant suffix) when it is their email and the email's domain is one of the tenant's " +
+		"SSO domains. A later SSO sign-in or SCIM create in another tenant that finds that " +
 		"login ID links to the existing user instead of creating a separate one: the tenant and its SSO login ID are added to " +
 		"the user, which keeps its other tenants and login IDs. A user is linked only when it has the same email and belongs to " +
 		"another tenant that has the email's domain as an SSO domain, and the signing-in tenant also has that domain as an SSO " +
 		"domain. Requires `merge_users`, `block_if_email_domain_mismatch` and `sso_suite_settings.force_domain_verification`. " +
-		"Tenants share an SSO domain only when `allow_duplicate_domains` is enabled.",
+		"Tenants share an SSO domain only when `allow_duplicate_domains` is enabled. Only SSO domains added after " +
+		"`force_domain_verification` is enabled are verified, so review the SSO domains tenants already have before " +
+		"enabling this.",
 	"redirect_url": "The URL the end user is redirected to after a successful authentication. If one is specified " +
 		"in tenant level settings or SDK/API call, they will override this value.",
 	"allow_duplicate_domains":               "Whether to allow duplicate SSO domains across tenants.",
