@@ -15,7 +15,7 @@ var ProjectAttributes = map[string]schema.Attribute{
 	"id":                  stringattr.Identifier(),
 	"name":                stringattr.Required(),
 	"environment":         stringattr.Optional(stringvalidator.OneOf("", "production")),
-	"deletion_protection": boolattr.Tristate(),
+	"deletion_protection": boolattr.Nullable(),
 	"tags":                strsetattr.Optional(stringvalidator.LengthBetween(1, 50)),
 }
 

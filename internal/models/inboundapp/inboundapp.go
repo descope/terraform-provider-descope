@@ -31,7 +31,7 @@ var clientTypeReplacement = stringplanmodifier.RequiresReplaceIf(isClientTypeRep
 var InboundAppAttributes = map[string]schema.Attribute{
 	"id":                               stringattr.Identifier(),
 	"project_id":                       stringattr.Required(stringplanmodifier.RequiresReplace()),
-	"deletion_protection":              boolattr.Tristate(),
+	"deletion_protection":              boolattr.Nullable(),
 	"name":                             stringattr.Required(),
 	"description":                      stringattr.Default(""),
 	"logo_url":                         stringattr.Optional(),
