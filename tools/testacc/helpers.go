@@ -43,6 +43,15 @@ func OutOfBandPostData(t *testing.T, projectID, path string, body map[string]any
 	return data
 }
 
+func OutOfBandGet(t *testing.T, projectID, path string, query map[string]string) map[string]any {
+	base := os.Getenv("DESCOPE_BASE_URL")
+	require.NotEmpty(t, base, "The DESCOPE_BASE_URL environment variable must be set for out-of-band requests")
+	client := infra.NewClient("testacc", os.Getenv("DESCOPE_MANAGEMENT_KEY"), base)
+	data, err := client.Get(context.Background(), projectID, path, query)
+	require.NoError(t, err, "Out-of-band GET request to %s failed", path)
+	return data
+}
+
 // Removes or modifies an entity through the management API, bypassing Terraform, to simulate out-of-band changes.
 func OutOfBandPost(t *testing.T, projectID, path string, body map[string]any) {
 	base := os.Getenv("DESCOPE_BASE_URL")

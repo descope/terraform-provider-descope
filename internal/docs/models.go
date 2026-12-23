@@ -25,6 +25,7 @@ import (
 	"github.com/descope/terraform-provider-descope/internal/models/outboundapp"
 	"github.com/descope/terraform-provider-descope/internal/models/permission"
 	"github.com/descope/terraform-provider-descope/internal/models/project"
+	"github.com/descope/terraform-provider-descope/internal/models/resource"
 	"github.com/descope/terraform-provider-descope/internal/models/role"
 	"github.com/descope/terraform-provider-descope/internal/models/settings"
 	"github.com/descope/terraform-provider-descope/internal/models/styles"
@@ -185,6 +186,17 @@ func InjectModels() {
 	inject(outboundapp.OutboundAppAttributes, docsOutboundApp)
 	inject(permission.PermissionAttributes, docsPermission)
 	inject(project.ProjectAttributes, docsProject)
+	inject(resource.APIResourceAttributes, docsAPIResource)
+	inject(resource.ResourceCIMDAttributes, docsResourceCIMD)
+	inject(resource.ResourceCIMDDomainPolicyAttributes, docsResourceCIMDDomainPolicy)
+	inject(resource.ResourceClientSessionSettingsAttributes, docsResourceClientSessionSettings)
+	inject(resource.ResourceDynamicRegistrationAttributes, docsResourceDynamicRegistration)
+	inject(resource.ResourceIDJagTargetAttributes, docsResourceIDJagTarget)
+	inject(resource.ResourceKeySessionSettingsAttributes, docsResourceKeySessionSettings)
+	inject(resource.MCPResourceAttributes, docsMCPResource)
+	inject(resource.ResourceRARSchemaAttributes, docsResourceRARSchema)
+	inject(resource.ResourceScopeAttributes, docsResourceScope)
+	inject(resource.ResourceTranslationAttributes, docsResourceTranslation)
 	inject(role.RoleAttributes, docsRole)
 	inject(settings.AdminPortalAttributes, docsAdminPortal)
 	inject(settings.AdminPortalWidgetAttributes, docsAdminPortalWidget)
