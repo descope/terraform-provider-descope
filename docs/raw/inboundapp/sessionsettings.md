@@ -72,4 +72,4 @@ inactivity_time
 
 - Type: `duration`
 
-How long a refresh token can go unused before it is rejected, when `enable_inactivity` is set.
+How long a refresh token can go unused before it is rejected, when `enable_inactivity` is set. Must be at least 10 minutes.

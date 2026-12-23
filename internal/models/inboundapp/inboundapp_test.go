@@ -468,6 +468,18 @@ func TestInboundApp(t *testing.T) {
 				"session_settings.inactivity_time":   "30 days",
 			}),
 		},
+		resource.TestStep{
+			Config: p.Config() + a.Config(`
+				project_id = `+p.Path()+`.id
+				client_type = "confidential"
+				session_settings = {
+					enabled = true
+					enable_inactivity = true
+					inactivity_time = "5 minutes"
+				}
+			`),
+			ExpectError: regexp.MustCompile(`Invalid Attribute Value`),
+		},
 		// Test session settings with a user JWT template
 		resource.TestStep{
 			Config: p.Config() + j.Config(`
