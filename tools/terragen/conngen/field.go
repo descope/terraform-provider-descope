@@ -358,6 +358,9 @@ func (f *Field) testAssignment(update bool) string {
 		if len(f.Options) > 0 {
 			return fmt.Sprintf(`%q`, f.testOption(update))
 		}
+		if f.testUnique() {
+			return "\"`+" + f.testUniqueExpr(update) + "+`\""
+		}
 		return fmt.Sprintf(`%q`, f.testString(update))
 	case FieldTypeBool:
 		return fmt.Sprintf(`%t`, f.testBool(update))
@@ -410,6 +413,9 @@ func (f *Field) testCheck(update bool) string {
 		if len(f.Options) > 0 {
 			return fmt.Sprintf(`"%s": %q`, attribute, f.testOption(update))
 		}
+		if f.testUnique() {
+			return fmt.Sprintf(`"%s": %s`, attribute, f.testUniqueExpr(update))
+		}
 		return fmt.Sprintf(`"%s": %q`, attribute, f.testString(update))
 	case FieldTypeBool:
 		return fmt.Sprintf(`"%s": %t`, attribute, f.testBool(update))
@@ -433,6 +439,20 @@ func (f *Field) testCheck(update bool) string {
 	default:
 		panic("unexpected field type: " + f.Type)
 	}
+}
+
+// testUnique reports whether the API rejects a second connector with the same value in this field, in which case a fixed test
+// value would make a connector left behind by a cancelled run fail every later run.
+func (f *Field) testUnique() bool {
+	return f.Name == "federatedAppId"
+}
+
+// testUniqueExpr returns a Go expression for a per-run value, derived from the generated resource name.
+func (f *Field) testUniqueExpr(update bool) string {
+	if update {
+		return `c.Name+"-updated"`
+	}
+	return `c.Name`
 }
 
 func (f *Field) testKey() string {
