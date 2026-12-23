@@ -783,8 +783,12 @@ var docsCompanyMixpanelConnector = map[string]string{
 	"service_account_username": "The Mixpanel service account username used for integration.",
 	"service_account_secret":   "The Mixpanel service account secret used for integration.",
 	"eu_residency":             "Indicates if your Mixpanel project data is stored in the EU region.",
-	"override_logs_prefix":     "Enable this option to use a custom prefix for log fields.",
-	"logs_prefix":              "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
+	"flatten_audit_data": "Send each value inside the audit event data as its own property, such as " +
+		"`descope.data.browser`, so it can be searched and filtered in Mixpanel. Lists, " +
+		"values nested more than 10 levels deep, and values beyond the first 200 stay in " +
+		"the data property.",
+	"override_logs_prefix": "Enable this option to use a custom prefix for log fields.",
+	"logs_prefix":          "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
 }
 
 var docsCompanyNewRelicConnector = map[string]string{
@@ -1406,6 +1410,10 @@ var docsMixpanelConnector = map[string]string{
 		"company audit connector in Company Settings instead. Ignored for companies " +
 		"created on or after November 29, 2026, which stream company-level audit events " +
 		"only through the company audit connector.",
+	"flatten_audit_data": "Send each value inside the audit event data as its own property, such as " +
+		"`descope.data.browser`, so it can be searched and filtered in Mixpanel. Lists, " +
+		"values nested more than 10 levels deep, and values beyond the first 200 stay in " +
+		"the data property.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
 	"override_logs_prefix":     "Enable this option to use a custom prefix for log fields.",
 	"logs_prefix":              "Specify a custom prefix for all log fields. The default prefix is `descope.`.",

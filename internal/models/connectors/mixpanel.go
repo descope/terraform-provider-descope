@@ -34,6 +34,7 @@ var MixpanelConnectorAttributes = map[string]schema.Attribute{
 	"audit_enabled":            boolattr.Default(true),
 	"audit_filters":            listattr.Default[AuditFilterFieldModel](AuditFilterFieldAttributes),
 	"company_audits_disabled":  boolattr.Default(false),
+	"flatten_audit_data":       boolattr.Default(false),
 	"troubleshoot_log_enabled": boolattr.Default(false),
 	"override_logs_prefix":     boolattr.Default(false),
 	"logs_prefix":              stringattr.Default("descope."),
@@ -57,6 +58,7 @@ type MixpanelConnectorModel struct {
 	AuditEnabled           boolattr.Type                        `tfsdk:"audit_enabled"`
 	AuditFilters           listattr.Type[AuditFilterFieldModel] `tfsdk:"audit_filters"`
 	CompanyAuditsDisabled  boolattr.Type                        `tfsdk:"company_audits_disabled"`
+	FlattenAuditData       boolattr.Type                        `tfsdk:"flatten_audit_data"`
 	TroubleshootLogEnabled boolattr.Type                        `tfsdk:"troubleshoot_log_enabled"`
 	OverrideLogsPrefix     boolattr.Type                        `tfsdk:"override_logs_prefix"`
 	LogsPrefix             stringattr.Type                      `tfsdk:"logs_prefix"`
@@ -97,6 +99,9 @@ func (m *MixpanelConnectorModel) Validate(h *helpers.Handler) {
 	if m.CompanyAuditsDisabled.ValueBool() && !m.AuditEnabled.IsUnknown() && !m.AuditEnabled.IsNull() && !m.AuditEnabled.ValueBool() {
 		h.Conflict("The company_audits_disabled field cannot be used when audit_enabled isn't set to true")
 	}
+	if m.FlattenAuditData.ValueBool() && !m.AuditEnabled.IsUnknown() && !m.AuditEnabled.IsNull() && !m.AuditEnabled.ValueBool() {
+		h.Conflict("The flatten_audit_data field cannot be used when audit_enabled isn't set to true")
+	}
 }
 
 // Configuration
@@ -112,6 +117,7 @@ func (m *MixpanelConnectorModel) ConfigurationValues(h *helpers.Handler) map[str
 	boolattr.Get(m.AuditEnabled, c, "auditEnabled")
 	listattr.Get(m.AuditFilters, c, "auditFilters", h)
 	boolattr.Get(m.CompanyAuditsDisabled, c, "companyAuditsDisabled")
+	boolattr.Get(m.FlattenAuditData, c, "flattenAuditData")
 	boolattr.Get(m.TroubleshootLogEnabled, c, "troubleshootLogEnabled")
 	boolattr.Get(m.OverrideLogsPrefix, c, "overrideLogsPrefix")
 	stringattr.Get(m.LogsPrefix, c, "logsPrefix")
@@ -128,6 +134,7 @@ func (m *MixpanelConnectorModel) SetConfigurationValues(c map[string]any, h *hel
 	boolattr.Set(&m.AuditEnabled, c, "auditEnabled")
 	listattr.Set(&m.AuditFilters, c, "auditFilters", h)
 	boolattr.Set(&m.CompanyAuditsDisabled, c, "companyAuditsDisabled")
+	boolattr.Set(&m.FlattenAuditData, c, "flattenAuditData")
 	boolattr.Set(&m.TroubleshootLogEnabled, c, "troubleshootLogEnabled")
 	boolattr.Set(&m.OverrideLogsPrefix, c, "overrideLogsPrefix")
 	stringattr.Set(&m.LogsPrefix, c, "logsPrefix")
