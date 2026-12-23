@@ -107,6 +107,14 @@ func TestProjectSettings(t *testing.T) {
 				"trusted_proxy_any_hostname":               true,
 			}),
 		},
+		// import starts from an empty state, so the set values must come back from the backend
+		resource.TestStep{
+			ResourceName:            m.Path(),
+			ImportState:             true,
+			ImportStateVerify:       true,
+			ImportStateIdFunc:       testacc.GenerateImportStateID(m.Path(), "project_id"),
+			ImportStateVerifyIgnore: []string{"trusted_proxy_secret"},
+		},
 		// removing optional fields reverts them to their defaults, and an empty secret clears the stored one
 		resource.TestStep{
 			Config: m.Block(`
