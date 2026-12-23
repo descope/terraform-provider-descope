@@ -1146,6 +1146,27 @@ var docsGenericSMSGatewayConnector = map[string]string{
 	"use_static_ips": "Whether the connector should send all requests from specific static IPs.",
 }
 
+var docsGenericVoiceGatewayConnector = map[string]string{
+	"project_id":     "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":           "A custom name for your connector.",
+	"description":    "A description of what your connector is used for.",
+	"disabled":       "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"post_url":       "The URL of the post message request",
+	"sender":         "The caller ID",
+	"authentication": "Authentication Information",
+	"headers":        "The headers to send with the request",
+	"secret_headers": "The headers to send with the request. Values set here are stored encrypted and " +
+		"are never returned by the API, so they are not read back into the Terraform " +
+		"state.",
+	"hmac_secret": "HMAC is a method for message signing with a symmetrical key. This secret will be " +
+		"used to sign the base64 encoded payload, and the resulting signature will be " +
+		"sent in the `x-descope-webhook-s256` header. The receiving service should use " +
+		"this secret to verify the integrity and authenticity of the payload by checking " +
+		"the provided signature",
+	"insecure":       "Will ignore certificate errors raised by the client",
+	"use_static_ips": "Whether the connector should send all requests from specific static IPs.",
+}
+
 var docsGoogleCloudLoggingConnector = map[string]string{
 	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
 	"name":        "A custom name for your connector.",

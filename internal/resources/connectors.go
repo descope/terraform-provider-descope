@@ -45,6 +45,7 @@ func ConnectorResources() []func() resource.Resource {
 		newConnectorResource[connectors.ForterConnectorModel]("forter_connector", "forter", connectors.ForterConnectorSchema),
 		newConnectorResource[connectors.GenericEmailGatewayConnectorModel]("generic_email_gateway_connector", "generic-email-gateway", connectors.GenericEmailGatewayConnectorSchema),
 		newConnectorResource[connectors.GenericSMSGatewayConnectorModel]("generic_sms_gateway_connector", "generic-sms-gateway", connectors.GenericSMSGatewayConnectorSchema),
+		newConnectorResource[connectors.GenericVoiceGatewayConnectorModel]("generic_voice_gateway_connector", "generic-voice-gateway", connectors.GenericVoiceGatewayConnectorSchema),
 		newConnectorResource[connectors.GoogleCloudTranslationConnectorModel]("google_cloud_translation_connector", "google-cloud-translation", connectors.GoogleCloudTranslationConnectorSchema),
 		newConnectorResource[connectors.GoogleMapsPlacesConnectorModel]("google_maps_places_connector", "google-maps-places", connectors.GoogleMapsPlacesConnectorSchema),
 		newConnectorResource[connectors.GoogleCloudLoggingConnectorModel]("google_cloud_logging_connector", "googlecloudlogging", connectors.GoogleCloudLoggingConnectorSchema),
