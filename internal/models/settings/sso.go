@@ -36,6 +36,7 @@ var SSOSettingsAttributes = map[string]schema.Attribute{
 	"mark_email_as_unverified":                boolattr.Default(false),
 	"ignore_invalid_idp_phones":               boolattr.Default(false),
 	"allow_merge_users_with_multiple_tenants": boolattr.Default(false),
+	"merge_users_keep_login_ids":              boolattr.Default(false),
 	"sso_suite_settings":                      objattr.Default(SSOSuiteDefault, SSOSuiteAttributes, SSOSuiteValidator),
 	"email_connector_id":                      stringattr.Default(""),
 	"email_template_id":                       stringattr.Default(""),
@@ -59,6 +60,7 @@ type SSOSettingsModel struct {
 	MarkEmailAsUnverified              boolattr.Type                              `tfsdk:"mark_email_as_unverified"`
 	IgnoreInvalidIdpPhones             boolattr.Type                              `tfsdk:"ignore_invalid_idp_phones"`
 	AllowMergeUsersWithMultipleTenants boolattr.Type                              `tfsdk:"allow_merge_users_with_multiple_tenants"`
+	MergeUsersKeepLoginIDs             boolattr.Type                              `tfsdk:"merge_users_keep_login_ids"`
 	SSOSuiteSettings                   objattr.Type[SSOSuiteModel]                `tfsdk:"sso_suite_settings"`
 	EmailConnectorID                   stringattr.Type                            `tfsdk:"email_connector_id"`
 	EmailTemplateID                    stringattr.Type                            `tfsdk:"email_template_id"`
@@ -78,6 +80,7 @@ func (m *SSOSettingsModel) Values(h *helpers.Handler) map[string]any {
 	boolattr.Get(m.MarkEmailAsUnverified, data, "markEmailAsUnverified")
 	boolattr.Get(m.IgnoreInvalidIdpPhones, data, "ignoreInvalidIdpPhones")
 	boolattr.Get(m.AllowMergeUsersWithMultipleTenants, data, "allowMergeUsersWithMultipleTenants")
+	boolattr.Get(m.MergeUsersKeepLoginIDs, data, "mergeUsersKeepLoginIds")
 
 	getMandatoryUserAttributesValues(&m.MandatoryUserAttributes, &m.RequireSSODomains, &m.RequireGroupsAttributeName, h, data)
 
@@ -100,6 +103,7 @@ func (m *SSOSettingsModel) SetValues(h *helpers.Handler, data map[string]any) {
 	boolattr.Set(&m.MarkEmailAsUnverified, data, "markEmailAsUnverified")
 	boolattr.SetDefault(&m.IgnoreInvalidIdpPhones, data, "ignoreInvalidIdpPhones", false)
 	boolattr.Set(&m.AllowMergeUsersWithMultipleTenants, data, "allowMergeUsersWithMultipleTenants")
+	boolattr.SetDefault(&m.MergeUsersKeepLoginIDs, data, "mergeUsersKeepLoginIds", false)
 
 	setMandatoryUserAttributesValues(&m.MandatoryUserAttributes, &m.RequireSSODomains, &m.RequireGroupsAttributeName, h, data)
 

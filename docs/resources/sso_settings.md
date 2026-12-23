@@ -34,7 +34,8 @@ Manages the project-level SSO authentication settings. This is a singleton resou
 - `limit_mapping_to_mandatory_attributes` (Boolean) Mapping to attributes not specified in `mandatory_user_attributes` is not allowed.
 - `mandatory_user_attributes` (Attributes List) Define the required Descope attributes that must be populated when receiving SSO information. (see [below for nested schema](#nestedatt--mandatory_user_attributes))
 - `mark_email_as_unverified` (Boolean) Whether to mark the user's email as unverified when logging in via SSO.
-- `merge_users` (Boolean) Whether to convert an existing user to an SSO-only user after a successful SSO login. When enabled, an existing member of this tenant that matches the SSO identity has their login ID replaced with the SSO login ID, instead of a separate user being created.
+- `merge_users` (Boolean) Whether to convert an existing user to an SSO-only user after a successful SSO login. When enabled, an existing member of this tenant that matches the SSO identity has their login ID replaced with the SSO login ID, instead of a separate user being created. Set `merge_users_keep_login_ids` to add the SSO login ID and keep the user's existing login IDs instead.
+- `merge_users_keep_login_ids` (Boolean) When enabled together with `merge_users`, an existing user linked to SSO keeps their existing login IDs and the SSO login ID is added to them, instead of replacing them and making the user SSO-only. Each tenant's `enforce_sso` and its exclusions then decide who must use SSO: while `enforce_sso` is off, linked users can still log in without SSO, for example with a password, which bypasses offboarding and MFA in the identity provider. Applies only to users linked after it is enabled. Requires `merge_users`.
 - `redirect_url` (String) The URL the end user is redirected to after a successful authentication. If one is specified in tenant level settings or SDK/API call, they will override this value.
 - `require_groups_attribute_name` (Boolean) When configuring SSO the groups attribute name must be specified.
 - `require_sso_domains` (Boolean) When configuring SSO an SSO domain must be specified.
@@ -61,7 +62,7 @@ Optional:
 
 Optional:
 
-- `force_domain_verification` (Boolean) Setting this to `true` will allow only verified domains to be used.
+- `force_domain_verification` (Boolean) Setting this to `true` will allow only verified domains to be used. The management API also rejects tenant SSO domains newly added to a tenant that the tenant did not verify with a DNS TXT record. Domains a tenant already has keep working.
 - `hide_audit` (Boolean) Setting this to `true` will hide the audit log of SSO and SCIM events in the SSO Suite interface.
 - `hide_domains` (Boolean) Setting this to `true` will hide the domains configuration section in the SSO Suite interface.
 - `hide_fga_mapping` (Boolean) Setting this to `true` will hide the FGA mapping configuration section in the SSO Suite interface.

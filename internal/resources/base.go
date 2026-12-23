@@ -70,7 +70,8 @@ type stateUpgradeReporter interface {
 }
 
 // planModifiableModel is the optional hook for cross-attribute plan logic, called after attribute plan modifiers on create and update
-// plans (never destroy) with the planned model as the receiver to mutate in place; on create state is a zero-value model (all nulls).
+// plans (never destroy) with the planned model as the receiver to mutate in place; on create, and on an update that a RequiresReplace
+// attribute turns into a replace, state is a zero-value model (all nulls).
 type planModifiableModel[T any] interface {
 	ModifyPlan(h *helpers.Handler, config *T, state *T)
 }
@@ -163,7 +164,8 @@ func (r *baseResource[T, M]) modelModifyPlan(ctx context.Context, req resource.M
 	config, state := new(T), new(T)
 	resp.Diagnostics.Append(req.Plan.Get(ctx, model)...)
 	resp.Diagnostics.Append(req.Config.Get(ctx, config)...)
-	if !req.State.Raw.IsNull() {
+	// a replace creates a new object, so it is planned like a create
+	if !req.State.Raw.IsNull() && !isPlannedReplace(ctx, r.schema, req) {
 		resp.Diagnostics.Append(req.State.Get(ctx, state)...)
 	}
 	if resp.Diagnostics.HasError() {

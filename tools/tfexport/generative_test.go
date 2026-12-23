@@ -107,6 +107,7 @@ var generativeSkippedAttributes = map[string]string{
 	"descope_oauth_provider.claim_mapping":                "claims must map to existing descope attributes",
 	"descope_admin_portal.enabled":                        "requires widgets, handled by pairing",
 	"descope_outbound_app.id":                             "a chosen id replaces the app, exercised by the outbound app test",
+	"descope_mcp_resource.template_id":                    "references a dynamic registration template, which has no resource to create one",
 }
 
 var attributeValueOverrides = map[string]string{
@@ -161,6 +162,9 @@ var attributeValueOverrides = map[string]string{
 	"descope_wellknown_settings.hidden_fields":  `["end_session_endpoint"]|["userinfo_endpoint", "revocation_endpoint"]`,
 	"descope_inbound_app_attribute.type":        `"string"`,
 	"descope_inbound_app.custom_attributes":     `jsonencode({ (descope_inbound_app_attribute.cov_inbound_app_attribute.id) = "cov 0" })|jsonencode({ (descope_inbound_app_attribute.cov_inbound_app_attribute.id) = "cov 1" })`,
+	"descope_api_resource.uris":                 `["https://api.example.com/cov"]|["https://api.example.com/cov2", "https://api.example.com/cov"]`,
+	"descope_mcp_resource.uris":                 `["https://mcp.example.com/cov"]|["https://mcp.example.com/cov2", "https://mcp.example.com/cov"]`,
+	"descope_mcp_resource.issuer_type":          `"mcpServer"`,
 }
 
 var nestedValueOverrides = map[string]string{
@@ -171,6 +175,18 @@ var nestedValueOverrides = map[string]string{
 	"attributes_scopes":                         `[{ name = "profile", description = "cov scope" }]`,
 	"attribute_mapping":                         `[{ name = "cov-attr", value = "user.email" }]|[{ name = "cov-attr", value = "user.name" }]`,
 	"descope_auth_access_rule.conditions":       `[{ key = "request.ip", operator = "inCidr", values = ["10.0.0.0/8"] }]|[{ key = "user.email", operator = "in", values = ["a@example.com", "b@example.com"] }]`,
+
+	"translation": `{ connector_id = "cov-connector", source_language = "en", target_languages = ["fr"] }|{ connector_id = "cov-connector", source_language = "en", target_languages = ["fr", "de"] }`,
+	"rar_schemas": `[{ type = "cov", schema = jsonencode({ type = "object" }) }]|[{ type = "cov", schema = jsonencode({ type = "object", required = ["amount"] }) }]`,
+	"descope_api_resource.permissions_scopes":   `[{ name = "cov:read", description = "cov scope" }]|[{ name = "cov:read" }, { name = "cov:write", optional = true }]`,
+	"descope_api_resource.connections_scopes":   `[{ name = "cov-connection", values = ["cov.read"] }]`,
+	"descope_api_resource.id_jag_target":        `{ authorization_server = "https://as.example.com/cov" }|{ authorization_server = "https://as.example.com/cov2", target_tenant = "cov" }`,
+	"descope_api_resource.session_settings":     `{}|{ key_session_token_expiration = "7 minutes" }`,
+	"descope_mcp_resource.permissions_scopes":   `[{ name = "cov:read", description = "cov scope" }]|[{ name = "cov:read" }, { name = "cov:write", optional = true }]`,
+	"descope_mcp_resource.connections_scopes":   `[{ name = "cov-connection", values = ["cov.read"] }]`,
+	"descope_mcp_resource.dynamic_registration": `{}|{ disable_approved_scopes_as_default = true }`,
+	"descope_mcp_resource.cimd":                 `{ domain_policies = [{ domain_pattern = "*.example.com", enabled = true }] }|{ domain_policies = [{ domain_pattern = "blocked.example.com", enabled = false }, { domain_pattern = "*.example.com", enabled = true }] }`,
+	"descope_mcp_resource.session_settings":     `{}|{ session_token_expiration = "7 minutes", enable_inactivity = true, inactivity_time = "15 minutes" }`,
 
 	"descope_password_settings.role_policies": `[{ roles = [descope_role.cov_role.name], min_length = 16 }]|[{ roles = [descope_role.cov_role.name], uppercase = true, enforce_strength = "strong" }]`,
 }
@@ -313,6 +329,9 @@ func (g *configGenerator) pairings(resourceType string, generation int) ([]strin
 		emit(`  client_type = "confidential"`, "client_type")
 		// the global client_auth_method values belong to the OAuth provider, and the inbound app secret is the default method
 		emit(`  client_auth_method = "clientSecret"`, "client_auth_method")
+	case "descope_mcp_resource":
+		emit("  use_template = false", "use_template")
+		emit(fmt.Sprintf(`  login_page_url = "https://example.com/cov/login%d"`, generation), "login_page_url")
 	case "descope_email_template":
 		// required unless use_plain_text_body is enabled, so pinned in every generation
 		emit(fmt.Sprintf(`  html_body = "cov body %d"`, generation), "html_body")
@@ -338,6 +357,11 @@ func (g *configGenerator) pairings(resourceType string, generation int) ([]strin
 	case "descope_project_settings":
 		emit(fmt.Sprintf(`  test_users_static_otp = "12345%d"`, generation), "test_users_static_otp")
 		emit(`  test_users_verifier_regexp = "^cov-.*$"`, "test_users_verifier_regexp")
+	case "descope_sso_settings":
+		// keeping login IDs requires merge_users (the API rejects it alone with E073113), so merge_users is pinned on
+		// and the flag alternates
+		emit("  merge_users = true", "merge_users")
+		emit(fmt.Sprintf("  merge_users_keep_login_ids = %t", generation%2 == 0), "merge_users_keep_login_ids")
 	case "descope_admin_portal":
 		emit("  enabled = true", "enabled")
 		emit(`  widgets = [{ widget_id = "user-management", type = "user-management" }]`, "widgets")

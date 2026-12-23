@@ -19,21 +19,22 @@ func TestProjectSettings(t *testing.T) {
 				project_id = "` + projectID + `"
 			`),
 			Check: m.Check(map[string]any{
-				"id":                                  testacc.AttributeIsSet,
-				"project_id":                          testacc.AttributeIsSet,
-				"app_url":                             "",
-				"custom_domain":                       "",
-				"apps_custom_domain":                  "",
-				"approved_domains":                    []string{},
-				"default_no_sso_apps":                 false,
-				"tenant_user_isolation":               false,
-				"allow_auth_hosting_iframe_embedding": false,
-				"disable_auth_hosting":                false,
-				"test_users_loginid_regexp":           "",
-				"test_users_static_otp":               "",
-				"test_users_verifier_regexp":          "",
-				"trusted_proxy_secret":                testacc.AttributeIsNotSet,
-				"trusted_proxy_any_hostname":          false,
+				"id":                 testacc.AttributeIsSet,
+				"project_id":         testacc.AttributeIsSet,
+				"app_url":            "",
+				"custom_domain":      "",
+				"apps_custom_domain": "",
+				"approved_domains":   []string{},
+				"apply_approved_domains_on_flow_execution": false,
+				"default_no_sso_apps":                      false,
+				"tenant_user_isolation":                    false,
+				"allow_auth_hosting_iframe_embedding":      false,
+				"disable_auth_hosting":                     false,
+				"test_users_loginid_regexp":                "",
+				"test_users_static_otp":                    "",
+				"test_users_verifier_regexp":               "",
+				"trusted_proxy_secret":                     testacc.AttributeIsNotSet,
+				"trusted_proxy_any_hostname":               false,
 			}),
 		},
 		// static otp and verifier regexp must be set together
@@ -60,6 +61,14 @@ func TestProjectSettings(t *testing.T) {
 			`),
 			ExpectError: regexp.MustCompile(`configured custom domains`),
 		},
+		// approved domains can only be applied on flow execution when there are any
+		resource.TestStep{
+			Config: m.Block(`
+				project_id = "` + projectID + `"
+				apply_approved_domains_on_flow_execution = true
+			`),
+			ExpectError: regexp.MustCompile(`requires the\s+approved_domains attribute`),
+		},
 		// trusted proxy secret must be long enough
 		resource.TestStep{
 			Config: m.Block(`
@@ -74,6 +83,7 @@ func TestProjectSettings(t *testing.T) {
 				project_id = "` + projectID + `"
 				app_url = "https://app.example.com"
 				approved_domains = ["example.com", "*.example.dev"]
+				apply_approved_domains_on_flow_execution = true
 				default_no_sso_apps = true
 				allow_auth_hosting_iframe_embedding = true
 				disable_auth_hosting = true
@@ -84,16 +94,17 @@ func TestProjectSettings(t *testing.T) {
 				trusted_proxy_any_hostname = true
 			`),
 			Check: m.Check(map[string]any{
-				"app_url":                             "https://app.example.com",
-				"approved_domains":                    []string{"example.com", "*.example.dev"},
-				"default_no_sso_apps":                 true,
-				"allow_auth_hosting_iframe_embedding": true,
-				"disable_auth_hosting":                true,
-				"test_users_loginid_regexp":           ".*@test\\.example\\.com",
-				"test_users_static_otp":               "123456",
-				"test_users_verifier_regexp":          ".*",
-				"trusted_proxy_secret":                strings.Repeat("testacc-proxy-secret-", 4),
-				"trusted_proxy_any_hostname":          true,
+				"app_url":          "https://app.example.com",
+				"approved_domains": []string{"example.com", "*.example.dev"},
+				"apply_approved_domains_on_flow_execution": true,
+				"default_no_sso_apps":                      true,
+				"allow_auth_hosting_iframe_embedding":      true,
+				"disable_auth_hosting":                     true,
+				"test_users_loginid_regexp":                ".*@test\\.example\\.com",
+				"test_users_static_otp":                    "123456",
+				"test_users_verifier_regexp":               ".*",
+				"trusted_proxy_secret":                     strings.Repeat("testacc-proxy-secret-", 4),
+				"trusted_proxy_any_hostname":               true,
 			}),
 		},
 		// removing optional fields reverts them to their defaults, and an empty secret clears the stored one
@@ -103,16 +114,17 @@ func TestProjectSettings(t *testing.T) {
 				trusted_proxy_secret = ""
 			`),
 			Check: m.Check(map[string]any{
-				"app_url":                             "",
-				"apps_custom_domain":                  "",
-				"approved_domains":                    []string{},
-				"default_no_sso_apps":                 false,
-				"allow_auth_hosting_iframe_embedding": false,
-				"disable_auth_hosting":                false,
-				"test_users_loginid_regexp":           "",
-				"test_users_static_otp":               "",
-				"test_users_verifier_regexp":          "",
-				"trusted_proxy_any_hostname":          false,
+				"app_url":            "",
+				"apps_custom_domain": "",
+				"approved_domains":   []string{},
+				"apply_approved_domains_on_flow_execution": false,
+				"default_no_sso_apps":                      false,
+				"allow_auth_hosting_iframe_embedding":      false,
+				"disable_auth_hosting":                     false,
+				"test_users_loginid_regexp":                "",
+				"test_users_static_otp":                    "",
+				"test_users_verifier_regexp":               "",
+				"trusted_proxy_any_hostname":               false,
 			}),
 		},
 		resource.TestStep{

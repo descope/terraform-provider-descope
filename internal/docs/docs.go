@@ -14,7 +14,8 @@ var docsAccessKey = map[string]string{
 	"bound_user_id": "The ID of a user to bind this access key to. When the key is exchanged for a session JWT, the " +
 		"session acts on behalf of the bound user. Changing this value after creation will require the " +
 		"access key to be replaced.",
-	"roles": "A list of project-level roles to grant to the access key. Cannot be used together with `tenants`.",
+	"roles": "A list of project-level roles to grant to the access key. Cannot be used together with `tenants` " +
+		"or `resource`.",
 	"tenants": "A list of tenants to associate with the access key, each with its own set of roles. Cannot be " +
 		"used together with `roles`.",
 	"custom_claims": "A JSON-encoded object of custom claims to add to the JWT created when the access key is exchanged.",
@@ -22,12 +23,29 @@ var docsAccessKey = map[string]string{
 		"in the project's access key custom attribute schema.",
 	"permitted_ips": "A list of IP addresses or CIDR ranges that are allowed to use this access key. If not set, the key " +
 		"can be used from any IP address.",
+	"resource": "Binds the access key to a resource and a selection of its permission scopes. A JWT created by " +
+		"exchanging the key has an `aud` claim set to the resource's URIs, and its permissions come only " +
+		"from the selected scopes, so `roles` and tenant roles cannot be set. The resource and its " +
+		"scopes can be added, changed or removed without replacing the access key, and removing it turns " +
+		"the key back into a regular access key. A key with a `bound_user_id` must keep its resource, since " +
+		"it would otherwise get all of the user's roles, so removing the resource from such a key fails at plan. " +
+		"If the last tenant of a key that's bound to a resource is deleted, the key is deactivated, and " +
+		"activating it again fails with error E025412 while its `tenants` still lists a deleted tenant, so " +
+		"every apply that plans the key's `status` back to `active` fails. To fix it, destroy the key and " +
+		"create it again with the tenants it should have. Don't just remove the deleted tenant from `tenants`: " +
+		"a key with no tenants gets the selected scopes' permissions across the whole project.",
 	"created_time": "The time the access key was created, as a Unix timestamp. This value is set by the server and is " +
 		"read-only.",
 	"created_by": "The ID of the user or management key that created the access key. This value is set by the server " +
 		"and is read-only.",
 	"cleartext": "The plaintext value of the access key. This is only available after the key is created and cannot " +
 		"be retrieved later. Store this value securely as it is required to exchange the key for a JWT.",
+}
+
+var docsAccessKeyResource = map[string]string{
+	"id": "The ID of the resource to bind the access key to.",
+	"scopes": "The names of the resource's permission scopes that the access key may use. At least one " +
+		"scope is required.",
 }
 
 var docsAccessKeyTenant = map[string]string{
@@ -2105,6 +2123,10 @@ var docsInboundApp = map[string]string{
 	"connections_scopes": "A list of connection scopes that the inbound app can request. Connection scopes provide the app with " +
 		"the ability to access external tokens based on the mapped scopes.",
 	"session_settings": "Custom session management settings for this inbound app, overriding the project defaults.",
+	"token_hook_settings": "A management flow that runs every time the token endpoint is about to issue an access token for this " +
+		"app, and can add claims to the token, remove claims from it, or reject the request. Available only when " +
+		"enabled for the project by Descope, and saving a hook otherwise fails. When omitted, the current setting " +
+		"is kept. To remove the hook, set `flow_id` to an empty string and leave the other fields unset.",
 	"audience_whitelist": "A set of allowed custom `aud` claim values that the inbound app can request via the `resource` " +
 		"parameter, per RFC 8707.",
 	"force_add_all_authorization_info": "When enabled, all of the user's tenants, roles, and permissions will always be included in issued tokens.",
@@ -2183,6 +2205,18 @@ var docsInboundappSessionSettings = map[string]string{
 	"key_session_token_expiration": "The expiration duration for access key session tokens. Must be between 3 minutes and one month.",
 	"user_template_id":             "The ID of the JWT template to use for user JWTs issued to this inbound app.",
 	"key_template_id":              "The ID of the JWT template to use for access key JWTs issued to this inbound app.",
+}
+
+var docsTokenHookSettings = map[string]string{
+	"flow_id": "The ID of an enabled management flow in the same project that runs before the access token is issued. " +
+		"An empty string removes the hook.",
+	"grants": "The grant types the hook runs on, one or more of `client_credentials`, `token_exchange`, `jwt_bearer` " +
+		"and `refresh_token`. Required to have at least one entry when `flow_id` is set. Tokens issued by the " +
+		"authorization code, device code and CIBA grant types never run the hook.",
+	"timeout_ms": "How long the token request waits for the flow, in milliseconds, up to `5000`. The default value `0` " +
+		"waits for 2000 milliseconds.",
+	"fail_open": "Whether to issue the token without the hook's changes when the flow fails or times out. By default the " +
+		"token request fails instead. A request the flow rejects always fails.",
 }
 
 var docsWorkloadClientAssertion = map[string]string{
@@ -2390,6 +2424,155 @@ var docsProject = map[string]string{
 	"tags": "Descriptive tags for your Descope project. Each tag must be no more than 50 characters long.",
 }
 
+var docsAPIResource = map[string]string{
+	"project_id": "The ID of the Descope project this API resource belongs to. Changing this value will require the " +
+		"resource to be deleted and recreated.",
+	"deletion_protection": "Protects the API resource from being accidentally destroyed or replaced. Destroying or " +
+		"replacing an API resource also deletes the resource policies that refer to it and breaks the " +
+		"clients and access keys that request it as their audience, so API resources are protected by " +
+		"default. To allow the resource to be destroyed or replaced, for example in ephemeral test " +
+		"environments, set this attribute to `false` and apply the change first.",
+	"name":        "A name for the API resource.",
+	"description": "A description for the API resource.",
+	"uris": "The URIs that identify the resource, which clients request as the audience of their access tokens. At least " +
+		"one is required, and each must be unique in the project. The scheme and host are case insensitive and a " +
+		"trailing slash is ignored, so two URIs that differ only in those are the same audience and are rejected.",
+	"permissions_scopes": "A list of permission scopes that clients can request for the resource. Permission scopes provide a client " +
+		"with the ability to act on behalf of a user based on their roles and permissions.",
+	"connections_scopes": "A list of connection scopes that clients can request for the resource. Connection scopes provide a client " +
+		"with the ability to access external tokens based on the mapped scopes.",
+	"translation": "Translates the descriptions of the resource's scopes that users see on the consent screen. Scope names are " +
+		"never translated. Translation is off when this attribute is not set.",
+	"rar_schemas": "The authorization details types that clients can request for the resource with Rich Authorization Requests " +
+		"(RFC 9396). Every URI of the resource must be an absolute URL when any are set.",
+	"id_jag_target": "Makes the resource a target for identity assertion authorization grants (ID-JAG), so that a client can " +
+		"exchange a user's token for an assertion to present to the resource's own authorization server. The " +
+		"resource is not a target when this attribute is not set.",
+	"session_settings": "Overrides the project's session settings for access keys that are bound to the resource. The project's " +
+		"settings are used when this attribute is not set.",
+}
+
+var docsResourceCIMD = map[string]string{
+	"domain_policies": "The domains that a client's metadata document can be served from, checked in order. The first policy " +
+		"whose pattern matches decides whether the client is allowed, and a client that matches none is refused. " +
+		"At least one is required, and at most 100.",
+}
+
+var docsResourceCIMDDomainPolicy = map[string]string{
+	"domain_pattern": "The domain to match. A plain domain such as `example.com` matches only that domain, `*.example.com` matches " +
+		"it and all of its subdomains, and `*` matches every domain. A pattern that starts with `https://` is matched " +
+		"against the whole URL of the metadata document instead, where a `*` stands for any part of one path segment.",
+	"enabled": "Whether clients whose metadata document is served from a matching domain are allowed. Use `false` to " +
+		"refuse a domain that a later, broader policy would allow.",
+}
+
+var docsResourceClientSessionSettings = map[string]string{
+	"refresh_token_expiration": "The expiration duration for refresh tokens issued to the resource's clients. Must be at least 3 minutes.",
+	"session_token_expiration": "The expiration duration for session tokens issued to the resource's clients. Must be between " +
+		"3 minutes and 30 days, and no longer than `refresh_token_expiration`.",
+	"key_session_token_expiration": "The expiration duration for the session tokens of access keys that are bound to the resource. Must be " +
+		"between 3 minutes and 30 days.",
+	"user_template_id": "The ID of the JWT template to use for user JWTs issued to the resource's clients.",
+	"key_template_id":  "The ID of the JWT template to use for the JWTs of access keys that are bound to the resource.",
+	"enable_inactivity": "Whether a session of one of the resource's clients expires after the user is inactive for the duration " +
+		"set in `inactivity_time`.",
+	"inactivity_time": "The duration of inactivity after which a session expires. Must be longer than " +
+		"`session_token_expiration`. Only used when `enable_inactivity` is `true`.",
+}
+
+var docsResourceDynamicRegistration = map[string]string{
+	"flow_id": "The ID of a flow to run whenever a client registers. No flow runs when this is empty.",
+	"disable_approved_scopes_as_default": "Whether a client that registers without requesting any scopes gets none. When `false`, such a client " +
+		"gets all of the resource's connection scopes.",
+}
+
+var docsResourceIDJagTarget = map[string]string{
+	"authorization_server": "The issuer of the resource's own authorization server, as an absolute URL. It becomes the audience of " +
+		"the assertion.",
+	"target_tenant": "The ID of the tenant as the resource's authorization server knows it. The user's current tenant ID is " +
+		"used when this is empty.",
+}
+
+var docsResourceKeySessionSettings = map[string]string{
+	"key_template_id": "The ID of the JWT template to use for the JWTs of access keys that are bound to the resource. The " +
+		"project's access key JWT template is used when this is empty.",
+	"key_session_token_expiration": "The expiration duration for the session tokens of access keys that are bound to the resource. Must be " +
+		"between 3 minutes and 30 days. The shorter of this and the project's own setting applies, and the project's " +
+		"setting is used when this is not set.",
+}
+
+var docsMCPResource = map[string]string{
+	"project_id": "The ID of the Descope project this MCP resource belongs to. Changing this value will require the " +
+		"resource to be deleted and recreated.",
+	"deletion_protection": "Protects the MCP resource from being accidentally destroyed or replaced. Destroying or " +
+		"replacing an MCP resource also deletes the clients that registered against it and the resource " +
+		"policies that refer to it, so MCP resources are protected by default. To allow the resource to " +
+		"be destroyed or replaced, for example in ephemeral test environments, set this attribute to " +
+		"`false` and apply the change first.",
+	"name":        "A name for the MCP resource.",
+	"description": "A description for the MCP resource.",
+	"uris": "The URIs that identify the resource, which clients request as the audience of their access tokens. At least " +
+		"one is required, and each must be unique in the project. The scheme and host are case insensitive and a " +
+		"trailing slash is ignored, so two URIs that differ only in those are the same audience and are rejected.",
+	"permissions_scopes": "A list of permission scopes that clients can request for the resource. Permission scopes provide a client " +
+		"with the ability to act on behalf of a user based on their roles and permissions.",
+	"connections_scopes": "A list of connection scopes that clients can request for the resource. Connection scopes provide a client " +
+		"with the ability to access external tokens based on the mapped scopes.",
+	"translation": "Translates the descriptions of the resource's scopes that users see on the consent screen. Scope names are " +
+		"never translated. Translation is off when this attribute is not set.",
+	"rar_schemas": "The authorization details types that clients can request for the resource with Rich Authorization Requests " +
+		"(RFC 9396). Every URI of the resource must be an absolute URL when any are set.",
+	"issuer_type": "Which issuer signs the access tokens for the resource and registers its clients. With `mcpServer` the " +
+		"resource has an issuer of its own, and its clients are registered with the settings of this resource. With " +
+		"`project` it uses the project's issuer, and its clients are registered with the project's settings unless " +
+		"`override_project_settings` is set.",
+	"override_project_settings": "Whether a resource whose `issuer_type` is `project` uses its own `cimd`, template and client settings " +
+		"instead of the project's. Clients still register through the project's dynamic registration settings, and " +
+		"`cimd` can only narrow the domains the project allows. Has no effect when `issuer_type` is `mcpServer`.",
+	"dynamic_registration": "Lets clients register themselves against the resource with Dynamic Client Registration (RFC 7591). " +
+		"Dynamic registration is off when this attribute is not set. It cannot be set when `issuer_type` is " +
+		"`project`, as clients then register through the project's own dynamic registration settings.",
+	"cimd": "Lets clients identify themselves to the resource with a Client ID Metadata Document, a URL that serves " +
+		"the client's metadata. This is off when the attribute is not set. When `issuer_type` is `project` it can " +
+		"only be set together with `override_project_settings`, as the project's own settings are used otherwise.",
+	"use_template": "Whether clients that register against the resource get their settings from the dynamic registration " +
+		"template set in `template_id`, instead of from the attributes of this resource.",
+	"template_id": "The ID of the dynamic registration template to use. Required when `use_template` is `true`.",
+	"login_page_url": "The URL of the page where users log in and consent when a client requests access to the resource. Must " +
+		"be an absolute URL. Required when `dynamic_registration` or `cimd` is set, unless `use_template` is `true` " +
+		"or `issuer_type` is `project`.",
+	"skip_consent_screen": "Whether users are not shown the consent screen when a client requests access to the resource.",
+	"force_add_all_authorization_info": "When enabled, all of the user's tenants, roles, and permissions will always be included in the tokens issued " +
+		"to the resource's clients.",
+	"tags": "A set of tags to give to the clients that register against the resource. The `gateway` tag is reserved " +
+		"for resources managed by an agent gateway and cannot be used.",
+	"fallback_client_logo": "A logo to show for clients that register against the resource without one of their own, as a data URI.",
+	"session_settings": "Overrides the project's session settings for the clients that register against the resource, and for " +
+		"access keys that are bound to it. The project's settings are used when this attribute is not set.",
+}
+
+var docsResourceRARSchema = map[string]string{
+	"type":   "The `type` value of the authorization details that this schema describes.",
+	"schema": "A JSON Schema, as a JSON string, of the fields that authorization details of this type carry.",
+}
+
+var docsResourceScope = map[string]string{
+	"name": "A name for the scope, which is the value clients request. It can only contain printable ASCII characters, " +
+		"without spaces, double quotes or backslashes.",
+	"description": "A description for the scope, shown to users on the consent screen.",
+	"optional": "Whether this scope is optional. When `false`, the scope is mandatory and must be granted during " +
+		"authorization. When `true`, the user may choose to withhold it.",
+	"values": "What the scope maps to. For a permission scope, the IDs of the roles and permissions that the scope grants, " +
+		"such as `descope_role.viewer.id` or `descope_permission.read_orders.id`. For a connection scope, values of " +
+		"the form `<outbound app id>:<scope>`, or `<outbound app id>:*` for every scope of an API key connection.",
+}
+
+var docsResourceTranslation = map[string]string{
+	"connector_id":     "The ID of the translation connector to translate with.",
+	"source_language":  "The language that the scope descriptions are written in, as a language code such as `en`.",
+	"target_languages": "The languages to translate to, as language codes. At least one is required.",
+}
+
 var docsRole = map[string]string{
 	"project_id": "The ID of the project that this role belongs to. Changing this value will require the resource " +
 		"to be deleted and recreated.",
@@ -2436,9 +2619,9 @@ var docsAuthAccessPolicy = map[string]string{
 var docsEmailVerificationSettings = map[string]string{
 	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
 		"to be deleted and recreated.",
-	"enabled": "Whether flows can sign users in with an email verification token, a proof from the user's email provider " +
-		"that the browser hands the flow instead of a code. Email verification is in beta and can only be " +
-		"enabled for projects it is available to.",
+	"enabled": "Whether the email verification API & SDK setting is on. Flows can use the email verification actions " +
+		"whether or not it is on. Email verification is in beta and can only be enabled for projects it is " +
+		"available to.",
 }
 
 var docsEmbeddedLinkSettings = map[string]string{
@@ -2523,6 +2706,16 @@ var docsMagicLinkSettings = map[string]string{
 		"empty value (the default) sends the Descope template selected by `email_template_id`.",
 	"text_template_id": "The ID of the text template to send to users, taken from a `descope_text_template` resource with " +
 		"its `method` set to `magiclink`. An empty value (the default) selects the built-in System template.",
+}
+
+var docsNOTPSettings = map[string]string{
+	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
+		"to be deleted and recreated.",
+	"disabled": "Setting this to `true` will disallow using NOTP (WhatsApp) authentication directly via API and SDK " +
+		"calls. Note that this does not affect authentication flows that are configured to use NOTP.",
+	"expiration_time":                "How long the NOTP request remains valid before it expires.",
+	"whatsapp_connector_id":          "The ID of a WhatsApp chatbot connector to use for sending messages. An empty value (the default) selects the built-in Descope delivery service.",
+	"whatsapp_fallback_connector_id": "The ID of a WhatsApp chatbot connector to retry with when sending through the primary one fails, or `Descope` to retry with the built-in Descope delivery service. An empty value (the default) means none.",
 }
 
 var docsOAuthSettings = map[string]string{
@@ -2642,6 +2835,9 @@ var docsProjectSettings = map[string]string{
 		"entity ID and SSO URL of every federated application, so service providers must be updated.",
 	"approved_domains": "List of approved domains that are allowed for redirect and verification URLs for different " +
 		"authentication methods.",
+	"apply_approved_domains_on_flow_execution": "When enabled, the `approved_domains` list is also enforced when flows are executed, so a flow " +
+		"that runs from a page whose domain is not in the list is rejected. Requires `approved_domains` " +
+		"to be set.",
 	"default_no_sso_apps": "Whether new users should not be given access to any federated applications by default.",
 	"tenant_user_isolation": "Isolate users per tenant so the same login ID is treated as a separate identity in each tenant, " +
 		"with independent credentials and MFA state.",
@@ -2669,6 +2865,15 @@ var docsProjectSettings = map[string]string{
 		"tenant. Any other hostname is served at the project level with no tenant binding, and is trusted " +
 		"for redirect and verification URLs on the requests it forwards. The proxy then decides which " +
 		"hostnames reach the project, so it must only forward hostnames you own.",
+}
+
+var docsPushSettings = map[string]string{
+	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
+		"to be deleted and recreated.",
+	"disabled": "Setting this to `true` will disallow using push authentication directly via API and SDK calls. Note " +
+		"that this does not affect authentication flows that are configured to use push authentication.",
+	"apple_connector_id":   "The ID of an APN connector to use for sending push notifications to iOS devices. An empty value (the default) means none.",
+	"android_connector_id": "The ID of an FCM connector to use for sending push notifications to Android devices. An empty value (the default) means none.",
 }
 
 var docsSettingsSessionSettings = map[string]string{
@@ -2723,7 +2928,12 @@ var docsSSOSettings = map[string]string{
 		"to be deleted and recreated.",
 	"disabled": "Setting this to `true` will disallow using SSO authentication directly via API and SDK calls. " +
 		"Note that this does not affect authentication flows that are configured to use SSO.",
-	"merge_users": "Whether to convert an existing user to an SSO-only user after a successful SSO login. When enabled, an existing member of this tenant that matches the SSO identity has their login ID replaced with the SSO login ID, instead of a separate user being created.",
+	"merge_users": "Whether to convert an existing user to an SSO-only user after a successful SSO login. When enabled, an existing member of this tenant that matches the SSO identity has their login ID replaced with the SSO login ID, instead of a separate user being created. Set `merge_users_keep_login_ids` to add the SSO login ID and keep the user's existing login IDs instead.",
+	"merge_users_keep_login_ids": "When enabled together with `merge_users`, an existing user linked to SSO keeps their existing login IDs and the SSO " +
+		"login ID is added to them, instead of replacing them and making the user SSO-only. Each tenant's `enforce_sso` and its " +
+		"exclusions then decide who must use SSO: while `enforce_sso` is off, linked users can still log in without SSO, for " +
+		"example with a password, which bypasses offboarding and MFA in the identity provider. Applies only to users linked after " +
+		"it is enabled. Requires `merge_users`.",
 	"redirect_url": "The URL the end user is redirected to after a successful authentication. If one is specified " +
 		"in tenant level settings or SDK/API call, they will override this value.",
 	"allow_duplicate_domains":               "Whether to allow duplicate SSO domains across tenants.",
@@ -2759,19 +2969,21 @@ var docsSSOSuite = map[string]string{
 		"the console for it to be used.",
 	"hide_sso": "Setting this to `true` will hide the SSO configuration in the SSO Suite interface, for " +
 		"tenants that only need to set up SCIM provisioning.",
-	"hide_scim":                 "Setting this to `true` will hide the SCIM configuration in the SSO Suite interface.",
-	"hide_groups_mapping":       "Setting this to `true` will hide the groups mapping configuration section in the SSO Suite interface.",
-	"hide_role_mapping":         "Setting this to `true` will hide the role mapping configuration section in the SSO Suite interface.",
-	"hide_fga_mapping":          "Setting this to `true` will hide the FGA mapping configuration section in the SSO Suite interface.",
-	"hide_domains":              "Setting this to `true` will hide the domains configuration section in the SSO Suite interface.",
-	"hide_saml":                 "Setting this to `true` will hide the SAML configuration option.",
-	"hide_oidc":                 "Setting this to `true` will hide the OIDC configuration option.",
-	"force_domain_verification": "Setting this to `true` will allow only verified domains to be used.",
-	"support_email":             "Email address shown to end-users in the SSO Suite UI as a support contact.",
-	"show_help_contact":         "Whether to display the help/support contact link in the SSO Suite UI.",
-	"hide_jit_guide":            "Whether to hide the JIT provisioning guide section in the SSO Suite hosted UI.",
-	"show_xaa":                  "Whether to show the Cross-App Access (XAA) section in the SSO Suite hosted UI. Cross-App Access is opt-in: it stays hidden unless this is set.",
-	"hide_audit":                "Setting this to `true` will hide the audit log of SSO and SCIM events in the SSO Suite interface.",
+	"hide_scim":           "Setting this to `true` will hide the SCIM configuration in the SSO Suite interface.",
+	"hide_groups_mapping": "Setting this to `true` will hide the groups mapping configuration section in the SSO Suite interface.",
+	"hide_role_mapping":   "Setting this to `true` will hide the role mapping configuration section in the SSO Suite interface.",
+	"hide_fga_mapping":    "Setting this to `true` will hide the FGA mapping configuration section in the SSO Suite interface.",
+	"hide_domains":        "Setting this to `true` will hide the domains configuration section in the SSO Suite interface.",
+	"hide_saml":           "Setting this to `true` will hide the SAML configuration option.",
+	"hide_oidc":           "Setting this to `true` will hide the OIDC configuration option.",
+	"force_domain_verification": "Setting this to `true` will allow only verified domains to be used. The management API also rejects tenant SSO " +
+		"domains newly added to a tenant that the tenant did not verify with a DNS TXT record. " +
+		"Domains a tenant already has keep working.",
+	"support_email":     "Email address shown to end-users in the SSO Suite UI as a support contact.",
+	"show_help_contact": "Whether to display the help/support contact link in the SSO Suite UI.",
+	"hide_jit_guide":    "Whether to hide the JIT provisioning guide section in the SSO Suite hosted UI.",
+	"show_xaa":          "Whether to show the Cross-App Access (XAA) section in the SSO Suite hosted UI. Cross-App Access is opt-in: it stays hidden unless this is set.",
+	"hide_audit":        "Setting this to `true` will hide the audit log of SSO and SCIM events in the SSO Suite interface.",
 	"oidc_login_id_attribute": "The identity provider claim the SSO Suite suggests as the Login ID when a tenant configures OIDC. Leave empty " +
 		"to keep the default, which suggests the `sub` claim. SAML configurations are unaffected.",
 	"login_flow_id": "The ID of a flow the SSO Suite shows so users can sign in when they open it without an existing session. Leave " +

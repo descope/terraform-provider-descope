@@ -25,6 +25,7 @@ import (
 	"github.com/descope/terraform-provider-descope/internal/models/outboundapp"
 	"github.com/descope/terraform-provider-descope/internal/models/permission"
 	"github.com/descope/terraform-provider-descope/internal/models/project"
+	"github.com/descope/terraform-provider-descope/internal/models/resource"
 	"github.com/descope/terraform-provider-descope/internal/models/role"
 	"github.com/descope/terraform-provider-descope/internal/models/settings"
 	"github.com/descope/terraform-provider-descope/internal/models/styles"
@@ -36,6 +37,7 @@ import (
 
 func InjectModels() {
 	inject(accesskey.AccessKeyAttributes, docsAccessKey)
+	inject(accesskey.AccessKeyResourceAttributes, docsAccessKeyResource)
 	inject(accesskey.AccessKeyTenantAttributes, docsAccessKeyTenant)
 	inject(apppermission.AppPermissionAttributes, docsAppPermission)
 	inject(approle.AppRoleAttributes, docsAppRole)
@@ -170,6 +172,7 @@ func InjectModels() {
 	inject(inboundapp.InboundAppAttributes, docsInboundApp)
 	inject(inboundapp.ScopeClaimMappingAttributes, docsScopeClaimMapping)
 	inject(inboundapp.SessionSettingsAttributes, docsInboundappSessionSettings)
+	inject(inboundapp.TokenHookSettingsAttributes, docsTokenHookSettings)
 	inject(inboundapp.WorkloadClientAssertionAttributes, docsWorkloadClientAssertion)
 	inject(jwttemplate.JWTTemplateAttributes, docsJWTTemplate)
 	inject(list.ListAttributes, docsList)
@@ -182,6 +185,17 @@ func InjectModels() {
 	inject(outboundapp.OutboundAppAttributes, docsOutboundApp)
 	inject(permission.PermissionAttributes, docsPermission)
 	inject(project.ProjectAttributes, docsProject)
+	inject(resource.APIResourceAttributes, docsAPIResource)
+	inject(resource.ResourceCIMDAttributes, docsResourceCIMD)
+	inject(resource.ResourceCIMDDomainPolicyAttributes, docsResourceCIMDDomainPolicy)
+	inject(resource.ResourceClientSessionSettingsAttributes, docsResourceClientSessionSettings)
+	inject(resource.ResourceDynamicRegistrationAttributes, docsResourceDynamicRegistration)
+	inject(resource.ResourceIDJagTargetAttributes, docsResourceIDJagTarget)
+	inject(resource.ResourceKeySessionSettingsAttributes, docsResourceKeySessionSettings)
+	inject(resource.MCPResourceAttributes, docsMCPResource)
+	inject(resource.ResourceRARSchemaAttributes, docsResourceRARSchema)
+	inject(resource.ResourceScopeAttributes, docsResourceScope)
+	inject(resource.ResourceTranslationAttributes, docsResourceTranslation)
 	inject(role.RoleAttributes, docsRole)
 	inject(settings.AdminPortalAttributes, docsAdminPortal)
 	inject(settings.AdminPortalWidgetAttributes, docsAdminPortalWidget)
@@ -192,12 +206,14 @@ func InjectModels() {
 	inject(settings.GovernanceAttributes, docsGovernance)
 	inject(settings.InviteSettingsAttributes, docsInviteSettings)
 	inject(settings.MagicLinkSettingsAttributes, docsMagicLinkSettings)
+	inject(settings.NOTPSettingsAttributes, docsNOTPSettings)
 	inject(settings.OAuthSettingsAttributes, docsOAuthSettings)
 	inject(settings.OTPSettingsAttributes, docsOTPSettings)
 	inject(settings.PasskeySettingsAttributes, docsPasskeySettings)
 	inject(settings.PasswordSettingsAttributes, docsPasswordSettings)
 	inject(settings.PasswordRolePolicyAttributes, docsPasswordRolePolicy)
 	inject(settings.ProjectSettingsAttributes, docsProjectSettings)
+	inject(settings.PushSettingsAttributes, docsPushSettings)
 	inject(settings.SessionSettingsAttributes, docsSettingsSessionSettings)
 	inject(settings.SessionMigrationSettingsAttributes, docsSessionMigrationSettings)
 	inject(settings.UserMappingItemAttributes, docsUserMappingItem)
