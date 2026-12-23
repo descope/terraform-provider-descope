@@ -103,6 +103,11 @@ func TestInboundAppIDJAGTargetClientsValues(t *testing.T) {
 	if values := m.Values(h)["idJagTargetClients"]; !reflect.DeepEqual(values, map[string]any{}) {
 		t.Errorf("expected no target clients to be sent as an empty map so the stored ones are cleared, got %v", values)
 	}
+
+	m.IDJAGTargetClients = mapattr.Type[inboundapp.IDJAGTargetClientModel]{}
+	if values, ok := m.Values(h)["idJagTargetClients"]; ok {
+		t.Errorf("expected unset target clients to not be sent, got %v", values)
+	}
 }
 
 func TestInboundAppIDJAGTargetClientsSetValues(t *testing.T) {
