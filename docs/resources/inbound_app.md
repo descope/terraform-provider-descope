@@ -165,7 +165,7 @@ Optional:
 
 Optional:
 
-- `enable_inactivity` (Boolean) Whether a refresh token unused for `inactivity_time` is rejected, so the client has to authorize again. Only applies when `enabled` is set.
+- `enable_inactivity` (Boolean) Whether a refresh token unused for `inactivity_time` is rejected, so the client has to authorize again. Only applies when `enabled` is set and the project's session management settings apply inactivity to inbound apps, which is on by default for new projects.
 - `enabled` (Boolean) Whether to override the project's session settings.
 - `inactivity_time` (String) How long a refresh token can go unused before it is rejected, when `enable_inactivity` is set.
 - `key_session_token_expiration` (String) The expiration duration for access key session tokens. Must be between 3 minutes and one month.

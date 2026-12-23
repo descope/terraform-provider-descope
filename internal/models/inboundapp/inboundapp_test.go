@@ -491,6 +491,8 @@ func TestInboundApp(t *testing.T) {
 				"session_settings.session_token_expiration":     "10 minutes",
 				"session_settings.key_session_token_expiration": "30 minutes",
 				"session_settings.user_template_id":             testacc.AttributeHasPrefix("JT"),
+				"session_settings.enable_inactivity":            "false",
+				"session_settings.inactivity_time":              "12 minutes",
 			}),
 		},
 		resource.TestStep{

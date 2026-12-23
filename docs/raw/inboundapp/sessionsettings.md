@@ -63,7 +63,7 @@ enable_inactivity
 
 - Type: `bool`
 
-Whether a refresh token unused for `inactivity_time` is rejected, so the client has to authorize again. Only applies when `enabled` is set.
+Whether a refresh token unused for `inactivity_time` is rejected, so the client has to authorize again. Only applies when `enabled` is set and the project's session management settings apply inactivity to inbound apps, which is on by default for new projects.
 
 
 
