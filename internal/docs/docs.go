@@ -2892,6 +2892,8 @@ var docsSettingsSessionSettings = map[string]string{
 	"access_key_session_token_expiration": "How long access key session tokens remain valid before they expire.",
 	"enable_inactivity":                   "Whether to detect idle sessions and close them on behalf of the user.",
 	"inactivity_time":                     "How long a session can be inactive before it's closed, when `enable_inactivity` is set.",
+	"restore_last_tenant": "Remember the tenant each user last selected in each application, and select it again at the user's " +
+		"next sign-in to that application when no tenant is specified.",
 }
 
 var docsSessionMigrationSettings = map[string]string{
