@@ -341,7 +341,7 @@ func (g *configGenerator) pairings(resourceType string, generation int) ([]strin
 		emit(fmt.Sprintf(`  login_page_url = "https://example.com/cov/login%d"`, generation), "login_page_url")
 	case "descope_gateway_route":
 		emit("  resource_id = descope_api_resource.cov_api_resource.id", "resource_id")
-		emit(fmt.Sprintf(`  open_api_schema_url = "https://example.com/cov/openapi%d.json"`, generation), "open_api_schema_url")
+		emit(fmt.Sprintf(`  open_api_schema_url = "https://api.example.com/cov/openapi%d.json"`, generation), "open_api_schema_url")
 	case "descope_email_template":
 		// required unless use_plain_text_body is enabled, so pinned in every generation
 		emit(fmt.Sprintf(`  html_body = "cov body %d"`, generation), "html_body")

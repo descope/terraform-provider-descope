@@ -1,9 +1,14 @@
 package export
 
 import (
+	"context"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
+	"github.com/descope/terraform-provider-descope/internal/infra"
 	"github.com/descope/terraform-provider-descope/tools/tfexport/internal/emit"
+	"github.com/descope/terraform-provider-descope/tools/tfexport/internal/warn"
 	"github.com/stretchr/testify/require"
 )
 
@@ -32,4 +37,49 @@ func TestAdoptionWarningsOnlyWhenAdopting(t *testing.T) {
 	plan := &emit.Plan{Resources: []emit.Resource{{Type: "descope_inbound_app", Label: "partner", EntityID: "TPA123"}}}
 
 	require.Empty(t, adoptionWarnings(plan))
+}
+
+func TestGatewayClientsAreNeverExported(t *testing.T) {
+	testCases := []struct {
+		name      string
+		gateways  string
+		resources []string
+		lossy     bool
+	}{
+		{"gateways listed", `{"gateways":[{"id":"AGW1","name":"tools","clientId":"C2"}]}`, []string{"descope_gateway", "descope_gateway_route", "descope_inbound_app"}, false},
+		{"no gateways", `{"gateways":[]}`, []string{"descope_inbound_app", "descope_inbound_app"}, false},
+		{"gateways failed", "", nil, true},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			mux := http.NewServeMux()
+			mux.HandleFunc("/v1/mgmt/gateway/all", func(w http.ResponseWriter, _ *http.Request) {
+				if tc.gateways == "" {
+					w.WriteHeader(http.StatusForbidden)
+					return
+				}
+				_, _ = w.Write([]byte(tc.gateways))
+			})
+			mux.HandleFunc("/v1/mgmt/gateway/route/all", func(w http.ResponseWriter, _ *http.Request) {
+				_, _ = w.Write([]byte(`{"routes":[{"id":"AGR1","name":"search"}]}`))
+			})
+			mux.HandleFunc("/v1/mgmt/thirdparty/apps/load", func(w http.ResponseWriter, _ *http.Request) {
+				_, _ = w.Write([]byte(`{"apps":[{"id":"TPA1","name":"partner","clientId":"C1"},{"id":"TPA2","name":"Agent Gateway: tools","clientId":"C2"}]}`))
+			})
+			server := httptest.NewServer(mux)
+			defer server.Close()
+
+			instances, warnings := discoverGatewaysAndInboundApps(context.Background(), infra.NewClient("test", "key", server.URL), "P1")
+
+			var resources []string
+			for _, instance := range instances {
+				resources = append(resources, instance.Resource)
+			}
+			require.Equal(t, tc.resources, resources)
+			require.Equal(t, tc.lossy, warn.Incomplete(warnings))
+			if tc.lossy {
+				require.Contains(t, warnings[0].Text, "inbound apps")
+			}
+		})
+	}
 }
