@@ -24,9 +24,10 @@ var AmplitudeConnectorAttributes = map[string]schema.Attribute{
 	"description": stringattr.Default(""),
 	"disabled":    boolattr.Default(false),
 
-	"api_key":     stringattr.SecretRequired(),
-	"server_url":  stringattr.Default(""),
-	"server_zone": stringattr.Default(""),
+	"api_key":         stringattr.SecretRequired(),
+	"server_url":      stringattr.Default(""),
+	"server_zone":     stringattr.Default(""),
+	"browser_api_key": stringattr.Default(""),
 }
 
 // Model
@@ -38,9 +39,10 @@ type AmplitudeConnectorModel struct {
 	Description stringattr.Type `tfsdk:"description"`
 	Disabled    boolattr.Type   `tfsdk:"disabled"`
 
-	APIKey     stringattr.Type `tfsdk:"api_key"`
-	ServerURL  stringattr.Type `tfsdk:"server_url"`
-	ServerZone stringattr.Type `tfsdk:"server_zone"`
+	APIKey        stringattr.Type `tfsdk:"api_key"`
+	ServerURL     stringattr.Type `tfsdk:"server_url"`
+	ServerZone    stringattr.Type `tfsdk:"server_zone"`
+	BrowserAPIKey stringattr.Type `tfsdk:"browser_api_key"`
 }
 
 func (m *AmplitudeConnectorModel) Values(h *helpers.Handler) map[string]any {
@@ -77,6 +79,7 @@ func (m *AmplitudeConnectorModel) ConfigurationValues(h *helpers.Handler) map[st
 	stringattr.Get(m.APIKey, c, "apiKey")
 	stringattr.Get(m.ServerURL, c, "serverUrl")
 	stringattr.Get(m.ServerZone, c, "serverZone")
+	stringattr.Get(m.BrowserAPIKey, c, "browserApiKey")
 	return c
 }
 
@@ -84,6 +87,7 @@ func (m *AmplitudeConnectorModel) SetConfigurationValues(c map[string]any, h *he
 	stringattr.SetSecret(&m.APIKey, c, "apiKey", h)
 	stringattr.Set(&m.ServerURL, c, "serverUrl")
 	stringattr.Set(&m.ServerZone, c, "serverZone")
+	stringattr.Set(&m.BrowserAPIKey, c, "browserApiKey")
 }
 
 func (m *AmplitudeConnectorModel) GetID() stringattr.Type        { return m.ID }

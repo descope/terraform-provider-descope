@@ -20,6 +20,11 @@
       "file": "arkose",
       "struct": "Arkose"
     },
+    "au10tix": {
+      "attribute": "au10tix",
+      "file": "au10tix",
+      "struct": "Au10tix"
+    },
     "audit-webhook": {
       "attribute": "audit_webhook",
       "file": "auditwebhook",
@@ -60,10 +65,20 @@
       "file": "bitsight",
       "struct": "Bitsight"
     },
+    "clickhouse": {
+      "attribute": "clickhouse",
+      "file": "clickhouse",
+      "struct": "ClickHouse"
+    },
     "coralogix": {
       "attribute": "coralogix",
       "file": "coralogix",
       "struct": "Coralogix"
+    },
+    "cortex-xsiam": {
+      "attribute": "cortex_xsiam",
+      "file": "cortexxsiam",
+      "struct": "CortexXSIAM"
     },
     "cribl": {
       "attribute": "cribl",
@@ -130,6 +145,11 @@
       "file": "forter",
       "struct": "Forter"
     },
+    "fullstory": {
+      "attribute": "fullstory",
+      "file": "fullstory",
+      "struct": "FullStory"
+    },
     "generic-email-gateway": {
       "attribute": "generic_email_gateway",
       "file": "genericemailgateway",
@@ -139,6 +159,16 @@
       "attribute": "generic_sms_gateway",
       "file": "genericsmsgateway",
       "struct": "GenericSMSGateway"
+    },
+    "global-data": {
+      "attribute": "global_data",
+      "file": "globaldata",
+      "struct": "GlobalData"
+    },
+    "google-analytics": {
+      "attribute": "google_analytics",
+      "file": "googleanalytics",
+      "struct": "GoogleAnalytics"
     },
     "google-cloud-translation": {
       "attribute": "google_cloud_translation",
@@ -195,6 +225,11 @@
       "file": "ldap",
       "struct": "LDAP"
     },
+    "logzio": {
+      "attribute": "logzio",
+      "file": "logzio",
+      "struct": "LogzIO"
+    },
     "lokalise": {
       "attribute": "lokalise",
       "file": "lokalise",
@@ -225,6 +260,11 @@
       "file": "newrelic",
       "struct": "NewRelic"
     },
+    "oneuptime": {
+      "attribute": "oneuptime",
+      "file": "oneuptime",
+      "struct": "OneUptime"
+    },
     "opentelemetry": {
       "attribute": "opentelemetry",
       "file": "opentelemetry",
@@ -244,6 +284,11 @@
       "attribute": "postmark",
       "file": "postmark",
       "struct": "Postmark"
+    },
+    "posthog": {
+      "attribute": "posthog",
+      "file": "posthog",
+      "struct": "PostHog"
     },
     "radar": {
       "attribute": "radar",
@@ -309,6 +354,11 @@
       "attribute": "ses",
       "file": "ses",
       "struct": "SES"
+    },
+    "session-migration-http": {
+      "attribute": "session_migration_http",
+      "file": "sessionmigrationhttp",
+      "struct": "SessionMigrationHTTP"
     },
     "slack": {
       "attribute": "slack",
@@ -390,6 +440,11 @@
       "file": "unibeam",
       "struct": "Unibeam"
     },
+    "veriff": {
+      "attribute": "veriff",
+      "file": "veriff",
+      "struct": "Veriff"
+    },
     "vonage": {
       "attribute": "vonage",
       "file": "vonage",
@@ -442,6 +497,14 @@
       "attribute": "api_key",
       "struct": "APIKey"
     },
+    "apiKeyId": {
+      "attribute": "api_key_id",
+      "struct": "APIKeyID"
+    },
+    "apiKeySecret": {
+      "attribute": "api_key_secret",
+      "struct": "APIKeySecret"
+    },
     "apiSecret": {
       "attribute": "api_secret",
       "struct": "APISecret"
@@ -493,6 +556,18 @@
     "authentication": {
       "attribute": "authentication",
       "struct": "Authentication"
+    },
+    "autoTrigger": {
+      "attribute": "auto_trigger",
+      "struct": "AutoTrigger"
+    },
+    "autoTriggerFlowScope": {
+      "attribute": "auto_trigger_flow_scope",
+      "struct": "AutoTriggerFlowScope"
+    },
+    "autoTriggerStepTypes": {
+      "attribute": "auto_trigger_step_types",
+      "struct": "AutoTriggerStepTypes"
     },
     "awsAccessKeyId": {
       "attribute": "aws_access_key_id",
@@ -558,6 +633,10 @@
       "attribute": "browser_analytics",
       "struct": "BrowserAnalytics"
     },
+    "browserApiKey": {
+      "attribute": "browser_api_key",
+      "struct": "BrowserAPIKey"
+    },
     "bucket": {
       "attribute": "bucket",
       "struct": "Bucket"
@@ -601,6 +680,10 @@
     "collectionId": {
       "attribute": "collection_id",
       "struct": "CollectionID"
+    },
+    "collectorUrl": {
+      "attribute": "collector_url",
+      "struct": "CollectorURL"
     },
     "companyAuditsDisabled": {
       "attribute": "company_audits_disabled",
@@ -698,6 +781,10 @@
       "attribute": "entity_id",
       "struct": "EntityID"
     },
+    "environment": {
+      "attribute": "environment",
+      "struct": "Environment"
+    },
     "environmentName": {
       "attribute": "environment_name",
       "struct": "EnvironmentName"
@@ -754,6 +841,10 @@
       "attribute": "from_phone_voice",
       "struct": "FromPhoneVoice"
     },
+    "gzip": {
+      "attribute": "gzip",
+      "struct": "Gzip"
+    },
     "headers": {
       "attribute": "headers",
       "struct": "Headers"
@@ -806,6 +897,10 @@
       "attribute": "journey_name",
       "struct": "JourneyName"
     },
+    "keyId": {
+      "attribute": "key_id",
+      "struct": "KeyID"
+    },
     "language": {
       "attribute": "language",
       "struct": "Language"
@@ -814,6 +909,14 @@
       "attribute": "limit",
       "struct": "Limit"
     },
+    "listenerUrl": {
+      "attribute": "listener_url",
+      "struct": "ListenerURL"
+    },
+    "logType": {
+      "attribute": "log_type",
+      "struct": "LogType"
+    },
     "logsPrefix": {
       "attribute": "logs_prefix",
       "struct": "LogsPrefix"
@@ -821,6 +924,10 @@
     "maskPII": {
       "attribute": "mask_pii",
       "struct": "MaskPII"
+    },
+    "measurementId": {
+      "attribute": "measurement_id",
+      "struct": "MeasurementID"
     },
     "messageStreamId": {
       "attribute": "message_stream_id",
@@ -910,6 +1017,10 @@
       "attribute": "profiling_tags_script_url",
       "struct": "ProfilingTagsScriptURL"
     },
+    "projectApiKey": {
+      "attribute": "project_api_key",
+      "struct": "ProjectAPIKey"
+    },
     "projectId": {
       "attribute": "project_id",
       "struct": "ProjectID"
@@ -933,6 +1044,10 @@
     "publicWriteKey": {
       "attribute": "public_write_key",
       "struct": "PublicWriteKey"
+    },
+    "queryEndpointId": {
+      "attribute": "query_endpoint_id",
+      "struct": "QueryEndpointID"
     },
     "refreshToken": {
       "attribute": "refresh_token",
@@ -1050,6 +1165,14 @@
       "attribute": "session_token",
       "struct": "SessionToken"
     },
+    "shippingMethod": {
+      "attribute": "shipping_method",
+      "struct": "ShippingMethod"
+    },
+    "shippingToken": {
+      "attribute": "shipping_token",
+      "struct": "ShippingToken"
+    },
     "signingSecret": {
       "attribute": "signing_secret",
       "struct": "SigningSecret"
@@ -1094,6 +1217,10 @@
       "attribute": "project_base_url",
       "struct": "ProjectBaseURL"
     },
+    "table": {
+      "attribute": "table",
+      "struct": "Table"
+    },
     "tags": {
       "attribute": "tags",
       "struct": "Tags"
@@ -1133,6 +1260,10 @@
     "troubleshootStreamName": {
       "attribute": "troubleshoot_stream_name",
       "struct": "TroubleshootStreamName"
+    },
+    "url": {
+      "attribute": "url",
+      "struct": "URL"
     },
     "useCloudflareIntegration": {
       "attribute": "use_cloudflare_integration",
@@ -1177,6 +1308,10 @@
     "webApiName": {
       "attribute": "web_api_name",
       "struct": "WebAPIName"
+    },
+    "workflowId": {
+      "attribute": "workflow_id",
+      "struct": "WorkflowID"
     },
     "writeKey": {
       "attribute": "write_key",
