@@ -71,9 +71,6 @@ func TestGatewayRouteAttributeValidation(t *testing.T) {
 		{"slug", "a..b", false},
 		{"slug", "my_tools", false},
 		{"slug", "", false},
-		{"catalog_id", "github", true},
-		{"catalog_id", "salesforce-sandbox", true},
-		{"catalog_id", "gitlab", false},
 		{"type", "custom", true},
 		{"type", "descope", false},
 	}
@@ -335,6 +332,30 @@ func TestGatewayRouteReplaceTriggers(t *testing.T) {
 				mcpRoute.Check(map[string]any{"id": stored("serverUrl", host+"/v2")}),
 				appRoute.Check(map[string]any{"id": stored("outboundAppScopes", []any{"read:org"})}),
 			),
+		},
+	)
+}
+
+func TestGatewayRouteUnknownCatalogServer(t *testing.T) {
+	projectID := testacc.ProjectID(t)
+	g := testacc.Gateway(t)
+	app := testacc.OutboundApp(t)
+	r := testacc.GatewayRoute(t)
+	testacc.Run(t,
+		// the backend knows which servers are in the catalog, so an unknown one only fails when it is applied
+		resource.TestStep{
+			Config: gatewayConfig(projectID, g) + app.Config(`
+				project_id = "`+projectID+`"
+				default_scopes = ["repo"]
+			`) + r.Config(`
+				project_id = "`+projectID+`"
+				gateway_id = `+g.Path()+`.id
+				type = "catalog"
+				slug = "unknown"
+				catalog_id = "no-such-server"
+				outbound_app_id = `+app.Path()+`.id
+			`),
+			ExpectError: regexp.MustCompile(`(?s)Invalid gateway_route configuration.*unknown catalog server`),
 		},
 	)
 }

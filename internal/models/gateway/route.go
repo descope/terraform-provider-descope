@@ -23,8 +23,6 @@ var GatewayRouteSchema = schema.Schema{
 
 var slugValidator = stringvalidator.RegexMatches(regexp.MustCompile(`^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$`), "must only contain lowercase letters, digits, hyphens and periods, and start and end with a letter or a digit")
 
-var catalogIDs = []string{"", "amplitude", "asana", "github", "hubspot", "linear", "notion", "paypal", "salesforce", "salesforce-sandbox", "sentry", "stripe"}
-
 var GatewayRouteAttributes = map[string]schema.Attribute{
 	"id":                  stringattr.Identifier(),
 	"project_id":          stringattr.Required(stringplanmodifier.RequiresReplace()),
@@ -32,7 +30,7 @@ var GatewayRouteAttributes = map[string]schema.Attribute{
 	"type":                stringattr.Required(stringvalidator.OneOf(routeTypeResource, routeTypeCatalog, routeTypeCustom), stringplanmodifier.RequiresReplace()),
 	"slug":                stringattr.Required(slugValidator, stringvalidator.LengthAtMost(63), stringplanmodifier.RequiresReplace()),
 	"resource_id":         stringattr.Default("", stringplanmodifier.RequiresReplace()),
-	"catalog_id":          stringattr.Default("", stringvalidator.OneOf(catalogIDs...), stringplanmodifier.RequiresReplace()),
+	"catalog_id":          stringattr.Default("", stringplanmodifier.RequiresReplace()),
 	"outbound_app_id":     stringattr.Default("", stringplanmodifier.RequiresReplace()),
 	"server_url":          stringattr.Default("", stringattr.URLValidator, stringplanmodifier.RequiresReplace()),
 	"name":                stringattr.Required(stringattr.StandardLenValidator),

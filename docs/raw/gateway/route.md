@@ -64,10 +64,11 @@ catalog_id
 
 - Type: `string`
 
-The server in the Descope catalog to connect to. Must be one of `amplitude`, `asana`, `github`,
+The ID of the server in the Descope catalog to connect to, for example `amplitude`, `asana`, `github`,
 `hubspot`, `linear`, `notion`, `paypal`, `salesforce`, `salesforce-sandbox`, `sentry` or `stripe`.
-Required when `type` is `catalog`, and cannot be set otherwise. Changing this value will require the
-route to be deleted and recreated.
+Servers that are added to the catalog later can be used without updating the provider. Required when `type` is
+`catalog`, and cannot be set otherwise. Changing this value will require the route to be deleted and
+recreated.
 
 
 
