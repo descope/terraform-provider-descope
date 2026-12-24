@@ -11,8 +11,8 @@ description: |-
 
 ## Example Usage
 
-The gateway's `client_secret` is only returned when it is created, so pass it to the deployment from the Terraform
-state or store it in a secrets manager.
+This example creates a gateway and outputs the credentials that its deployment needs. Descope only returns the client
+secret once, when the gateway is created, so make sure you save it somewhere safe, such as a secrets manager.
 
 ```hcl
 resource "descope_gateway" "agents" {

@@ -11,12 +11,15 @@ description: |-
 
 ## Example Usage
 
+This example reads the configuration file of a gateway after its routes are created, and outputs it so you can use it
+in your deployment.
+
 ```hcl
 data "descope_gateway_config" "agents" {
   project_id = descope_project.example.id
   gateway_id = descope_gateway.agents.id
 
-  # Reads the configuration after the routes are applied
+  # Wait for the routes, so they are included in the file
   depends_on = [
     descope_gateway_route.tools,
     descope_gateway_route.github,

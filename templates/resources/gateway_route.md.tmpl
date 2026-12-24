@@ -11,10 +11,13 @@ description: |-
 
 ## Example Usage
 
-### Resources in the project
+### Connect to a resource in your project
 
-A route to an API resource also needs the OpenAPI document of the API. The routes copy the URL of their resource when
-they are created, so `replace_triggered_by` recreates them when its `uris` change.
+This example connects the gateway to an MCP server and to an API that are defined as resources in the same project. For
+an API you also need to provide the URL of its OpenAPI document, so the gateway knows which tools to offer.
+
+A route saves the URL of its resource when it is created, and does not notice if the URL changes later. The
+`replace_triggered_by` setting tells Terraform to recreate the route whenever the `uris` of the resource change.
 
 ```hcl
 resource "descope_mcp_resource" "tools" {
@@ -58,10 +61,13 @@ resource "descope_gateway_route" "orders" {
 }
 ```
 
-### Server in the Descope catalog
+### Connect to a server from the Descope catalog
 
-The route copies the `default_scopes` of its outbound app when it is created, so `replace_triggered_by` recreates it
-when they change.
+This example connects the gateway to the GitHub MCP server. The outbound app lets each user connect their own GitHub
+account, and the gateway uses the token from that account when it calls GitHub.
+
+The route saves the `default_scopes` of the outbound app when it is created. As in the previous example,
+`replace_triggered_by` tells Terraform to recreate the route when they change.
 
 ```hcl
 resource "descope_outbound_app" "github" {
@@ -89,7 +95,10 @@ resource "descope_gateway_route" "github" {
 }
 ```
 
-### Any other MCP server
+### Connect to any other MCP server
+
+Use a custom route for an MCP server that is not in your project or in the catalog. The gateway calls it without any
+credentials.
 
 ```hcl
 resource "descope_gateway_route" "search" {

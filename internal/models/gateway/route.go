@@ -17,7 +17,7 @@ const (
 )
 
 var GatewayRouteSchema = schema.Schema{
-	MarkdownDescription: "Manages a route of an agent gateway. A route connects the gateway to one MCP server or API and serves its tools to agents, either from a resource in the project, from a server in the Descope catalog, or from any other MCP server.",
+	MarkdownDescription: "Manages a route in an agent gateway. Each route connects the gateway to one MCP server or API, and makes its tools available to agents that use the gateway. A route can connect to a resource in your project, to a server from the Descope catalog, or to any other MCP server.",
 	Attributes:          GatewayRouteAttributes,
 }
 

@@ -7,7 +7,7 @@ import (
 )
 
 var GatewayConfigSchema = schema.Schema{
-	MarkdownDescription: "Reads the configuration file for deploying an agent gateway, with all of its current routes. Add the gateway's `descope_gateway_route` resources to `depends_on` so the file is read after they are applied.",
+	MarkdownDescription: "Reads the configuration file that you need to deploy an agent gateway. The file includes all the routes the gateway has when it is read, so list your `descope_gateway_route` resources in `depends_on` to make sure they are created first.",
 	Attributes:          GatewayConfigAttributes,
 }
 

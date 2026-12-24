@@ -2,21 +2,24 @@
 page_title: "descope_gateway_config Data Source - descope"
 subcategory: ""
 description: |-
-  Reads the configuration file for deploying an agent gateway, with all of its current routes. Add the gateway's descope_gateway_route resources to depends_on so the file is read after they are applied.
+  Reads the configuration file that you need to deploy an agent gateway. The file includes all the routes the gateway has when it is read, so list your descope_gateway_route resources in depends_on to make sure they are created first.
 ---
 
 # descope_gateway_config (Data Source)
 
-Reads the configuration file for deploying an agent gateway, with all of its current routes. Add the gateway's `descope_gateway_route` resources to `depends_on` so the file is read after they are applied.
+Reads the configuration file that you need to deploy an agent gateway. The file includes all the routes the gateway has when it is read, so list your `descope_gateway_route` resources in `depends_on` to make sure they are created first.
 
 ## Example Usage
+
+This example reads the configuration file of a gateway after its routes are created, and outputs it so you can use it
+in your deployment.
 
 ```hcl
 data "descope_gateway_config" "agents" {
   project_id = descope_project.example.id
   gateway_id = descope_gateway.agents.id
 
-  # Reads the configuration after the routes are applied
+  # Wait for the routes, so they are included in the file
   depends_on = [
     descope_gateway_route.tools,
     descope_gateway_route.github,
@@ -33,11 +36,11 @@ output "gateway_config" {
 
 ### Required
 
-- `gateway_id` (String) The ID of the gateway to read the configuration file of.
+- `gateway_id` (String) The ID of the gateway whose configuration file you want to read.
 - `project_id` (String) The ID of the Descope project that the gateway belongs to.
 
 ### Read-Only
 
-- `yaml` (String) The configuration file for the deployed gateway, in YAML format. It has a placeholder for the client secret and never the secret itself, which the deployment gets separately from the `client_secret` attribute of the `descope_gateway` resource.
+- `yaml` (String) The configuration file to deploy the gateway with, in YAML format. The client secret is not included. The file has a placeholder for it, and you provide the actual value to the deployment using the `client_secret` attribute of the `descope_gateway` resource.
 
 

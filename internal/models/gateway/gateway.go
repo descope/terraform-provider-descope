@@ -13,7 +13,7 @@ import (
 )
 
 var GatewaySchema = schema.Schema{
-	MarkdownDescription: "Manages an agent gateway in a Descope project. An agent gateway is a deployment that gives AI agents one MCP endpoint in front of many MCP servers and APIs, each of them added with a `descope_gateway_route` resource. Use the `descope_gateway_config` data source to get the configuration file for the deployment.",
+	MarkdownDescription: "Manages an agent gateway in a Descope project. An agent gateway is a server that you deploy, which lets AI agents reach many MCP servers and APIs through a single MCP endpoint. Add each server or API to the gateway with a `descope_gateway_route` resource, and use the `descope_gateway_config` data source to get the configuration file for deploying it.",
 	Attributes:          GatewayAttributes,
 }
 

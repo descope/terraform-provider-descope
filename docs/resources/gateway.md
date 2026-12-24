@@ -2,17 +2,17 @@
 page_title: "descope_gateway Resource - descope"
 subcategory: ""
 description: |-
-  Manages an agent gateway in a Descope project. An agent gateway is a deployment that gives AI agents one MCP endpoint in front of many MCP servers and APIs, each of them added with a descope_gateway_route resource. Use the descope_gateway_config data source to get the configuration file for the deployment.
+  Manages an agent gateway in a Descope project. An agent gateway is a server that you deploy, which lets AI agents reach many MCP servers and APIs through a single MCP endpoint. Add each server or API to the gateway with a descope_gateway_route resource, and use the descope_gateway_config data source to get the configuration file for deploying it.
 ---
 
 # descope_gateway (Resource)
 
-Manages an agent gateway in a Descope project. An agent gateway is a deployment that gives AI agents one MCP endpoint in front of many MCP servers and APIs, each of them added with a `descope_gateway_route` resource. Use the `descope_gateway_config` data source to get the configuration file for the deployment.
+Manages an agent gateway in a Descope project. An agent gateway is a server that you deploy, which lets AI agents reach many MCP servers and APIs through a single MCP endpoint. Add each server or API to the gateway with a `descope_gateway_route` resource, and use the `descope_gateway_config` data source to get the configuration file for deploying it.
 
 ## Example Usage
 
-The gateway's `client_secret` is only returned when it is created, so pass it to the deployment from the Terraform
-state or store it in a secrets manager.
+This example creates a gateway and outputs the credentials that its deployment needs. Descope only returns the client
+secret once, when the gateway is created, so make sure you save it somewhere safe, such as a secrets manager.
 
 ```hcl
 resource "descope_gateway" "agents" {
@@ -37,19 +37,19 @@ output "gateway_client_secret" {
 
 ### Required
 
-- `base_url` (String) The public URL that the gateway is deployed at, with only a scheme and a host, for example `https://gateway.example.com`. Agents connect to the gateway at this URL followed by `/mcp`. Changing this value will require the gateway to be deleted and recreated, with a new client ID and secret.
+- `base_url` (String) The public URL where you deploy the gateway, for example `https://gateway.example.com`. Only include the scheme and host, without a path or a trailing slash. Agents connect to the gateway by adding `/mcp` to this URL. Changing this value deletes the gateway and creates a new one, with a new client ID and secret.
 - `name` (String) A name for the gateway.
 - `project_id` (String) The ID of the Descope project this gateway belongs to. Changing this value will require the resource to be deleted and recreated.
 
 ### Optional
 
-- `deletion_protection` (Boolean) Protects the gateway from being accidentally destroyed or replaced. Destroying or replacing a gateway also deletes its routes and the client that its deployment authenticates with, so gateways are protected by default. To allow the gateway to be destroyed or replaced, for example in ephemeral test environments, set this attribute to `false` and apply the change first.
+- `deletion_protection` (Boolean) Prevents the gateway from being destroyed or replaced by accident. Deleting a gateway also deletes its routes and the credentials used by its deployment, so this protection is on by default. If you do want to destroy or replace the gateway, for example in a test environment, set this attribute to `false` and apply that change first.
 - `description` (String) A description for the gateway.
 
 ### Read-Only
 
-- `client_id` (String) The client ID that the deployed gateway authenticates to Descope with.
-- `client_secret` (String, Sensitive) The client secret that the deployed gateway authenticates to Descope with. It is only available when the gateway is created by Terraform, and is empty for an imported gateway.
+- `client_id` (String) The client ID that the deployed gateway uses to authenticate with Descope.
+- `client_secret` (String, Sensitive) The client secret that the deployed gateway uses to authenticate with Descope. Descope only returns the secret once, when the gateway is created. If you import an existing gateway this value is empty.
 - `id` (String) The ID of this resource.
 
 
