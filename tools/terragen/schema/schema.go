@@ -150,96 +150,104 @@ func (s *Schema) addFile(root string, dirs []string, filename string) {
 
 			fieldName := strings.Trim(key.Value, `"`)
 
-			value, ok := pair.Value.(*ast.CallExpr)
-			if !ok {
-				log.Fatalf("unexpected value for field %s in %s in %s: wanted *ast.CallExpr, found %T", fieldName, varName, path, pair.Value)
-			}
-
-			lead := value.Fun
-			if i, ok := lead.(*ast.IndexExpr); ok {
-				lead = i.X
-			}
-
-			f, ok := lead.(*ast.SelectorExpr)
-			if !ok {
-				log.Fatalf("unexpected function in value for field %s in %s in %s: wanted *ast.SelectorExpr, found %T", fieldName, varName, path, value.Fun)
-			}
-
-			field := &Field{
-				Name:        fieldName,
-				Declaration: string(source[fileset.Position(value.Pos()).Offset:fileset.Position(value.End()).Offset]),
-			}
-
-			field.Type, field.Element, ok = fieldTypeFromSelector(f)
-			if !ok {
-				log.Fatalf("unexpected package type in value for field %s in %s in %s: %v", fieldName, varName, path, f.X)
-			}
-
+			var field *Field
 			var variant string
-			if s := f.Sel; s == nil {
-				log.Fatalf("unexpected nil selector in value for field %s in %s in %s: %v", fieldName, varName, path, f.X)
+			if lit, ok := pair.Value.(*ast.CompositeLit); ok {
+				field = literalField(fieldName, lit, source, fileset)
+				if field == nil {
+					log.Fatalf("unexpected literal value for field %s in %s in %s: only schema.StringAttribute is supported", fieldName, varName, path)
+				}
 			} else {
-				variant = s.Name
-			}
+				value, ok := pair.Value.(*ast.CallExpr)
+				if !ok {
+					log.Fatalf("unexpected value for field %s in %s in %s: wanted *ast.CallExpr, found %T", fieldName, varName, path, pair.Value)
+				}
 
-			if trimmed := strings.TrimPrefix(variant, "Secret"); field.Type == FieldTypeString && trimmed != variant {
-				field.Type = FieldTypeSecret
-				variant = trimmed
-			}
+				lead := value.Fun
+				if i, ok := lead.(*ast.IndexExpr); ok {
+					lead = i.X
+				}
 
-			if trimmed := strings.TrimSuffix(variant, "Required"); trimmed != variant {
-				field.Required = true
-				variant = trimmed
-			}
+				f, ok := lead.(*ast.SelectorExpr)
+				if !ok {
+					log.Fatalf("unexpected function in value for field %s in %s in %s: wanted *ast.SelectorExpr, found %T", fieldName, varName, path, value.Fun)
+				}
 
-			if field.Type == FieldTypeObject || field.Type == FieldTypeMap || field.Type == FieldTypeList || field.Type == FieldTypeSet {
-				if field.Element == "" {
-					if len(value.Args) < 1 {
-						log.Fatalf("unexpected empty arguments in %s field %s in %s in %s", field.Type, fieldName, varName, path)
-					}
-					for _, arg := range value.Args {
-						switch a := arg.(type) {
-						case *ast.Ident:
-							field.Element = fmt.Sprintf("%s.%s", pkg, a.Name)
-						case *ast.SelectorExpr:
-							ident, _ := a.X.(*ast.Ident)
-							field.Element = fmt.Sprintf("%s.%s", ident.Name, a.Sel.Name)
-						default:
-							log.Fatalf("unexpected element type in %s field %s in %s in %s: %T", field.Type, fieldName, varName, path, a)
+				field = &Field{
+					Name:        fieldName,
+					Declaration: string(source[fileset.Position(value.Pos()).Offset:fileset.Position(value.End()).Offset]),
+				}
+
+				field.Type, field.Element, ok = fieldTypeFromSelector(f)
+				if !ok {
+					log.Fatalf("unexpected package type in value for field %s in %s in %s: %v", fieldName, varName, path, f.X)
+				}
+
+				if s := f.Sel; s == nil {
+					log.Fatalf("unexpected nil selector in value for field %s in %s in %s: %v", fieldName, varName, path, f.X)
+				} else {
+					variant = s.Name
+				}
+
+				if trimmed := strings.TrimPrefix(variant, "Secret"); field.Type == FieldTypeString && trimmed != variant {
+					field.Type = FieldTypeSecret
+					variant = trimmed
+				}
+
+				if trimmed := strings.TrimSuffix(variant, "Required"); trimmed != variant {
+					field.Required = true
+					variant = trimmed
+				}
+
+				if field.Type == FieldTypeObject || field.Type == FieldTypeMap || field.Type == FieldTypeList || field.Type == FieldTypeSet {
+					if field.Element == "" {
+						if len(value.Args) < 1 {
+							log.Fatalf("unexpected empty arguments in %s field %s in %s in %s", field.Type, fieldName, varName, path)
 						}
-						if strings.HasSuffix(field.Element, "Attributes") {
-							field.Element = strings.TrimSuffix(field.Element, "Attributes")
-							if len(dirs) > 0 && !strings.Contains(field.Element, ".") {
-								field.Element = dirs[len(dirs)-1] + "." + field.Element
+						for _, arg := range value.Args {
+							switch a := arg.(type) {
+							case *ast.Ident:
+								field.Element = fmt.Sprintf("%s.%s", pkg, a.Name)
+							case *ast.SelectorExpr:
+								ident, _ := a.X.(*ast.Ident)
+								field.Element = fmt.Sprintf("%s.%s", ident.Name, a.Sel.Name)
+							default:
+								log.Fatalf("unexpected element type in %s field %s in %s in %s: %T", field.Type, fieldName, varName, path, a)
 							}
-							break
+							if strings.HasSuffix(field.Element, "Attributes") {
+								field.Element = strings.TrimSuffix(field.Element, "Attributes")
+								if len(dirs) > 0 && !strings.Contains(field.Element, ".") {
+									field.Element = dirs[len(dirs)-1] + "." + field.Element
+								}
+								break
+							}
 						}
 					}
+					if field.Element == "" {
+						log.Fatalf("failed to find element type in %s field %s in %s in %s", field.Type, fieldName, varName, path)
+					}
 				}
-				if field.Element == "" {
-					log.Fatalf("failed to find element type in %s field %s in %s in %s", field.Type, fieldName, varName, path)
-				}
-			}
 
-			if variant == "Default" && (field.Type == FieldTypeBool || field.Type == FieldTypeFloat || field.Type == FieldTypeInt || field.Type == FieldTypeString) {
-				if len(value.Args) < 1 {
-					log.Fatalf("unexpected missing default in %s field %s in %s in %s", field.Type, fieldName, varName, path)
-				}
-				switch a := value.Args[0].(type) {
-				case *ast.BasicLit:
-					if a.Value != `""` && a.Value != "0" {
-						field.Default = a.Value
+				if variant == "Default" && (field.Type == FieldTypeBool || field.Type == FieldTypeFloat || field.Type == FieldTypeInt || field.Type == FieldTypeString) {
+					if len(value.Args) < 1 {
+						log.Fatalf("unexpected missing default in %s field %s in %s in %s", field.Type, fieldName, varName, path)
 					}
-				case *ast.Ident:
-					if a.Name != "false" {
-						field.Default = a.Name
+					switch a := value.Args[0].(type) {
+					case *ast.BasicLit:
+						if a.Value != `""` && a.Value != "0" {
+							field.Default = a.Value
+						}
+					case *ast.Ident:
+						if a.Name != "false" {
+							field.Default = a.Name
+						}
+					case *ast.SelectorExpr:
+						// constant defaults from another package (e.g. `helpers.DescopeConnector`) aren't evaluated, so no default is documented
+					default:
+						log.Fatalf("unexpected default type in %s field %s in %s in %s: %T", field.Type, fieldName, varName, path, a)
 					}
-				case *ast.SelectorExpr:
-					// constant defaults from another package (e.g. `helpers.DescopeConnector`) aren't evaluated, so no default is documented
-				default:
-					log.Fatalf("unexpected default type in %s field %s in %s in %s: %T", field.Type, fieldName, varName, path, a)
+					variant = ""
 				}
-				variant = ""
 			}
 
 			// ignore identifier fields as they're not entered by the user
@@ -443,6 +451,28 @@ func fieldTypeFromSelector(selector *ast.SelectorExpr) (FieldType, string, bool)
 		}
 	}
 	return "", "", false
+}
+
+func literalField(name string, lit *ast.CompositeLit, source []byte, fileset *token.FileSet) *Field {
+	sel, ok := lit.Type.(*ast.SelectorExpr)
+	if !ok || sel.Sel.Name != "StringAttribute" {
+		return nil
+	}
+	field := &Field{
+		Name:        name,
+		Type:        FieldTypeString,
+		Declaration: string(source[fileset.Position(lit.Pos()).Offset:fileset.Position(lit.End()).Offset]),
+	}
+	for _, e := range lit.Elts {
+		if kv, ok := e.(*ast.KeyValueExpr); ok {
+			if k, ok := kv.Key.(*ast.Ident); ok && k.Name == "Required" {
+				if v, ok := kv.Value.(*ast.Ident); ok && v.Name == "true" {
+					field.Required = true
+				}
+			}
+		}
+	}
+	return field
 }
 
 // sorts directory entries by files first, directories later, then in lexical order
