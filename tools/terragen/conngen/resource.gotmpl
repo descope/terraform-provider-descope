@@ -20,6 +20,9 @@ import (
 	"github.com/descope/terraform-provider-descope/internal/attrs/objattr"
     {{- end }}
 	"github.com/descope/terraform-provider-descope/internal/attrs/stringattr"
+    {{- if .HasField "multi-select" }}
+	"github.com/descope/terraform-provider-descope/internal/attrs/strsetattr"
+    {{- end }}
     {{- if or (.HasField "object") (.HasField "secret-object") }}
 	"github.com/descope/terraform-provider-descope/internal/attrs/strmapattr"
     {{- end }}
@@ -131,18 +134,22 @@ func (m *{{.ResourceStructName}}Model) Validate(h *helpers.Handler) {
 		{{- end }}
 		{{- if eq .Dependency.Field.Type "string" }}
 			{{- if .Dependency.Value }}
+				{{- if not .HasNonZeroInitial }}
 				if {{ .IsNonZero }} && m.{{ .Dependency.Field.ResourceFieldName }}.ValueString() != "" && m.{{ .Dependency.Field.ResourceFieldName }}.ValueString() != "{{ .Dependency.Value }}" {
 					h.Conflict("The {{.ResourceAttributeName}} field can only be used when {{ .Dependency.Field.ResourceAttributeName }} is set to '{{ .Dependency.Value }}'")
 				}
+				{{- end }}
 				{{- if .Required }}
 					if {{ .IsZero }} && !m.{{ .ResourceFieldName }}.IsUnknown() && m.{{ .Dependency.Field.ResourceFieldName }}.ValueString() == "{{ .Dependency.Value }}" {
 						h.Conflict("The {{.ResourceAttributeName}} field is required when {{ .Dependency.Field.ResourceAttributeName }} is set to '{{ .Dependency.Value }}'")
 					}
 				{{- end }}
 			{{- else }}
+				{{- if not .HasNonZeroInitial }}
 				if {{ .IsNonZero }} && m.{{ .Dependency.Field.ResourceFieldName }}.ValueString() != "" && !slices.Contains({{ .Dependency.ValuesSlice }}, m.{{ .Dependency.Field.ResourceFieldName }}.ValueString()) {
 					h.Conflict("The {{.ResourceAttributeName}} field can only be used when {{ .Dependency.Field.ResourceAttributeName }} is one of {{ .Dependency.Values }}")
 				}
+				{{- end }}
 				{{- if .Required }}
 					if {{ .IsZero }} && !m.{{ .ResourceFieldName }}.IsUnknown() && slices.Contains({{ .Dependency.ValuesSlice }}, m.{{ .Dependency.Field.ResourceFieldName }}.ValueString()) {
 						h.Conflict("The {{.ResourceAttributeName}} field is required when {{ .Dependency.Field.ResourceAttributeName }} is one of {{ .Dependency.Values }}")
