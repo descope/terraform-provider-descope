@@ -1,0 +1,105 @@
+---
+page_title: "{{ .Name }} {{ .Type }} - descope"
+subcategory: ""
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{ .Name }} ({{ .Type }})
+
+{{ .Description | trimspace }}
+
+## Example Usage
+
+### Resources in the project
+
+A route to an API resource also needs the OpenAPI document of the API. The routes copy the URL of their resource when
+they are created, so `replace_triggered_by` recreates them when its `uris` change.
+
+```hcl
+resource "descope_mcp_resource" "tools" {
+  project_id  = descope_project.example.id
+  name        = "Internal Tools"
+  uris        = ["https://tools.example.com/mcp"]
+  issuer_type = "mcpServer"
+}
+
+resource "descope_gateway_route" "tools" {
+  project_id  = descope_project.example.id
+  gateway_id  = descope_gateway.agents.id
+  name        = "Internal Tools"
+  type        = "resource"
+  slug        = "tools"
+  resource_id = descope_mcp_resource.tools.id
+
+  lifecycle {
+    replace_triggered_by = [descope_mcp_resource.tools.uris]
+  }
+}
+
+resource "descope_api_resource" "orders" {
+  project_id = descope_project.example.id
+  name       = "Orders API"
+  uris       = ["https://orders.example.com"]
+}
+
+resource "descope_gateway_route" "orders" {
+  project_id          = descope_project.example.id
+  gateway_id          = descope_gateway.agents.id
+  name                = "Orders API"
+  type                = "resource"
+  slug                = "orders"
+  resource_id         = descope_api_resource.orders.id
+  open_api_schema_url = "https://orders.example.com/openapi.json"
+
+  lifecycle {
+    replace_triggered_by = [descope_api_resource.orders.uris]
+  }
+}
+```
+
+### Server in the Descope catalog
+
+The route copies the `default_scopes` of its outbound app when it is created, so `replace_triggered_by` recreates it
+when they change.
+
+```hcl
+resource "descope_outbound_app" "github" {
+  project_id        = descope_project.example.id
+  name              = "GitHub"
+  client_id         = var.github_client_id
+  client_secret     = var.github_client_secret
+  authorization_url = "https://github.com/login/oauth/authorize"
+  token_url         = "https://github.com/login/oauth/access_token"
+  default_scopes    = ["repo", "read:org"]
+}
+
+resource "descope_gateway_route" "github" {
+  project_id      = descope_project.example.id
+  gateway_id      = descope_gateway.agents.id
+  name            = "GitHub"
+  type            = "catalog"
+  slug            = "github"
+  catalog_id      = "github"
+  outbound_app_id = descope_outbound_app.github.id
+
+  lifecycle {
+    replace_triggered_by = [descope_outbound_app.github.default_scopes]
+  }
+}
+```
+
+### Any other MCP server
+
+```hcl
+resource "descope_gateway_route" "search" {
+  project_id = descope_project.example.id
+  gateway_id = descope_gateway.agents.id
+  name       = "Search"
+  type       = "custom"
+  slug       = "search"
+  server_url = "https://search.example.com/mcp"
+}
+```
+
+{{ .SchemaMarkdown }}

@@ -1,0 +1,35 @@
+---
+page_title: "{{ .Name }} {{ .Type }} - descope"
+subcategory: ""
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{ .Name }} ({{ .Type }})
+
+{{ .Description | trimspace }}
+
+## Example Usage
+
+The gateway's `client_secret` is only returned when it is created, so pass it to the deployment from the Terraform
+state or store it in a secrets manager.
+
+```hcl
+resource "descope_gateway" "agents" {
+  project_id  = descope_project.example.id
+  name        = "Agents"
+  description = "MCP endpoint for our AI agents"
+  base_url    = "https://agents.example.com"
+}
+
+output "gateway_client_id" {
+  value = descope_gateway.agents.client_id
+}
+
+output "gateway_client_secret" {
+  value     = descope_gateway.agents.client_secret
+  sensitive = true
+}
+```
+
+{{ .SchemaMarkdown }}

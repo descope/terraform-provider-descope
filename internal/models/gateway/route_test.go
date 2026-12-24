@@ -267,6 +267,78 @@ func TestGatewayRouteCatalog(t *testing.T) {
 	)
 }
 
+func TestGatewayRouteReplaceTriggers(t *testing.T) {
+	projectID := testacc.ProjectID(t)
+	g := testacc.Gateway(t)
+	mcp := testacc.MCPResource(t)
+	app := testacc.OutboundApp(t)
+	mcpRoute := testacc.GatewayRoute(t)
+	mcpRoute.ID = "mcp"
+	appRoute := testacc.GatewayRoute(t)
+	appRoute.ID = "app"
+	host := "https://" + strings.ToLower(mcp.Name) + ".example.com"
+	config := func(path, scopes string) string {
+		return gatewayConfig(projectID, g) + mcp.Config(`
+			project_id = "`+projectID+`"
+			uris = ["`+host+path+`"]
+			issuer_type = "mcpServer"
+		`) + app.Config(`
+			project_id = "`+projectID+`"
+			client_id = "client"
+			client_secret = "not-a-real-secret"
+			authorization_url = "https://github.com/login/oauth/authorize"
+			token_url = "https://github.com/login/oauth/access_token"
+			default_scopes = `+scopes+`
+		`) + mcpRoute.Config(`
+			project_id = "`+projectID+`"
+			gateway_id = `+g.Path()+`.id
+			type = "resource"
+			slug = "mcp"
+			resource_id = `+mcp.Path()+`.id
+			lifecycle {
+				replace_triggered_by = [`+mcp.Path()+`.uris]
+			}
+		`) + appRoute.Config(`
+			project_id = "`+projectID+`"
+			gateway_id = `+g.Path()+`.id
+			type = "catalog"
+			slug = "github"
+			catalog_id = "github"
+			outbound_app_id = `+app.Path()+`.id
+			lifecycle {
+				replace_triggered_by = [`+app.Path()+`.default_scopes]
+			}
+		`)
+	}
+	stored := func(field string, want any) func(string) error {
+		return func(id string) error {
+			require.Equal(t, want, testacc.OutOfBandGet(t, projectID, "/v1/mgmt/gateway/route", map[string]string{"id": id})[field])
+			return nil
+		}
+	}
+	testacc.RunWithDestroyCheck(t, "descope_gateway_route",
+		resource.TestStep{
+			Config: config("/v1", `["repo"]`),
+			Check: resource.ComposeAggregateTestCheckFunc(
+				mcpRoute.Check(map[string]any{"id": stored("serverUrl", host+"/v1")}),
+				appRoute.Check(map[string]any{"id": stored("outboundAppScopes", []any{"repo"})}),
+			),
+		},
+		// the routes copy these values when they are created, so they are recreated to pick up the new ones
+		resource.TestStep{
+			Config: config("/v2", `["read:org"]`),
+			ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+				plancheck.ExpectResourceAction(mcpRoute.Path(), plancheck.ResourceActionDestroyBeforeCreate),
+				plancheck.ExpectResourceAction(appRoute.Path(), plancheck.ResourceActionDestroyBeforeCreate),
+			}},
+			Check: resource.ComposeAggregateTestCheckFunc(
+				mcpRoute.Check(map[string]any{"id": stored("serverUrl", host+"/v2")}),
+				appRoute.Check(map[string]any{"id": stored("outboundAppScopes", []any{"read:org"})}),
+			),
+		},
+	)
+}
+
 func TestGatewayRouteInvalidConfig(t *testing.T) {
 	projectID := testacc.ProjectID(t)
 	r := testacc.GatewayRoute(t)

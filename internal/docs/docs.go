@@ -2133,7 +2133,8 @@ var docsGatewayRoute = map[string]string{
 		"this value will require the route to be deleted and recreated.",
 	"resource_id": "The ID of the `descope_mcp_resource` or `descope_api_resource` to connect to. Required when `type` is " +
 		"`resource`, and cannot be set otherwise. Changing this value will require the route to be deleted and " +
-		"recreated.",
+		"recreated. The route copies the URL of the resource when it is created, so changing the `uris` of the resource " +
+		"does not update the route. Use `replace_triggered_by` as in the example above to recreate it.",
 	"catalog_id": "The server in the Descope catalog to connect to. Must be one of `amplitude`, `asana`, `github`, " +
 		"`hubspot`, `linear`, `notion`, `paypal`, `salesforce`, `salesforce-sandbox`, `sentry` or `stripe`. " +
 		"Required when `type` is `catalog`, and cannot be set otherwise. Changing this value will require the " +
@@ -2141,7 +2142,8 @@ var docsGatewayRoute = map[string]string{
 	"outbound_app_id": "The ID of the `descope_outbound_app` that has the user's token for the catalog server. An app that " +
 		"uses OAuth must have `default_scopes`, which the route takes when it is created. Required when `type` " +
 		"is `catalog`, and cannot be set otherwise. Changing this value will require the route to be deleted " +
-		"and recreated.",
+		"and recreated. The route does not follow later changes to `default_scopes`. Use `replace_triggered_by` as " +
+		"in the example above to recreate it.",
 	"server_url": "The URL of the MCP server to connect to. Required when `type` is `custom`, and cannot be set otherwise. " +
 		"Changing this value will require the route to be deleted and recreated.",
 	"name": "A name for the route.",

@@ -1,0 +1,31 @@
+---
+page_title: "{{ .Name }} {{ .Type }} - descope"
+subcategory: ""
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{ .Name }} ({{ .Type }})
+
+{{ .Description | trimspace }}
+
+## Example Usage
+
+```hcl
+data "descope_gateway_config" "agents" {
+  project_id = descope_project.example.id
+  gateway_id = descope_gateway.agents.id
+
+  # Reads the configuration after the routes are applied
+  depends_on = [
+    descope_gateway_route.tools,
+    descope_gateway_route.github,
+  ]
+}
+
+output "gateway_config" {
+  value = data.descope_gateway_config.agents.yaml
+}
+```
+
+{{ .SchemaMarkdown }}
