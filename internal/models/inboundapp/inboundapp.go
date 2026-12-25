@@ -2,14 +2,17 @@ package inboundapp
 
 import (
 	"context"
+	"regexp"
 
 	"github.com/descope/terraform-provider-descope/internal/attrs/boolattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/jsonattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/listattr"
+	"github.com/descope/terraform-provider-descope/internal/attrs/mapattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/objattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/stringattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/strsetattr"
 	"github.com/descope/terraform-provider-descope/internal/helpers"
+	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -20,6 +23,8 @@ import (
 )
 
 const clientTypeReplacementDescription = "Changing the client type replaces the app, except from the legacy empty value to confidential."
+
+var idJagTargetKeyPattern = regexp.MustCompile(`^[^\s\v\x{85}\pZ](?s:.*[^\s\v\x{85}\pZ])?$`)
 
 var clientTypeReplacement = stringplanmodifier.RequiresReplaceIf(isClientTypeReplacement, clientTypeReplacementDescription, clientTypeReplacementDescription)
 
@@ -37,6 +42,7 @@ var InboundAppAttributes = map[string]schema.Attribute{
 	"connections_scopes":               listattr.Default[ApplicationScopeModel](ApplicationScopeAttributes),
 	"session_settings":                 objattr.Optional[SessionSettingsModel](SessionSettingsAttributes),
 	"token_hook_settings":              objattr.Optional[TokenHookSettingsModel](TokenHookSettingsAttributes, TokenHookSettingsValidator, objectplanmodifier.UseStateForUnknown()),
+	"id_jag_target_clients":            mapattr.Default[IDJAGTargetClientModel](IDJAGTargetClientAttributes, IDJAGTargetClientValidator, mapvalidator.SizeAtMost(100), mapvalidator.KeysAre(stringvalidator.LengthBetween(1, 1000), stringvalidator.RegexMatches(idJagTargetKeyPattern, "must not start or end with whitespace"))),
 	"audience_whitelist":               strsetattr.Default(),
 	"force_add_all_authorization_info": boolattr.Default(false),
 	"force_dpop":                       boolattr.Default(false),
@@ -78,6 +84,7 @@ type InboundAppModel struct {
 	ConnectionsScopes            listattr.Type[ApplicationScopeModel]        `tfsdk:"connections_scopes"`
 	SessionSettings              objattr.Type[SessionSettingsModel]          `tfsdk:"session_settings"`
 	TokenHookSettings            objattr.Type[TokenHookSettingsModel]        `tfsdk:"token_hook_settings"`
+	IDJAGTargetClients           mapattr.Type[IDJAGTargetClientModel]        `tfsdk:"id_jag_target_clients"`
 	AudienceWhitelist            strsetattr.Type                             `tfsdk:"audience_whitelist"`
 	ForceAddAllAuthorizationInfo boolattr.Type                               `tfsdk:"force_add_all_authorization_info"`
 	ForceDpop                    boolattr.Type                               `tfsdk:"force_dpop"`
@@ -113,6 +120,7 @@ func (m *InboundAppModel) Values(h *helpers.Handler) map[string]any {
 	listattr.Get(m.ConnectionsScopes, data, "connectionsScopes", h)
 	objattr.Get(m.SessionSettings, data, "sessionSettings", h)
 	objattr.Get(m.TokenHookSettings, data, "tokenHookSettings", h)
+	mapattr.Get(m.IDJAGTargetClients, data, "idJagTargetClients", h)
 	strsetattr.Get(m.AudienceWhitelist, data, "audienceWhitelist", h)
 	boolattr.Get(m.ForceAddAllAuthorizationInfo, data, "forceAddAllAuthorizationInfo")
 	boolattr.Get(m.ForceDpop, data, "forceDpop")
@@ -150,6 +158,7 @@ func (m *InboundAppModel) SetValues(h *helpers.Handler, data map[string]any) {
 	if data["tokenHookSettings"] != nil || !isRemovedTokenHook(m.TokenHookSettings, h) {
 		objattr.Set(&m.TokenHookSettings, data, "tokenHookSettings", h, objattr.AlwaysSetAttributeValue)
 	}
+	mapattr.Set(&m.IDJAGTargetClients, data, "idJagTargetClients", h)
 	strsetattr.Set(&m.AudienceWhitelist, data, "audienceWhitelist", h)
 	boolattr.Set(&m.ForceAddAllAuthorizationInfo, data, "forceAddAllAuthorizationInfo")
 	boolattr.Set(&m.ForceDpop, data, "forceDpop")
