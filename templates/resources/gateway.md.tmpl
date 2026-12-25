@@ -1,0 +1,35 @@
+---
+page_title: "{{ .Name }} {{ .Type }} - descope"
+subcategory: ""
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{ .Name }} ({{ .Type }})
+
+{{ .Description | trimspace }}
+
+## Example Usage
+
+This example creates a gateway and outputs the credentials that its deployment needs. Descope only returns the client
+secret once, when the gateway is created, so make sure you save it somewhere safe, such as a secrets manager.
+
+```hcl
+resource "descope_gateway" "agents" {
+  project_id  = descope_project.example.id
+  name        = "Agents"
+  description = "MCP endpoint for our AI agents"
+  base_url    = "https://agents.example.com"
+}
+
+output "gateway_client_id" {
+  value = descope_gateway.agents.client_id
+}
+
+output "gateway_client_secret" {
+  value     = descope_gateway.agents.client_secret
+  sensitive = true
+}
+```
+
+{{ .SchemaMarkdown }}

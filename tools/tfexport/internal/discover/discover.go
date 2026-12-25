@@ -24,17 +24,55 @@ func Snapshot(ctx context.Context, client *infra.Client, projectID string) (map[
 	return files, nil
 }
 
-func InboundApps(ctx context.Context, client *infra.Client, projectID string) ([]Instance, error) {
+func InboundApps(ctx context.Context, client *infra.Client, projectID string, gatewayClientIDs []string) ([]Instance, error) {
 	data, err := client.Get(ctx, projectID, "/v1/mgmt/thirdparty/apps/load", nil)
 	if err != nil {
 		return nil, err
 	}
+	return inboundAppInstances(anyObjectList(data["apps"]), gatewayClientIDs), nil
+}
+
+func inboundAppInstances(apps []map[string]any, gatewayClientIDs []string) []Instance {
 	var instances []Instance
-	for _, app := range anyObjectList(data["apps"]) {
+	for _, app := range apps {
 		id, _ := app["id"].(string)
 		name, _ := app["name"].(string)
-		if id != "" {
+		clientID, _ := app["clientId"].(string)
+		if id != "" && !slices.Contains(gatewayClientIDs, clientID) {
 			instances = append(instances, Instance{Resource: "descope_inbound_app", ID: id, Name: name})
+		}
+	}
+	return instances
+}
+
+func Gateways(ctx context.Context, client *infra.Client, projectID string) (instances []Instance, clientIDs []string, err error) {
+	data, err := client.Get(ctx, projectID, "/v1/mgmt/gateway/all", nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, gateway := range anyObjectList(data["gateways"]) {
+		id, _ := gateway["id"].(string)
+		name, _ := gateway["name"].(string)
+		clientID, _ := gateway["clientId"].(string)
+		if id != "" {
+			instances = append(instances, Instance{Resource: "descope_gateway", ID: id, Name: name})
+			clientIDs = append(clientIDs, clientID)
+		}
+	}
+	return instances, clientIDs, nil
+}
+
+func GatewayRoutes(ctx context.Context, client *infra.Client, projectID, gatewayID string) ([]Instance, error) {
+	data, err := client.Get(ctx, projectID, "/v1/mgmt/gateway/route/all", map[string]string{"gatewayId": gatewayID})
+	if err != nil {
+		return nil, err
+	}
+	var instances []Instance
+	for _, route := range anyObjectList(data["routes"]) {
+		id, _ := route["id"].(string)
+		name, _ := route["name"].(string)
+		if id != "" {
+			instances = append(instances, Instance{Resource: "descope_gateway_route", ID: id, Name: name})
 		}
 	}
 	return instances, nil

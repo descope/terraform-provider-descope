@@ -62,6 +62,16 @@ func MCPResource(t *testing.T) *Resource {
 	return r
 }
 
+func Gateway(t *testing.T) *Resource {
+	r := newResource(t, "gateway")
+	r.Defaults = []string{"deletion_protection = false"}
+	return r
+}
+
+func GatewayRoute(t *testing.T) *Resource {
+	return newResource(t, "gateway_route")
+}
+
 func Engine(t *testing.T) *Resource {
 	return newResource(t, "engine")
 }

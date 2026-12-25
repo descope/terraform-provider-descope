@@ -2403,6 +2403,70 @@ var docsFlow = map[string]string{
 		"`.tf` file using the `data = file(\"...\")` syntax.",
 }
 
+var docsGatewayConfig = map[string]string{
+	"project_id": "The ID of the Descope project that the gateway belongs to.",
+	"gateway_id": "The ID of the gateway whose configuration file you want to read.",
+	"yaml": "The configuration file to deploy the gateway with, in YAML format. The client secret is not " +
+		"included. The file has a placeholder for it, and you provide the actual value to the deployment " +
+		"using the `client_secret` attribute of the `descope_gateway` resource.",
+}
+
+var docsGateway = map[string]string{
+	"project_id": "The ID of the Descope project this gateway belongs to. Changing this value will require the resource " +
+		"to be deleted and recreated.",
+	"base_url": "The public URL where you deploy the gateway, for example `https://gateway.example.com`. Only include " +
+		"the scheme and host, without a path or a trailing slash. Agents connect to the gateway by adding " +
+		"`/mcp` to this URL. Changing this value deletes the gateway and creates a new one, with a new client " +
+		"ID and secret.",
+	"deletion_protection": "Prevents the gateway from being destroyed or replaced by accident. Deleting a gateway also deletes " +
+		"its routes and the credentials used by its deployment, so this protection is on by default. If you " +
+		"do want to destroy or replace the gateway, for example in a test environment, set this attribute to " +
+		"`false` and apply that change first.",
+	"name":        "A name for the gateway.",
+	"description": "A description for the gateway.",
+	"client_id":   "The client ID that the deployed gateway uses to authenticate with Descope.",
+	"client_secret": "The client secret that the deployed gateway uses to authenticate with Descope. Descope only returns " +
+		"the secret once, when the gateway is created. If you import an existing gateway this value is empty.",
+}
+
+var docsGatewayRoute = map[string]string{
+	"project_id": "The ID of the Descope project this route belongs to. Changing this value will require the resource to " +
+		"be deleted and recreated.",
+	"gateway_id": "The ID of the gateway this route belongs to. Changing this value deletes the route and creates a new " +
+		"one.",
+	"type": "The kind of server the route connects to. Use `resource` to connect to an MCP server or API that is " +
+		"defined as a resource in your project, in which case the gateway calls it with a Descope token. Use " +
+		"`catalog` to connect to an MCP server from the Descope catalog, using a token that the user granted " +
+		"through an outbound app. Use `custom` to connect to any other MCP server, which the gateway calls " +
+		"without any credentials. Changing this value deletes the route and creates a new one.",
+	"slug": "A short name that identifies the route in its gateway. It is used in the URL of the route, and it is " +
+		"added to the start of the names of its tools. Each route in a gateway must have a different slug, " +
+		"with up to 63 lowercase letters, digits, hyphens or periods. Changing this value deletes the route " +
+		"and creates a new one.",
+	"resource_id": "The ID of the `descope_mcp_resource` or `descope_api_resource` to connect to. This is required when " +
+		"`type` is `resource`, and cannot be set for other types. Changing this value deletes the route and " +
+		"creates a new one. The route saves the URL of the resource when it is created. If you change the " +
+		"`uris` of the resource later, the route keeps using the old URL until it is recreated. The example " +
+		"above shows how to have Terraform do this for you with `replace_triggered_by`.",
+	"catalog_id": "The ID of the MCP server in the Descope catalog, for example `amplitude`, `asana`, `github`, " +
+		"`hubspot`, `linear`, `notion`, `paypal`, `salesforce`, `salesforce-sandbox`, `sentry` or `stripe`. " +
+		"You can also use servers that were added to the catalog after this version of the provider was " +
+		"released. This is required when `type` is `catalog`, and cannot be set for other types. Changing " +
+		"this value deletes the route and creates a new one.",
+	"outbound_app_id": "The ID of the `descope_outbound_app` that provides the user's token for the catalog server. If the " +
+		"app uses OAuth it must have at least one scope in `default_scopes`. This is required when `type` is " +
+		"`catalog`, and cannot be set for other types. Changing this value deletes the route and creates a " +
+		"new one. The route saves the `default_scopes` of the app when it is created. If you change them " +
+		"later, the route keeps using the old scopes until it is recreated. The example above shows how to " +
+		"have Terraform do this for you with `replace_triggered_by`.",
+	"server_url": "The URL of the MCP server to connect to. This is required when `type` is `custom`, and cannot be set " +
+		"for other types. Changing this value deletes the route and creates a new one.",
+	"name": "A name for the route.",
+	"open_api_schema_url": "The URL of the OpenAPI document that describes your API. The gateway turns each operation in the " +
+		"document into a tool that agents can use. This is required when `resource_id` refers to a " +
+		"`descope_api_resource`, and cannot be set otherwise.",
+}
+
 var docsApplicationScope = map[string]string{
 	"name":        "A name for the scope.",
 	"description": "A description for the scope.",
