@@ -22,11 +22,12 @@ Manages the project-level password authentication settings. This is a singleton 
 ### Optional
 
 - `any_letter` (Boolean) Whether passwords must contain at least one letter, either uppercase or lowercase.
-- `disabled` (Boolean) Setting this to `true` will disallow using password authentication directly via API and SDK calls. Note that this does not affect authentication flows that are configured to use passwords.
+- `disabled` (Boolean, Deprecated) Use `enable_api_access` instead, which has the opposite meaning. Setting this to `true` will disallow using password authentication directly via API and SDK calls. This attribute cannot be set together with `enable_api_access`.
 - `disallow_email_match` (Boolean) Whether to reject passwords that match the user's email address or its local-part (the segment before `@`), case-insensitively. The check is skipped if the user's email is not known at validation time.
 - `disallowed_characters` (String) Reject passwords containing any of these characters. Each character in the string is treated as a forbidden literal (e.g., `"'"` to reject single and double quotes).
 - `email_connector_id` (String) The ID of an email connector to use for sending emails. An empty value (the default) selects the built-in Descope delivery service.
 - `email_template_id` (String) The ID of the email template for password reset emails, taken from a `descope_email_template` resource with its `method` set to `password`. The same template serves both the magic link and enchanted link reset flows. An empty value (the default) selects the built-in System template.
+- `enable_api_access` (Boolean) Whether password authentication can be used directly via API and SDK calls. This does not affect authentication flows that are configured to use passwords. When this is not set the current setting is left as is, and since new projects start with it turned off, set this to `true` if you use password authentication outside of flows.
 - `enforce_strength` (String) Use zxcvbn to calculate the strength of a given password and enforce a minimum level of strength.
 - `expiration` (Boolean) Whether users are required to change their password periodically.
 - `expiration_weeks` (Number) The number of weeks after which a user's password expires and they need to replace it.

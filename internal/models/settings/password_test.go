@@ -34,7 +34,7 @@ func TestPasswordSettings(t *testing.T) {
 			Check: m.Check(map[string]any{
 				"id":                      testacc.AttributeIsSet,
 				"project_id":              testacc.AttributeIsSet,
-				"disabled":                false,
+				"disabled":                testacc.AttributeIsNotSet,
 				"min_length":              8,
 				"lowercase":               true,
 				"uppercase":               true,

@@ -19,6 +19,7 @@ var androidFingerprintValidator = stringvalidator.RegexMatches(
 )
 
 var PasskeySettingsSchema = schema.Schema{
+	Version:             1,
 	MarkdownDescription: "Manages the project-level passkey (WebAuthn) authentication settings. This is a singleton resource, and its id is always the project ID.",
 	Attributes:          PasskeySettingsAttributes,
 }
@@ -26,7 +27,8 @@ var PasskeySettingsSchema = schema.Schema{
 var PasskeySettingsAttributes = map[string]schema.Attribute{
 	"id":                   stringattr.Identifier(),
 	"project_id":           stringattr.Required(stringplanmodifier.RequiresReplace()),
-	"disabled":             boolattr.Default(false),
+	"enable_api_access":    boolattr.Optional(),
+	"disabled":             boolattr.Deprecated(disabledDeprecationMessage),
 	"display_name":         stringattr.Default("", stringvalidator.LengthAtMost(256)),
 	"top_level_domain":     stringattr.Optional(),
 	"android_fingerprints": strsetattr.Default(androidFingerprintValidator),
@@ -35,6 +37,7 @@ var PasskeySettingsAttributes = map[string]schema.Attribute{
 type PasskeySettingsModel struct {
 	ID                  stringattr.Type `tfsdk:"id"`
 	ProjectID           stringattr.Type `tfsdk:"project_id"`
+	EnableAPIAccess     boolattr.Type   `tfsdk:"enable_api_access"`
 	Disabled            boolattr.Type   `tfsdk:"disabled"`
 	DisplayName         stringattr.Type `tfsdk:"display_name"`
 	TopLevelDomain      stringattr.Type `tfsdk:"top_level_domain"`
@@ -43,7 +46,7 @@ type PasskeySettingsModel struct {
 
 func (m *PasskeySettingsModel) Values(h *helpers.Handler) map[string]any {
 	data := map[string]any{}
-	boolattr.GetNot(m.Disabled, data, "enabled")
+	boolattr.Get(m.EnableAPIAccess, data, "enabled")
 	stringattr.Get(m.DisplayName, data, "name")
 	stringattr.Get(m.TopLevelDomain, data, "relyingPartyId")
 	strsetattr.Get(m.AndroidFingerprints, data, "androidFingerprints", h)
@@ -51,10 +54,22 @@ func (m *PasskeySettingsModel) Values(h *helpers.Handler) map[string]any {
 }
 
 func (m *PasskeySettingsModel) SetValues(h *helpers.Handler, data map[string]any) {
-	boolattr.SetNot(&m.Disabled, data, "enabled")
+	boolattr.Set(&m.EnableAPIAccess, data, "enabled")
 	stringattr.Set(&m.DisplayName, data, "name")
 	stringattr.Set(&m.TopLevelDomain, data, "relyingPartyId")
 	strsetattr.Set(&m.AndroidFingerprints, data, "androidFingerprints", h)
+}
+
+func (m *PasskeySettingsModel) Validate(h *helpers.Handler) {
+	validateAPIAccess(h, m.EnableAPIAccess, m.Disabled)
+}
+
+func (m *PasskeySettingsModel) ModifyPlan(h *helpers.Handler, config, _ *PasskeySettingsModel) {
+	planAPIAccess(h, &m.EnableAPIAccess, config.EnableAPIAccess, config.Disabled, "passkey")
+}
+
+func (m *PasskeySettingsModel) UpgradeRawState(state map[string]any) {
+	upgradeAPIAccessState(state)
 }
 
 func (m *PasskeySettingsModel) GetID() stringattr.Type        { return m.ID }

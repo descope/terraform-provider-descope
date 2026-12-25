@@ -139,7 +139,6 @@ func TestPrune(t *testing.T) {
 		obj := object(ctx, t, magiclink, map[string]any{
 			"id":                 "P123",
 			"project_id":         "P123",
-			"disabled":           false,
 			"expiration_time":    "3 minutes",
 			"redirect_url":       "",
 			"email_template_id":  "",
@@ -165,16 +164,16 @@ func TestPrune(t *testing.T) {
 		obj := object(ctx, t, magiclink, map[string]any{
 			"id":                 "P123",
 			"project_id":         "P123",
-			"disabled":           false,
+			"enable_api_access":  false,
 			"expiration_time":    "5 minutes",
 			"redirect_url":       "https://example.com",
 			"email_connector_id": "CI123",
 		})
 		attrs, _ := prune.Object(ctx, magiclink.Attributes, obj, true)
-		if len(attrs) != 3 {
-			t.Fatalf("expected 3 surviving attributes, got %v", names(attrs))
+		if len(attrs) != 4 {
+			t.Fatalf("expected 4 surviving attributes, got %v", names(attrs))
 		}
-		for _, name := range []string{"expiration_time", "redirect_url", "email_connector_id"} {
+		for _, name := range []string{"enable_api_access", "expiration_time", "redirect_url", "email_connector_id"} {
 			if find(attrs, name) == nil {
 				t.Errorf("expected %s to survive, got %v", name, names(attrs))
 			}

@@ -20,7 +20,7 @@ func TestSSOSettings(t *testing.T) {
 			Check: m.Check(map[string]any{
 				"id":                            testacc.AttributeIsSet,
 				"project_id":                    testacc.AttributeIsSet,
-				"disabled":                      false,
+				"disabled":                      testacc.AttributeIsNotSet,
 				"merge_users":                   false,
 				"redirect_url":                  "",
 				"allow_duplicate_domains":       false,
