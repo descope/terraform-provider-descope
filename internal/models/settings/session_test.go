@@ -29,6 +29,7 @@ func TestSessionSettings(t *testing.T) {
 				"trusted_device_extend_on_trusted_login": false,
 				"enable_inactivity":                      false,
 				"inactivity_time":                        "12 minutes",
+				"restore_last_tenant":                    false,
 			}),
 		},
 		// update the settings fields
@@ -47,6 +48,7 @@ func TestSessionSettings(t *testing.T) {
 				session_token_cookie_policy = "lax"
 				enable_inactivity = true
 				inactivity_time = "30 minutes"
+				restore_last_tenant = true
 			`),
 			Check: m.Check(map[string]any{
 				"refresh_token_expiration":               "2 weeks",
@@ -61,6 +63,7 @@ func TestSessionSettings(t *testing.T) {
 				"session_token_cookie_policy":            "lax",
 				"enable_inactivity":                      true,
 				"inactivity_time":                        "30 minutes",
+				"restore_last_tenant":                    true,
 			}),
 		},
 		// removing optional fields reverts them to their defaults
@@ -81,6 +84,7 @@ func TestSessionSettings(t *testing.T) {
 				"trusted_device_extend_on_trusted_login": false,
 				"enable_inactivity":                      false,
 				"inactivity_time":                        "12 minutes",
+				"restore_last_tenant":                    false,
 			}),
 		},
 		resource.TestStep{
