@@ -468,6 +468,24 @@ func TestInboundApp(t *testing.T) {
 				"session_settings.inactivity_time":   "30 days",
 			}),
 		},
+		// Import reads the stored inactivity settings back
+		resource.TestStep{
+			ResourceName:      a.Path(),
+			ImportState:       true,
+			ImportStateIdFunc: testacc.GenerateImportStateID(a.Path(), "project_id", "id"),
+			ImportStateCheck: func(states []*terraform.InstanceState) error {
+				if len(states) != 1 {
+					return fmt.Errorf("expected one imported inbound app, got %d", len(states))
+				}
+				if v := states[0].Attributes["session_settings.enable_inactivity"]; v != "true" {
+					return fmt.Errorf("expected the imported enable_inactivity to be true, got %q", v)
+				}
+				if v := states[0].Attributes["session_settings.inactivity_time"]; v != "30 days" {
+					return fmt.Errorf("expected the imported inactivity_time to be 30 days, got %q", v)
+				}
+				return nil
+			},
+		},
 		resource.TestStep{
 			Config: p.Config() + a.Config(`
 				project_id = `+p.Path()+`.id
