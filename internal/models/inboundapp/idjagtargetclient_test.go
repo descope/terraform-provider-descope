@@ -82,6 +82,15 @@ func TestInboundAppIDJAGTargetClientsKeys(t *testing.T) {
 			t.Errorf("key %q: expected error %v, got %v", key, wantErr, resp.Diagnostics)
 		}
 	}
+
+	nullEntry := types.MapValueMust(types.StringType, map[string]attr.Value{"https://api.example.com": types.StringNull()})
+	resp := &validator.MapResponse{}
+	for _, v := range targets.Validators {
+		v.ValidateMap(ctx, validator.MapRequest{Path: path.Root("id_jag_target_clients"), ConfigValue: nullEntry}, resp)
+	}
+	if !resp.Diagnostics.HasError() {
+		t.Error("expected a null map entry to be rejected")
+	}
 }
 
 func TestInboundAppIDJAGTargetClientsValues(t *testing.T) {
