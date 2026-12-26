@@ -30,6 +30,7 @@ Manages the project-level session management settings. This is a singleton resou
 - `refresh_token_expiration` (String) How long refresh tokens remain valid before they expire.
 - `refresh_token_response_method` (String) How refresh tokens are managed by the Descope SDKs, either `response_body` or `cookies`.
 - `refresh_token_rotation` (Boolean) Whether to rotate the refresh token every time it's used to refresh the session.
+- `restore_last_tenant` (Boolean) Remember the tenant each user last selected in each application, and select it again at the user's next sign-in to that application when no tenant is specified.
 - `session_token_cookie_domain` (String) The domain the session token cookie is restricted to.
 - `session_token_cookie_policy` (String) The SameSite cookie policy for the session token cookie, either `strict`, `lax` or `none`.
 - `session_token_expiration` (String) How long session tokens remain valid before they expire.
