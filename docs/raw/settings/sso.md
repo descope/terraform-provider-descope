@@ -33,37 +33,6 @@ Whether to convert an existing user to an SSO-only user after a successful SSO l
 
 
 
-merge_users_keep_login_ids
---------------------------
-
-- Type: `bool`
-
-When enabled together with `merge_users`, an existing user linked to SSO keeps their existing login IDs and the SSO
-login ID is added to them, instead of replacing them and making the user SSO-only. Each tenant's `enforce_sso` and its
-exclusions then decide who must use SSO: while `enforce_sso` is off, linked users can still log in without SSO, for
-example with a password, which bypasses offboarding and MFA in the identity provider. It does not change users that
-SSO or SCIM creates (see `link_users_across_tenants`). Applies only to users linked after it is enabled. Requires
-`merge_users`.
-
-
-
-link_users_across_tenants
--------------------------
-
-- Type: `bool`
-
-When enabled, a user that SSO or SCIM creates also keeps their original login ID (the SAML NameID, the OIDC email or
-the SCIM userName, without the tenant suffix) when it is their email and the email's domain is one of the tenant's SSO
-domains. A later SSO sign-in or SCIM create in another tenant that finds that
-login ID links to the existing user instead of creating a separate one: the tenant and its SSO login ID are added to
-the user, which keeps its other tenants and login IDs. A user is linked only when it has the same email, verified (so users that SSO or SCIM creates while `mark_email_as_unverified` is on are not linked to), and belongs to
-another tenant that has the email's domain as an SSO domain, and the signing-in tenant also has that domain as an SSO
-domain. Requires `merge_users`, `block_if_email_domain_mismatch` and `sso_suite_settings.force_domain_verification`.
-Tenants share an SSO domain only when `allow_duplicate_domains` is enabled. Only SSO domains added after
-`force_domain_verification` is enabled are verified, so review the SSO domains tenants already have before enabling this.
-
-
-
 redirect_url
 ------------
 
@@ -173,6 +142,37 @@ allow_merge_users_with_multiple_tenants
 - Type: `bool`
 
 Whether to allow converting an existing user who is already a member of this tenant into this SSO connection even when the user also belongs to other tenants. Disabled by default because it increases the risk of cross-tenant account takeover.
+
+
+
+merge_users_keep_login_ids
+--------------------------
+
+- Type: `bool`
+
+When enabled together with `merge_users`, an existing user linked to SSO keeps their existing login IDs and the SSO
+login ID is added to them, instead of replacing them and making the user SSO-only. Each tenant's `enforce_sso` and its
+exclusions then decide who must use SSO: while `enforce_sso` is off, linked users can still log in without SSO, for
+example with a password, which bypasses offboarding and MFA in the identity provider. It does not change users that
+SSO or SCIM creates (see `link_users_across_tenants`). Applies only to users linked after it is enabled. Requires
+`merge_users`.
+
+
+
+link_users_across_tenants
+-------------------------
+
+- Type: `bool`
+
+When enabled, a user that SSO or SCIM creates also keeps their original login ID (the SAML NameID, the OIDC email or
+the SCIM userName, without the tenant suffix) when it is their email and the email's domain is one of the tenant's SSO
+domains. A later SSO sign-in or SCIM create in another tenant that finds that
+login ID links to the existing user instead of creating a separate one: the tenant and its SSO login ID are added to
+the user, which keeps its other tenants and login IDs. A user is linked only when it has the same email, verified (so users that SSO or SCIM creates while `mark_email_as_unverified` is on are not linked to), and belongs to
+another tenant that has the email's domain as an SSO domain, and the signing-in tenant also has that domain as an SSO
+domain. Requires `merge_users`, `block_if_email_domain_mismatch` and `sso_suite_settings.force_domain_verification`.
+Tenants share an SSO domain only when `allow_duplicate_domains` is enabled. Only SSO domains added after
+`force_domain_verification` is enabled are verified, so review the SSO domains tenants already have before enabling this.
 
 
 

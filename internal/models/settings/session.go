@@ -38,6 +38,7 @@ var SessionSettingsAttributes = map[string]schema.Attribute{
 	"access_key_session_token_expiration":    durationattr.Default("10 minutes", durationattr.MinimumValue("3 minutes")),
 	"enable_inactivity":                      boolattr.Default(false),
 	"inactivity_time":                        durationattr.Default("12 minutes", durationattr.MinimumValue("10 minutes")),
+	"restore_last_tenant":                    boolattr.Default(false),
 }
 
 type SessionSettingsModel struct {
@@ -60,6 +61,7 @@ type SessionSettingsModel struct {
 	AccessKeySessionTokenExpiration   stringattr.Type `tfsdk:"access_key_session_token_expiration"`
 	EnableInactivity                  boolattr.Type   `tfsdk:"enable_inactivity"`
 	InactivityTime                    stringattr.Type `tfsdk:"inactivity_time"`
+	RestoreLastTenant                 boolattr.Type   `tfsdk:"restore_last_tenant"`
 }
 
 func (m *SessionSettingsModel) Values(h *helpers.Handler) map[string]any {
@@ -81,6 +83,7 @@ func (m *SessionSettingsModel) Values(h *helpers.Handler) map[string]any {
 	durationattr.Get(m.AccessKeySessionTokenExpiration, data, "keySessionTokenExpiration")
 	boolattr.Get(m.EnableInactivity, data, "enableInactivity")
 	durationattr.Get(m.InactivityTime, data, "inactivityTime")
+	boolattr.Get(m.RestoreLastTenant, data, "restoreLastTenant")
 	return data
 }
 
@@ -102,6 +105,7 @@ func (m *SessionSettingsModel) SetValues(h *helpers.Handler, data map[string]any
 	durationattr.SetDefault(&m.AccessKeySessionTokenExpiration, data, "keySessionTokenExpiration", "10 minutes")
 	boolattr.Set(&m.EnableInactivity, data, "enableInactivity")
 	durationattr.SetDefault(&m.InactivityTime, data, "inactivityTime", "12 minutes")
+	boolattr.SetDefault(&m.RestoreLastTenant, data, "restoreLastTenant", false)
 }
 
 func (m *SessionSettingsModel) ModifyPlan(h *helpers.Handler, _, _ *SessionSettingsModel) {

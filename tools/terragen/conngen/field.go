@@ -20,6 +20,7 @@ const (
 	FieldTypeSecretObject        = "secret-object"
 	FieldTypeSecretObjectSecrets = "secret-object-secrets"
 	FieldTypeAuditFilters        = "auditFilters"
+	FieldTypeMultiSelect         = "multi-select"
 )
 
 // Generated
@@ -95,6 +96,8 @@ func (f *Field) StructType() string {
 		return `strmapattr.Type`
 	case FieldTypeAuditFilters:
 		return `listattr.Type[AuditFilterFieldModel]`
+	case FieldTypeMultiSelect:
+		return `strsetattr.Type`
 	case FieldTypeHTTPAuth:
 		return `objattr.Type[HTTPAuthFieldModel]`
 	default:
@@ -197,6 +200,25 @@ func (f *Field) AttributeType() string {
 		return `strmapattr.Secret()`
 	case FieldTypeAuditFilters:
 		return `listattr.Default[AuditFilterFieldModel](AuditFilterFieldAttributes)`
+	case FieldTypeMultiSelect:
+		validator := ""
+		if len(f.Options) > 0 {
+			values := []string{}
+			for _, option := range f.Options {
+				values = append(values, fmt.Sprintf("%q", option.Value))
+			}
+			validator = fmt.Sprintf("stringvalidator.OneOf(%s)", strings.Join(values, ", "))
+		}
+		if f.Required && f.Dependency == nil {
+			return fmt.Sprintf(`strsetattr.Required(%s)`, validator)
+		}
+		if initial := f.initialStrings(); len(initial) > 0 {
+			if validator != "" {
+				validator = ", " + validator
+			}
+			return fmt.Sprintf(`strsetattr.Default(%#v%s)`, initial, validator)
+		}
+		return fmt.Sprintf(`strsetattr.Default(%s)`, validator)
 	case FieldTypeHTTPAuth:
 		if f.Required && f.Dependency == nil {
 			return `objattr.Required[HTTPAuthFieldModel](HTTPAuthFieldAttributes, HTTPAuthFieldValidator)`
@@ -235,6 +257,8 @@ func (f *Field) GetValueStatement() string {
 		return ""
 	case FieldTypeAuditFilters:
 		return fmt.Sprintf(`listattr.Get(%s, c, %q, h)`, accessor, f.Name)
+	case FieldTypeMultiSelect:
+		return fmt.Sprintf(`strsetattr.Get(%s, c, %q, h)`, accessor, f.Name)
 	case FieldTypeHTTPAuth:
 		return fmt.Sprintf(`objattr.Get(%s, c, %q, h)`, accessor, f.Name)
 	default:
@@ -261,6 +285,8 @@ func (f *Field) SetValueStatement() string {
 		return ""
 	case FieldTypeAuditFilters:
 		return fmt.Sprintf(`listattr.Set(%s, c, %q, h)`, accessor, f.Name)
+	case FieldTypeMultiSelect:
+		return fmt.Sprintf(`strsetattr.Set(%s, c, %q, h)`, accessor, f.Name)
 	case FieldTypeHTTPAuth:
 		return fmt.Sprintf(`objattr.Set(%s, c, %q, h)`, accessor, f.Name)
 	default:
@@ -279,7 +305,7 @@ func (f *Field) IsZero() string {
 		return fmt.Sprintf(`%s.ValueFloat64() == 0`, accessor)
 	case FieldTypeObject, FieldTypeSecretObject, FieldTypeSecretObjectSecrets:
 		return fmt.Sprintf(`%s.IsEmpty()`, accessor)
-	case FieldTypeAuditFilters:
+	case FieldTypeAuditFilters, FieldTypeMultiSelect:
 		return fmt.Sprintf(`%s.IsEmpty()`, accessor)
 	case FieldTypeHTTPAuth:
 		return fmt.Sprintf(`!%s.IsSet()`, accessor)
@@ -288,16 +314,10 @@ func (f *Field) IsZero() string {
 	}
 }
 
-// HasDependencyChecks reports whether the dependency renders any check into Validate: a boolean dependency skips the conflict check
-// when the field defaults to a non-zero value, leaving nothing to generate unless the field is also required.
+// HasDependencyChecks reports whether the dependency renders any check into Validate: the conflict check is skipped when the field
+// defaults to a non-zero value, leaving nothing to generate unless the field is also required.
 func (f *Field) HasDependencyChecks() bool {
-	if f.Dependency == nil {
-		return false
-	}
-	if f.Dependency.Field.Type == FieldTypeBool {
-		return f.Required || !f.HasNonZeroInitial()
-	}
-	return true
+	return f.Dependency != nil && (f.Required || !f.HasNonZeroInitial())
 }
 
 // HasNonZeroInitial reports whether the attribute defaults to a non-zero value, making an unset field indistinguishable from that value.
@@ -309,9 +329,22 @@ func (f *Field) HasNonZeroInitial() bool {
 		return v
 	case float64:
 		return v != 0
+	case []any:
+		return len(v) > 0
 	default:
 		return false
 	}
+}
+
+func (f *Field) initialStrings() []string {
+	values, _ := f.Initial.([]any)
+	result := []string{}
+	for _, v := range values {
+		if s, ok := v.(string); ok {
+			result = append(result, s)
+		}
+	}
+	return result
 }
 
 func (f *Field) IsNonZero() string {
@@ -325,7 +358,7 @@ func (f *Field) IsNonZero() string {
 		return fmt.Sprintf(`%s.ValueFloat64() != 0`, accessor)
 	case FieldTypeObject, FieldTypeSecretObject, FieldTypeSecretObjectSecrets:
 		return fmt.Sprintf(`!%s.IsEmpty()`, accessor)
-	case FieldTypeAuditFilters:
+	case FieldTypeAuditFilters, FieldTypeMultiSelect:
 		return fmt.Sprintf(`!%s.IsEmpty()`, accessor)
 	case FieldTypeHTTPAuth:
 		return fmt.Sprintf(`%s.IsSet()`, accessor)
@@ -363,7 +396,7 @@ func (f *Field) testAssignment(update bool) string {
 		}
 		return fmt.Sprintf(`%q`, f.testString(update))
 	case FieldTypeBool:
-		return fmt.Sprintf(`%t`, f.testBool(update))
+		return fmt.Sprintf(`%t`, f.testBool(update) && f.testDependencySatisfied())
 	case FieldTypeNumber:
 		if !f.testDependencySatisfied() {
 			return `null`
@@ -380,6 +413,12 @@ func (f *Field) testAssignment(update bool) string {
 			return `[]`
 		}
 		return fmt.Sprintf(`[{ key = "actions", operator = "includes", values = [%q] }]`, f.testString(update))
+	case FieldTypeMultiSelect:
+		quoted := []string{}
+		for _, v := range f.testStrings(update) {
+			quoted = append(quoted, fmt.Sprintf("%q", v))
+		}
+		return fmt.Sprintf(`[%s]`, strings.Join(quoted, ", "))
 	case FieldTypeHTTPAuth:
 		return fmt.Sprintf(`{
     							bearer_token = %q
@@ -418,7 +457,7 @@ func (f *Field) testCheck(update bool) string {
 		}
 		return fmt.Sprintf(`"%s": %q`, attribute, f.testString(update))
 	case FieldTypeBool:
-		return fmt.Sprintf(`"%s": %t`, attribute, f.testBool(update))
+		return fmt.Sprintf(`"%s": %t`, attribute, f.testBool(update) && f.testDependencySatisfied())
 	case FieldTypeNumber:
 		if !f.testDependencySatisfied() {
 			v, _ := f.Initial.(float64)
@@ -434,6 +473,8 @@ func (f *Field) testCheck(update bool) string {
 			return fmt.Sprintf(`"%s.#": 0`, attribute)
 		}
 		return fmt.Sprintf(`"%s.0.values": []string{%q}`, attribute, f.testString(update))
+	case FieldTypeMultiSelect:
+		return fmt.Sprintf(`"%s": %#v`, attribute, f.testStrings(update))
 	case FieldTypeHTTPAuth:
 		return fmt.Sprintf(`"%s.bearer_token": %q`, attribute, f.testString(update))
 	default:
@@ -479,6 +520,15 @@ func (f *Field) testDependencySatisfied() bool {
 	if d.Field.Type == FieldTypeBool {
 		return d.Field.testBool(false) == d.Value
 	}
+	if len(d.Values) > 0 {
+		value := d.Field.testString(false)
+		if v, ok := d.Field.Initial.(string); ok {
+			value = v
+		} else if len(d.Field.Options) > 0 {
+			value = d.Field.testOption(false)
+		}
+		return slices.Contains(d.Values, value)
+	}
 	return d.Value == d.Field.Initial
 }
 
@@ -497,6 +547,19 @@ func (f *Field) testNumber(update bool) int {
 		return len(f.Name) + 1
 	}
 	return len(f.Name)
+}
+
+func (f *Field) testStrings(update bool) []string {
+	if !f.testDependencySatisfied() {
+		return f.initialStrings()
+	}
+	if len(f.Options) == 0 {
+		return []string{f.testString(update)}
+	}
+	if update && len(f.Options) > 1 {
+		return []string{f.Options[0].Value, f.Options[1].Value}
+	}
+	return []string{f.Options[0].Value}
 }
 
 // testOption returns the second option on update when there is one, since a single-option field has no other valid value.
