@@ -451,6 +451,53 @@ func TestInboundApp(t *testing.T) {
 				"session_settings.key_session_token_expiration": "30 minutes",
 			}),
 		},
+		// Test session settings with refresh token inactivity
+		resource.TestStep{
+			Config: p.Config() + a.Config(`
+				project_id = `+p.Path()+`.id
+				client_type = "confidential"
+				session_settings = {
+					enabled = true
+					enable_inactivity = true
+					inactivity_time = "30 days"
+				}
+			`),
+			Check: a.Check(map[string]any{
+				"session_settings.enabled":           "true",
+				"session_settings.enable_inactivity": "true",
+				"session_settings.inactivity_time":   "30 days",
+			}),
+		},
+		// Import reads the stored inactivity settings back
+		resource.TestStep{
+			ResourceName:      a.Path(),
+			ImportState:       true,
+			ImportStateIdFunc: testacc.GenerateImportStateID(a.Path(), "project_id", "id"),
+			ImportStateCheck: func(states []*terraform.InstanceState) error {
+				if len(states) != 1 {
+					return fmt.Errorf("expected one imported inbound app, got %d", len(states))
+				}
+				if v := states[0].Attributes["session_settings.enable_inactivity"]; v != "true" {
+					return fmt.Errorf("expected the imported enable_inactivity to be true, got %q", v)
+				}
+				if v := states[0].Attributes["session_settings.inactivity_time"]; v != "30 days" {
+					return fmt.Errorf("expected the imported inactivity_time to be 30 days, got %q", v)
+				}
+				return nil
+			},
+		},
+		resource.TestStep{
+			Config: p.Config() + a.Config(`
+				project_id = `+p.Path()+`.id
+				client_type = "confidential"
+				session_settings = {
+					enabled = true
+					enable_inactivity = true
+					inactivity_time = "5 minutes"
+				}
+			`),
+			ExpectError: regexp.MustCompile(`Invalid Attribute Value`),
+		},
 		// Test session settings with a user JWT template
 		resource.TestStep{
 			Config: p.Config() + j.Config(`
@@ -474,6 +521,8 @@ func TestInboundApp(t *testing.T) {
 				"session_settings.session_token_expiration":     "10 minutes",
 				"session_settings.key_session_token_expiration": "30 minutes",
 				"session_settings.user_template_id":             testacc.AttributeHasPrefix("JT"),
+				"session_settings.enable_inactivity":            "false",
+				"session_settings.inactivity_time":              "12 minutes",
 			}),
 		},
 		resource.TestStep{
