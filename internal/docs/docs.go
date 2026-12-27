@@ -2588,6 +2588,8 @@ var docsInboundappSessionSettings = map[string]string{
 	"key_session_token_expiration": "The expiration duration for access key session tokens. Must be between 3 minutes and one month.",
 	"user_template_id":             "The ID of the JWT template to use for user JWTs issued to this inbound app.",
 	"key_template_id":              "The ID of the JWT template to use for access key JWTs issued to this inbound app.",
+	"enable_inactivity":            "Whether a refresh token unused for `inactivity_time` is rejected, so the client has to authorize again. Only applies when `enabled` is set and the project's session management settings apply inactivity to inbound apps, which is on by default for new projects.",
+	"inactivity_time":              "How long a refresh token can go unused before it is rejected, when `enable_inactivity` is set. Must be at least 10 minutes.",
 }
 
 var docsTokenHookSettings = map[string]string{
@@ -3275,6 +3277,8 @@ var docsSettingsSessionSettings = map[string]string{
 	"access_key_session_token_expiration": "How long access key session tokens remain valid before they expire.",
 	"enable_inactivity":                   "Whether to detect idle sessions and close them on behalf of the user.",
 	"inactivity_time":                     "How long a session can be inactive before it's closed, when `enable_inactivity` is set.",
+	"restore_last_tenant": "Remember the tenant each user last selected in each application, and select it again at the user's " +
+		"next sign-in to that application when no tenant is specified.",
 }
 
 var docsSessionMigrationSettings = map[string]string{
