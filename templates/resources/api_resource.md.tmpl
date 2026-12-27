@@ -1,0 +1,52 @@
+---
+page_title: "{{ .Name }} {{ .Type }} - descope"
+subcategory: ""
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{ .Name }} ({{ .Type }})
+
+{{ .Description | trimspace }}
+
+## Example Usage
+
+This example defines an orders API with two scopes that clients can request, one for viewing orders and one for changing
+them. Each scope grants one of the permissions defined in the project.
+
+```hcl
+resource "descope_permission" "read_orders" {
+  project_id = descope_project.example.id
+  name       = "Read Orders"
+}
+
+resource "descope_permission" "write_orders" {
+  project_id = descope_project.example.id
+  name       = "Write Orders"
+}
+
+resource "descope_api_resource" "orders" {
+  project_id  = descope_project.example.id
+  name        = "Orders API"
+  description = "Read and manage customer orders"
+  uris        = ["https://orders.example.com"]
+
+  permissions_scopes = [
+    {
+      name        = "orders:read"
+      description = "View your orders"
+      values      = [descope_permission.read_orders.id]
+    },
+    {
+      name        = "orders:write"
+      description = "Create and change your orders"
+      values      = [descope_permission.write_orders.id]
+      optional    = true
+    },
+  ]
+}
+```
+
+The `orders:write` scope is optional, so users can choose not to grant it when they are asked for consent.
+
+{{ .SchemaMarkdown }}

@@ -1,0 +1,72 @@
+---
+page_title: "{{ .Name }} {{ .Type }} - descope"
+subcategory: ""
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{ .Name }} ({{ .Type }})
+
+{{ .Description | trimspace }}
+
+## Example Usage
+
+### MCP server that clients can register with
+
+This example defines an MCP server and lets MCP clients register themselves with it. Users log in and give their consent
+in the page set in `login_page_url`.
+
+```hcl
+resource "descope_mcp_resource" "tools" {
+  project_id     = descope_project.example.id
+  name           = "Internal Tools"
+  description    = "Tools for our support team"
+  uris           = ["https://tools.example.com/mcp"]
+  issuer_type    = "mcpServer"
+  login_page_url = "https://auth.example.com/login"
+
+  # Turns on dynamic client registration with its default settings
+  dynamic_registration = {}
+
+  permissions_scopes = [
+    {
+      name        = "tools:use"
+      description = "Use the support tools"
+    },
+  ]
+}
+```
+
+### MCP server that calls another service for the user
+
+This example uses a connection scope to give the MCP server access to the user's GitHub account. The scope refers to the
+outbound app that connects to GitHub, followed by the GitHub scope that the server needs.
+
+```hcl
+resource "descope_outbound_app" "github" {
+  project_id        = descope_project.example.id
+  name              = "GitHub"
+  client_id         = var.github_client_id
+  client_secret     = var.github_client_secret
+  authorization_url = "https://github.com/login/oauth/authorize"
+  token_url         = "https://github.com/login/oauth/access_token"
+  default_scopes    = ["repo"]
+}
+
+resource "descope_mcp_resource" "code_review" {
+  project_id  = descope_project.example.id
+  name        = "Code Review"
+  uris        = ["https://review.example.com/mcp"]
+  issuer_type = "mcpServer"
+
+  connections_scopes = [
+    {
+      name        = "github:repo"
+      description = "Read and write your GitHub repositories"
+      values      = ["${descope_outbound_app.github.id}:repo"]
+    },
+  ]
+}
+```
+
+{{ .SchemaMarkdown }}
