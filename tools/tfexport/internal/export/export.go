@@ -58,6 +58,7 @@ func ReadProject(ctx context.Context, client *infra.Client, projectID, only stri
 	return results, append(warnings, readWarnings...), nil
 }
 
+// Every gateway owns an inbound app that must not be exported as a separate resource, so inbound apps depend on the gateways.
 func discoverGatewaysAndInboundApps(ctx context.Context, client *infra.Client, projectID string) (instances []discover.Instance, warnings []warn.Warning) {
 	gateways, gatewayClientIDs, err := discover.Gateways(ctx, client, projectID)
 	if err != nil {

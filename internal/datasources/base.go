@@ -72,6 +72,8 @@ func (d *baseDataSource[T, M]) Read(ctx context.Context, req datasource.ReadRequ
 	tflog.Info(ctx, "Read "+d.name+" data source")
 }
 
+// Models declare a resource schema because that is the only kind terragen documents. Its defaults and plan modifiers are dropped,
+// as data sources have neither, and an unsupported type panics so that an attribute is never silently lost.
 func toDataSourceSchema(sc schema.Schema) dsschema.Schema {
 	attributes := make(map[string]dsschema.Attribute, len(sc.Attributes))
 	for name, attribute := range sc.Attributes {
