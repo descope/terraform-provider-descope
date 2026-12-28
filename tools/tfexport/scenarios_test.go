@@ -34,6 +34,31 @@ var scenarioHooks = map[string]func(s *harness.Scenario){
 	"flows-and-styles": func(s *harness.Scenario) {
 		s.Files = []string{"roundtrip-flow.json", "roundtrip-styles.json", "roundtrip-styles-v2.json"}
 	},
+	"gateways": func(s *harness.Scenario) {
+		s.Steps[0].Verify = func(t *testing.T, exportDir string) {
+			t.Helper()
+			paths, err := filepath.Glob(filepath.Join(exportDir, "*.tf"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var content strings.Builder
+			for _, path := range paths {
+				data, err := os.ReadFile(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				content.Write(data)
+			}
+			for _, want := range []string{`gateway_id\s+= descope_gateway\.\w+\.id`, `resource_id\s+= descope_mcp_resource\.\w+\.id`, `resource_id\s+= descope_api_resource\.\w+\.id`, `outbound_app_id\s+= descope_outbound_app\.\w+\.id`} {
+				if !regexp.MustCompile(want).MatchString(content.String()) {
+					t.Errorf("expected the exported routes to match %s:\n%s", want, content.String())
+				}
+			}
+			if strings.Contains(content.String(), `resource "descope_inbound_app"`) {
+				t.Errorf("expected the client of the gateway to be left out of the export:\n%s", content.String())
+			}
+		}
+	},
 	"access-keys": func(s *harness.Scenario) {
 		s.ExpectMissing = []string{"descope_access_key"}
 	},

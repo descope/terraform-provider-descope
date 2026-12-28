@@ -32,3 +32,13 @@ func TestResourceInstances(t *testing.T) {
 	assert.Equal(t, `Skipped descope_mcp_resource R4 "policy mcp": its client access is "allowViaPolicy", and only resources that allow all users and clients are supported`, warnings[1].Text)
 	assert.Equal(t, `Skipped descope_api_resource R8 "odd api": it has mcp server settings, which only mcp resources support`, warnings[2].Text)
 }
+
+func TestInboundAppInstancesSkipGatewayClients(t *testing.T) {
+	apps := []map[string]any{
+		{"id": "TPA1", "name": "partner", "clientId": "C1"},
+		{"id": "TPA2", "name": "Agent Gateway: tools", "clientId": "C2"},
+		{"id": "", "name": "broken", "clientId": "C3"},
+	}
+	assert.Equal(t, []Instance{{Resource: "descope_inbound_app", ID: "TPA1", Name: "partner"}}, inboundAppInstances(apps, []string{"C2"}))
+	assert.Len(t, inboundAppInstances(apps, nil), 2)
+}

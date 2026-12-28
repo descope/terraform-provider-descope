@@ -11,7 +11,8 @@ own files. It only reads and generates, and never changes customer data.
 **discover** builds the work list. The project snapshot is an index of what exists, not a source of values.
 Three things about it are easy to get wrong:
 
-- Not everything is in it. Inbound apps have their own load-all endpoint.
+- Not everything is in it. Inbound apps, auth access rules, resources, gateways and gateway routes have their
+  own load-all endpoints. The inbound app and the resource that every gateway owns must not be exported.
 - It rewrites role and permission ids for portability, so reading one back by its snapshot id fails and the
   entity is silently lost. Both are name keyed, so live ids are resolved by name instead. App scoped entries
   keep their application ids.

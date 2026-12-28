@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 
+	"github.com/descope/terraform-provider-descope/internal/datasources"
 	"github.com/descope/terraform-provider-descope/internal/infra"
 	"github.com/descope/terraform-provider-descope/internal/resources"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
@@ -111,7 +112,9 @@ func (p *descopeProvider) Configure(ctx context.Context, req provider.ConfigureR
 }
 
 func (p *descopeProvider) DataSources(_ context.Context) []func() datasource.DataSource {
-	return []func() datasource.DataSource{}
+	return []func() datasource.DataSource{
+		datasources.NewGatewayConfigDataSource,
+	}
 }
 
 func (p *descopeProvider) Resources(_ context.Context) []func() resource.Resource {
@@ -157,6 +160,8 @@ func (p *descopeProvider) Resources(_ context.Context) []func() resource.Resourc
 		resources.NewOutboundAppResource,
 		resources.NewAPIResourceResource,
 		resources.NewMCPResourceResource,
+		resources.NewGatewayResource,
+		resources.NewGatewayRouteResource,
 		resources.NewAppRoleResource,
 		resources.NewAppPermissionResource,
 		resources.NewFGASchemaResource,
