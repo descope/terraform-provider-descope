@@ -26,7 +26,6 @@ func valueOf[T any](ctx context.Context, values map[string]*T) Type[T] {
 	return helpers.Require(maptype.NewValue(ctx, values))
 }
 
-// Optional keeps the stored value when the attribute is omitted, so an explicit empty map is what clears it
 func Optional[T any](attributes map[string]schema.Attribute, extras ...any) schema.MapNestedAttribute {
 	mapValidators, objectValidators := parseExtras(extras)
 	return schema.MapNestedAttribute{
