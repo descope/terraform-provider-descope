@@ -27,6 +27,7 @@ Manages a company-level Mixpanel connector that streams the audit events of the 
 - `description` (String) A description of what your connector is used for.
 - `disabled` (Boolean) Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.
 - `eu_residency` (Boolean) Indicates if your Mixpanel project data is stored in the EU region.
+- `flatten_audit_data` (Boolean) Send each value inside the audit event data as its own property, such as `descope.data.browser`, so it can be searched and filtered in Mixpanel. Lists, values nested more than 10 levels deep, and values beyond the first 200 stay in the data property.
 - `logs_prefix` (String) Specify a custom prefix for all log fields. The default prefix is `descope.`.
 - `override_logs_prefix` (Boolean) Enable this option to use a custom prefix for log fields.
 - `service_account_secret` (String, Sensitive) The Mixpanel service account secret used for integration.

@@ -405,6 +405,10 @@ var docsAmplitudeConnector = map[string]string{
 		"in Amplitude.",
 	"server_zone": "`EU` or `US`. Sets the Amplitude server zone. Set this to `EU` for Amplitude " +
 		"projects created in `EU` data center. Default is `US`.",
+	"browser_api_key": "The API key of your Amplitude project, used to load the Amplitude Browser SDK " +
+		"and Session Replay on the flow screens where this connector is selected. Unlike " +
+		"the API Key field, this value is visible to end users, which is how Amplitude's " +
+		"browser SDK works. Leave it empty to keep the connector server-side only.",
 }
 
 var docsArkoseConnector = map[string]string{
@@ -421,6 +425,28 @@ var docsArkoseConnector = map[string]string{
 	"verify_base_url": "A custom base URL to use when verifying the session token using the Arkose Labs " +
 		"Verify API. If not provided, the default value of " +
 		"`https://verify-api.arkoselabs.com/api/v4` will be used.",
+}
+
+var docsAu10tixConnector = map[string]string{
+	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"api_url": "The AU10TIX regional API base URL, e.g.: https://eus-api.au10tixservices.com " +
+		"(Eastern USA), https://weu-api.au10tixservices.com (Western Europe), " +
+		"https://wus-api.au10tixservices.com (Western USA), " +
+		"https://ejp-api.au10tixservices.com (Japan).",
+	"client_id": "Your AU10TIX client ID, shown in the AU10TIX Console under Settings > API, on " +
+		"the API Access tab.",
+	"key_id": "The Public Key ID you chose when uploading your public key in the AU10TIX " +
+		"Console under Settings > API > Public Keys > Upload New.",
+	"private_key": "The unencrypted RSA private key in PEM format, matching the public key uploaded " +
+		"to AU10TIX. It is used to sign the assertion that is exchanged for an AU10TIX " +
+		"access token.",
+	"workflow_id": "The AU10TIX Web App workflow to run. Defaults to the dynamic ID verification " +
+		"workflow, which picks its services from the configuration AU10TIX holds for your " +
+		"account. Change it only to another Web App workflow AU10TIX has provisioned for " +
+		"you.",
 }
 
 var docsAuditWebhookConnector = map[string]string{
@@ -603,6 +629,42 @@ var docsBitsightConnector = map[string]string{
 		"Intelligence.",
 }
 
+var docsClickHouseConnector = map[string]string{
+	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"auth_type": "How to authenticate with ClickHouse. API key authentication is available for " +
+		"ClickHouse Cloud only.",
+	"url": "The HTTPS URL of your ClickHouse HTTP interface, including the port. For " +
+		"example: `https://abc123.us-east-1.aws.clickhouse.cloud:8443`.",
+	"username": "The ClickHouse user to insert logs with. We recommend a dedicated user with " +
+		"INSERT permission only on the target table.",
+	"password": "The password of the ClickHouse user.",
+	"database": "The database of the logs table. The default is `otel`, used by ClickStack.",
+	"table": "The logs table, using the OpenTelemetry logs schema. The default is `otel_logs`, " +
+		"used by ClickStack.",
+	"query_endpoint_id": "The ID of the ClickHouse Cloud Query API Endpoint for a saved query that inserts " +
+		"into the logs table, for example `INSERT INTO otel.otel_logs`. It is the ID at " +
+		"the end of the endpoint URL (`https://queries.clickhouse.cloud/run/<id>`).",
+	"api_key_id":     "The ID of a ClickHouse Cloud API key with access to the query endpoint.",
+	"api_key_secret": "The secret of the ClickHouse Cloud API key.",
+	"audit_enabled":  "Whether to enable streaming of audit events.",
+	"audit_filters": "Specify which events will be sent to the external audit service (including " +
+		"tenant selection).",
+	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
+		"key changes, to this connector. Stream them once for the whole company with the " +
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
+	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
+	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
+		"about what is masked: " +
+		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
+	"override_logs_prefix": "Enable this option to use a custom prefix for log fields.",
+	"logs_prefix":          "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
+}
+
 var docsCompanyAuditWebhookConnector = map[string]string{
 	"name":           "A custom name for your connector.",
 	"description":    "A description of what your connector is used for.",
@@ -681,12 +743,59 @@ var docsCompanyAzureMonitorConnector = map[string]string{
 		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
 }
 
+var docsCompanyClickHouseConnector = map[string]string{
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"auth_type": "How to authenticate with ClickHouse. API key authentication is available for " +
+		"ClickHouse Cloud only.",
+	"url": "The HTTPS URL of your ClickHouse HTTP interface, including the port. For " +
+		"example: `https://abc123.us-east-1.aws.clickhouse.cloud:8443`.",
+	"username": "The ClickHouse user to insert logs with. We recommend a dedicated user with " +
+		"INSERT permission only on the target table.",
+	"password": "The password of the ClickHouse user.",
+	"database": "The database of the logs table. The default is `otel`, used by ClickStack.",
+	"table": "The logs table, using the OpenTelemetry logs schema. The default is `otel_logs`, " +
+		"used by ClickStack.",
+	"query_endpoint_id": "The ID of the ClickHouse Cloud Query API Endpoint for a saved query that inserts " +
+		"into the logs table, for example `INSERT INTO otel.otel_logs`. It is the ID at " +
+		"the end of the endpoint URL (`https://queries.clickhouse.cloud/run/<id>`).",
+	"api_key_id":     "The ID of a ClickHouse Cloud API key with access to the query endpoint.",
+	"api_key_secret": "The secret of the ClickHouse Cloud API key.",
+	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
+		"about what is masked: " +
+		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
+	"override_logs_prefix": "Enable this option to use a custom prefix for log fields.",
+	"logs_prefix":          "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
+}
+
 var docsCompanyCoralogixConnector = map[string]string{
 	"name":         "A custom name for your connector.",
 	"description":  "A description of what your connector is used for.",
 	"disabled":     "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
 	"endpoint":     "The ingress OpenTelemetry endpoint URL.",
 	"bearer_token": "Bearer token issued by Coralogix as Send-Your-Data API key",
+	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
+		"about what is masked: " +
+		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
+}
+
+var docsCompanyCortexXSIAMConnector = map[string]string{
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"collector_url": "The URL of your XSIAM HTTP Log Collector, for example " +
+		"https://api-<tenant>.xdr.<region>.paloaltonetworks.com/logs/v1/event. Copy it " +
+		"from the collector's View Example in Settings > Data Sources & Integrations. The " +
+		"tenant host alone is also accepted and the /logs/v1/event path is added " +
+		"automatically.",
+	"api_key": "The API key generated for the HTTP Log Collector. XSIAM shows the key only once " +
+		"when the collector is created, so generate a new key if it was lost.",
+	"gzip": "Compress requests with gzip. This must match the Compression setting of the HTTP " +
+		"Log Collector in XSIAM; a mismatch makes XSIAM reject every request with a 500 " +
+		"status.",
+	"source": "An optional value for the source field on every record sent to XSIAM, useful for " +
+		"telling Descope projects or environments apart in XQL (defaults to 'descope').",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
 		"about what is masked: " +
 		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
@@ -753,6 +862,21 @@ var docsCompanyGroundcoverConnector = map[string]string{
 		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
 }
 
+var docsCompanyLogzIOConnector = map[string]string{
+	"name":           "A custom name for your connector.",
+	"description":    "A description of what your connector is used for.",
+	"disabled":       "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"shipping_token": "The log shipping token of the Logz.io account you want to ship to.",
+	"listener_url": "Your Logz.io listener URL for the selected region. For HTTP bulk shipping use " +
+		"the listener host with the HTTPS port, e.g. `https://listener.logz.io:8071` " +
+		"(`listener-eu.logz.io` for EU). For OpenTelemetry use the OTLP listener, e.g. " +
+		"`https://otlp-listener.logz.io`.",
+	"shipping_method": "How to ship logs to Logz.io: HTTP bulk (newline-delimited JSON to the listener) " +
+		"or OpenTelemetry (OTLP/HTTP). Default is HTTP bulk.",
+	"log_type": "The Logz.io log type used for parsing (the `type` field). Applies to HTTP bulk " +
+		"shipping only. Cannot contain spaces. Default is `descope`.",
+}
+
 var docsCompanyMicrosoftSentinelConnector = map[string]string{
 	"name":        "A custom name for your connector.",
 	"description": "A description of what your connector is used for.",
@@ -783,8 +907,12 @@ var docsCompanyMixpanelConnector = map[string]string{
 	"service_account_username": "The Mixpanel service account username used for integration.",
 	"service_account_secret":   "The Mixpanel service account secret used for integration.",
 	"eu_residency":             "Indicates if your Mixpanel project data is stored in the EU region.",
-	"override_logs_prefix":     "Enable this option to use a custom prefix for log fields.",
-	"logs_prefix":              "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
+	"flatten_audit_data": "Send each value inside the audit event data as its own property, such as " +
+		"`descope.data.browser`, so it can be searched and filtered in Mixpanel. Lists, " +
+		"values nested more than 10 levels deep, and values beyond the first 200 stay in " +
+		"the data property.",
+	"override_logs_prefix": "Enable this option to use a custom prefix for log fields.",
+	"logs_prefix":          "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
 }
 
 var docsCompanyNewRelicConnector = map[string]string{
@@ -796,6 +924,25 @@ var docsCompanyNewRelicConnector = map[string]string{
 		"`EU`, `FedRAMP`. Default is `US`.",
 	"override_logs_prefix": "Enable this option to use a custom prefix for log fields.",
 	"logs_prefix":          "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
+}
+
+var docsCompanyOneUptimeConnector = map[string]string{
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"url": "The base URL of your OneUptime instance. Use `https://oneuptime.com` for " +
+		"OneUptime Cloud, or your own host for a self-hosted instance. Must be HTTPS and " +
+		"publicly reachable.",
+	"ingestion_key": "The secret key of a OneUptime telemetry ingestion key. Create one under Project " +
+		"Settings > Telemetry & APM > Ingestion Keys.",
+	"service_name": "The telemetry service the logs appear under in OneUptime (the `service.name` " +
+		"resource attribute). OneUptime creates the service on first send. Default is " +
+		"`descope`.",
+	"override_logs_prefix": "Enable this option to use a custom prefix for log fields.",
+	"logs_prefix":          "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
+	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
+		"about what is masked: " +
+		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
 }
 
 var docsCompanyOpenTelemetryConnector = map[string]string{
@@ -899,6 +1046,38 @@ var docsCoralogixConnector = map[string]string{
 		"created on or after November 29, 2026, which stream company-level audit events " +
 		"only through the company audit connector.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
+	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
+		"about what is masked: " +
+		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
+}
+
+var docsCortexXSIAMConnector = map[string]string{
+	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"collector_url": "The URL of your XSIAM HTTP Log Collector, for example " +
+		"https://api-<tenant>.xdr.<region>.paloaltonetworks.com/logs/v1/event. Copy it " +
+		"from the collector's View Example in Settings > Data Sources & Integrations. The " +
+		"tenant host alone is also accepted and the /logs/v1/event path is added " +
+		"automatically.",
+	"api_key": "The API key generated for the HTTP Log Collector. XSIAM shows the key only once " +
+		"when the collector is created, so generate a new key if it was lost.",
+	"gzip": "Compress requests with gzip. This must match the Compression setting of the HTTP " +
+		"Log Collector in XSIAM; a mismatch makes XSIAM reject every request with a 500 " +
+		"status.",
+	"source": "An optional value for the source field on every record sent to XSIAM, useful for " +
+		"telling Descope projects or environments apart in XQL (defaults to 'descope').",
+	"audit_enabled": "Whether to enable streaming of audit events.",
+	"audit_filters": "Specify which events will be sent to the external audit service (including " +
+		"tenant selection).",
+	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
+		"key changes, to this connector. Stream them once for the whole company with the " +
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
+	"troubleshoot_log_enabled": "Whether to send troubleshooting events. They are sent to the same collector as " +
+		"audit events with the logType field set to troubleshoot.",
 	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
 		"about what is masked: " +
 		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
@@ -1100,6 +1279,16 @@ var docsForterConnector = map[string]string{
 	"override_user_email": "Override the user email.",
 }
 
+var docsFullStoryConnector = map[string]string{
+	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"api_key":     "The FullStory server API key. A Standard key is enough to send users and events.",
+	"base_url": "The FullStory API URL for your data region. If you log in at " +
+		"app.eu1.fullstory.com, use `https://api.eu1.fullstory.com`.",
+}
+
 var docsGenericEmailGatewayConnector = map[string]string{
 	"project_id":     "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
 	"name":           "A custom name for your connector.",
@@ -1161,6 +1350,29 @@ var docsGenericVoiceGatewayConnector = map[string]string{
 		"the provided signature",
 	"insecure":       "Will ignore certificate errors raised by the client",
 	"use_static_ips": "Whether the connector should send all requests from specific static IPs.",
+}
+
+var docsGlobalDataConnector = map[string]string{
+	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"api_key": "Your Global Data API key, generated in the Global Data API portal. Sandbox and " +
+		"live keys are different - use the one that matches the environment below.",
+	"environment": "The Global Data environment to call: `sandbox` (default) or `live`. New Global " +
+		"Data accounts start in sandbox; live access is granted by Global Data.",
+}
+
+var docsGoogleAnalyticsConnector = map[string]string{
+	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"measurement_id": "The measurement ID of your Google Analytics 4 web data stream, such as " +
+		"`G-XXXXXXXXXX`. Find it in Google Analytics under Admin, Data streams.",
+	"api_secret": "A Measurement Protocol API secret for the same data stream. Create one in Google " +
+		"Analytics under Admin, Data streams, your web stream, Measurement Protocol API " +
+		"secrets.",
 }
 
 var docsGoogleCloudLoggingConnector = map[string]string{
@@ -1293,7 +1505,9 @@ var docsHTTPConnector = map[string]string{
 	"rfc9421_key_id": "Identifier for the signing key. This will be included in the signature metadata " +
 		"to help the recipient identify which key was used for verification",
 	"rfc9421_components": "HTTP message components to include in the signature (e.g., @method, @target-uri, " +
-		"@authority, content-type, content-digest). Leave empty to use defaults: @method, " +
+		"@authority, content-type, content-digest). Include content-digest to sign the " +
+		"request body: a Content-Digest header (RFC 9530, sha-256) is computed over the " +
+		"body and sent with the request. Leave empty to use defaults: @method, " +
 		"@target-uri, @authority",
 	"rfc9421_signature_ttl": "How long the signature is valid for, in seconds. Default is 300 seconds (5 " +
 		"minutes). The signature includes automatic replay protection via a randomly " +
@@ -1352,6 +1566,31 @@ var docsLDAPConnector = map[string]string{
 	"reject_unauthorized": "Reject connections to LDAP servers with invalid certificates.",
 	"engine_id": "The ID of the Descope Engine that runs this connector's actions inside your " +
 		"private network. Leave empty to run the connector in the Descope backend.",
+}
+
+var docsLogzIOConnector = map[string]string{
+	"project_id":     "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":           "A custom name for your connector.",
+	"description":    "A description of what your connector is used for.",
+	"disabled":       "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"shipping_token": "The log shipping token of the Logz.io account you want to ship to.",
+	"listener_url": "Your Logz.io listener URL for the selected region. For HTTP bulk shipping use " +
+		"the listener host with the HTTPS port, e.g. `https://listener.logz.io:8071` " +
+		"(`listener-eu.logz.io` for EU). For OpenTelemetry use the OTLP listener, e.g. " +
+		"`https://otlp-listener.logz.io`.",
+	"shipping_method": "How to ship logs to Logz.io: HTTP bulk (newline-delimited JSON to the listener) " +
+		"or OpenTelemetry (OTLP/HTTP). Default is HTTP bulk.",
+	"log_type": "The Logz.io log type used for parsing (the `type` field). Applies to HTTP bulk " +
+		"shipping only. Cannot contain spaces. Default is `descope`.",
+	"audit_enabled": "Whether to enable streaming of audit events.",
+	"audit_filters": "Specify which events will be sent to the external audit service (including " +
+		"tenant selection).",
+	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
+		"key changes, to this connector. Stream them once for the whole company with the " +
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
+	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
 }
 
 var docsLokaliseConnector = map[string]string{
@@ -1427,6 +1666,10 @@ var docsMixpanelConnector = map[string]string{
 		"company audit connector in Company Settings instead. Ignored for companies " +
 		"created on or after November 29, 2026, which stream company-level audit events " +
 		"only through the company audit connector.",
+	"flatten_audit_data": "Send each value inside the audit event data as its own property, such as " +
+		"`descope.data.browser`, so it can be searched and filtered in Mixpanel. Lists, " +
+		"values nested more than 10 levels deep, and values beyond the first 200 stay in " +
+		"the data property.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
 	"override_logs_prefix":     "Enable this option to use a custom prefix for log fields.",
 	"logs_prefix":              "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
@@ -1466,6 +1709,35 @@ var docsNewRelicConnector = map[string]string{
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
 	"override_logs_prefix":     "Enable this option to use a custom prefix for log fields.",
 	"logs_prefix":              "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
+}
+
+var docsOneUptimeConnector = map[string]string{
+	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"url": "The base URL of your OneUptime instance. Use `https://oneuptime.com` for " +
+		"OneUptime Cloud, or your own host for a self-hosted instance. Must be HTTPS and " +
+		"publicly reachable.",
+	"ingestion_key": "The secret key of a OneUptime telemetry ingestion key. Create one under Project " +
+		"Settings > Telemetry & APM > Ingestion Keys.",
+	"service_name": "The telemetry service the logs appear under in OneUptime (the `service.name` " +
+		"resource attribute). OneUptime creates the service on first send. Default is " +
+		"`descope`.",
+	"audit_enabled": "Whether to enable streaming of audit events.",
+	"audit_filters": "Specify which events will be sent to the external audit service (including " +
+		"tenant selection).",
+	"company_audits_disabled": "Stop sending company-level audit events, such as console logins and management " +
+		"key changes, to this connector. Stream them once for the whole company with the " +
+		"company audit connector in Company Settings instead. Ignored for companies " +
+		"created on or after November 29, 2026, which stream company-level audit events " +
+		"only through the company audit connector.",
+	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
+	"override_logs_prefix":     "Enable this option to use a custom prefix for log fields.",
+	"logs_prefix":              "Specify a custom prefix for all log fields. The default prefix is `descope.`.",
+	"mask_pii": "Whether to mask personally identifiable information in the logs. Learn more " +
+		"about what is masked: " +
+		"https://docs.descope.com/audit-trails-and-integrations/masking-pii-in-audit-logs",
 }
 
 var docsOpenTelemetryConnector = map[string]string{
@@ -1521,6 +1793,17 @@ var docsPingDirectoryConnector = map[string]string{
 	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
 	"host":        "PingDirectory's REST API host.",
 	"port":        "PingDirectory's REST API port.",
+}
+
+var docsPostHogConnector = map[string]string{
+	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"host": "PostHog ingestion host. Defaults to US Cloud (https://us.i.posthog.com). EU " +
+		"Cloud is https://eu.i.posthog.com. A public self-hosted origin is also allowed.",
+	"project_api_key": "PostHog project API key (phc_...). This is a write key for capture, not a " +
+		"personal API key.",
 }
 
 var docsPostmarkConnector = map[string]string{
@@ -1681,7 +1964,7 @@ var docsSegmentConnector = map[string]string{
 	"browser_analytics": "Load Segment's analytics.js library in your end users' browsers during flows, so " +
 		"Segment can recognize the same visitor across your sites. Loading the library " +
 		"sends no events on its own, and you choose which screens or actions load it. " +
-		"With Auto Audit on, it loads in every flow.",
+		"With Auto Audit on, it loads in every audited flow.",
 	"public_write_key": "The write key of your Segment JavaScript Website source. This is a different " +
 		"Segment source than the Write Key field, and unlike it this value is visible to " +
 		"end users, which is how Segment's browser library works.",
@@ -1720,6 +2003,25 @@ var docsSESConnector = map[string]string{
 	"configuration_set_name": "The SES configuration set to send every email with, so SES events such as " +
 		"bounces, complaints and deliveries carry it. It must exist in the same AWS " +
 		"account and region.",
+}
+
+var docsSessionMigrationHTTPConnector = map[string]string{
+	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"endpoint": "The OAuth 2.0 Token Introspection (RFC 7662) endpoint URL. Descope will send the " +
+		"external session token in the 'token' form parameter, and expects a JSON " +
+		"response with a boolean 'active' field and the token claims.",
+	"auth_method":   "How the client credentials are sent to the introspection endpoint.",
+	"client_id":     "The client ID used to authenticate to the introspection endpoint.",
+	"client_secret": "The client secret used to authenticate to the introspection endpoint.",
+	"headers":       "Additional headers to send with the request",
+	"secret_headers": "Additional headers to send with the request. Values set here are stored " +
+		"encrypted and are never returned by the API, so they are not read back into the " +
+		"Terraform state.",
+	"insecure":       "Will ignore certificate errors raised by the client",
+	"use_static_ips": "Whether the connector should send all requests from specific static IPs.",
 }
 
 var docsAuditFilterField = map[string]string{
@@ -1879,6 +2181,11 @@ var docsSplunkConnector = map[string]string{
 		"created on or after November 29, 2026, which stream company-level audit events " +
 		"only through the company audit connector.",
 	"troubleshoot_log_enabled": "Whether to send troubleshooting events.",
+	"auto_trigger": "When enabled, an event is sent to Splunk after every flow step, without adding " +
+		"this connector to flows.",
+	"auto_trigger_flow_scope": "Audit every flow, or only flows with Auto audit opt-in turned on in their flow " +
+		"settings. Subflows follow the flow that started them.",
+	"auto_trigger_step_types": "Which flow steps send an event. Errors sends failed steps of any type.",
 }
 
 var docsSplunkOnCallConnector = map[string]string{
@@ -2015,6 +2322,16 @@ var docsUnibeamConnector = map[string]string{
 	"default_message": "Default message to display when no message is provided in the command.",
 }
 
+var docsVeriffConnector = map[string]string{
+	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"api_key":     "Your Veriff API key. Find it in Veriff Station under Integrations.",
+	"secret_key":  "Your Veriff shared secret key. Find it in Veriff Station under Integrations.",
+	"base_url":    "The Veriff API base URL. Defaults to https://stationapi.veriff.com.",
+}
+
 var docsVonageConnector = map[string]string{
 	"project_id":       "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
 	"name":             "A custom name for your connector.",
@@ -2105,6 +2422,72 @@ var docsFlow = map[string]string{
 	"data": "The JSON data of the flow in its exported representation, including its metadata, contents, and " +
 		"references. This will usually be exported as a `.json` file from the Descope console, and set in the " +
 		"`.tf` file using the `data = file(\"...\")` syntax.",
+}
+
+var docsGatewayConfig = map[string]string{
+	"project_id": "The ID of the Descope project that the gateway belongs to.",
+	"gateway_id": "The ID of the gateway whose configuration file you want to read.",
+	"yaml": "The configuration file to deploy the gateway with, in YAML format. The client ID and secret are not " +
+		"included. The file has placeholders for them, and you provide the actual values by setting the " +
+		"`DESCOPE_INBOUND_APP_CLIENT_ID` and `DESCOPE_INBOUND_APP_CLIENT_SECRET` environment variables in the " +
+		"deployment. Use the `client_id` and `client_secret` attributes of the `descope_gateway` resource for " +
+		"their values.",
+}
+
+var docsGateway = map[string]string{
+	"project_id": "The ID of the Descope project this gateway belongs to. Changing this value will require the resource " +
+		"to be deleted and recreated.",
+	"base_url": "The public URL where you deploy the gateway, for example `https://gateway.example.com`. Only include " +
+		"the scheme and host, without a path or a trailing slash. Agents connect to the gateway by adding " +
+		"`/mcp` to this URL. Changing this value deletes the gateway and creates a new one, with a new client " +
+		"ID and secret.",
+	"deletion_protection": "Prevents the gateway from being destroyed or replaced by accident. Deleting a gateway also deletes " +
+		"its routes and the credentials used by its deployment, so this protection is on by default. If you " +
+		"do want to destroy or replace the gateway, for example in a test environment, set this attribute to " +
+		"`false` and apply that change first.",
+	"name":        "A name for the gateway.",
+	"description": "A description for the gateway.",
+	"client_id":   "The client ID that the deployed gateway uses to authenticate with Descope.",
+	"client_secret": "The client secret that the deployed gateway uses to authenticate with Descope. Descope only returns " +
+		"the secret once, when the gateway is created. If you import an existing gateway this value is empty.",
+}
+
+var docsGatewayRoute = map[string]string{
+	"project_id": "The ID of the Descope project this route belongs to. Changing this value will require the resource to " +
+		"be deleted and recreated.",
+	"gateway_id": "The ID of the gateway this route belongs to. Changing this value deletes the route and creates a new " +
+		"one.",
+	"type": "The kind of server the route connects to. Use `resource` to connect to an MCP server or API that is " +
+		"defined as a resource in your project, in which case the gateway calls it with a Descope token. Use " +
+		"`catalog` to connect to an MCP server from the Descope catalog, using a token that the user granted " +
+		"through an outbound app. Use `custom` to connect to any other MCP server, which the gateway calls " +
+		"without any credentials. Changing this value deletes the route and creates a new one.",
+	"slug": "A short name that identifies the route in its gateway. It is used in the URL of the route, and it is " +
+		"added to the start of the names of its tools. Each route in a gateway must have a different slug, " +
+		"with up to 63 lowercase letters, digits, hyphens or periods. Changing this value deletes the route " +
+		"and creates a new one.",
+	"resource_id": "The ID of the `descope_mcp_resource` or `descope_api_resource` to connect to. This is required when " +
+		"`type` is `resource`, and cannot be set for other types. Changing this value deletes the route and " +
+		"creates a new one. The route saves the URL of the resource when it is created. If you change the " +
+		"`uris` of the resource later, the route keeps using the old URL until it is recreated. The example " +
+		"above shows how to have Terraform do this for you with `replace_triggered_by`.",
+	"catalog_id": "The ID of the MCP server in the Descope catalog, for example `amplitude`, `asana`, `github`, " +
+		"`hubspot`, `linear`, `notion`, `paypal`, `salesforce`, `salesforce-sandbox`, `sentry` or `stripe`. " +
+		"You can also use servers that were added to the catalog after this version of the provider was " +
+		"released. This is required when `type` is `catalog`, and cannot be set for other types. Changing " +
+		"this value deletes the route and creates a new one.",
+	"outbound_app_id": "The ID of the `descope_outbound_app` that provides the user's token for the catalog server. If the " +
+		"app uses OAuth it must have at least one scope in `default_scopes`. This is required when `type` is " +
+		"`catalog`, and cannot be set for other types. Changing this value deletes the route and creates a " +
+		"new one. The route saves the `default_scopes` of the app when it is created. If you change them " +
+		"later, the route keeps using the old scopes until it is recreated. The example above shows how to " +
+		"have Terraform do this for you with `replace_triggered_by`.",
+	"server_url": "The URL of the MCP server to connect to. This is required when `type` is `custom`, and cannot be set " +
+		"for other types. Changing this value deletes the route and creates a new one.",
+	"name": "A name for the route.",
+	"open_api_schema_url": "The URL of the OpenAPI document that describes your API. The gateway turns each operation in the " +
+		"document into a tool that agents can use. This is required when `resource_id` refers to a " +
+		"`descope_api_resource`, and cannot be set otherwise.",
 }
 
 var docsApplicationScope = map[string]string{
@@ -2226,6 +2609,8 @@ var docsInboundappSessionSettings = map[string]string{
 	"key_session_token_expiration": "The expiration duration for access key session tokens. Must be between 3 minutes and one month.",
 	"user_template_id":             "The ID of the JWT template to use for user JWTs issued to this inbound app.",
 	"key_template_id":              "The ID of the JWT template to use for access key JWTs issued to this inbound app.",
+	"enable_inactivity":            "Whether a refresh token unused for `inactivity_time` is rejected, so the client has to authorize again. Only applies when `enabled` is set and the project's session management settings apply inactivity to inbound apps, which is on by default for new projects.",
+	"inactivity_time":              "How long a refresh token can go unused before it is rejected, when `enable_inactivity` is set. Must be at least 10 minutes.",
 }
 
 var docsTokenHookSettings = map[string]string{
@@ -2443,6 +2828,155 @@ var docsProject = map[string]string{
 		"the change first. Note that this only guards operations performed through this provider, so " +
 		"removing the resource from the Terraform state is not prevented.",
 	"tags": "Descriptive tags for your Descope project. Each tag must be no more than 50 characters long.",
+}
+
+var docsAPIResource = map[string]string{
+	"project_id": "The ID of the Descope project this API resource belongs to. Changing this value will require the " +
+		"resource to be deleted and recreated.",
+	"deletion_protection": "Protects the API resource from being accidentally destroyed or replaced. Destroying or " +
+		"replacing an API resource also deletes the resource policies that refer to it and breaks the " +
+		"clients and access keys that request it as their audience, so API resources are protected by " +
+		"default. To allow the resource to be destroyed or replaced, for example in ephemeral test " +
+		"environments, set this attribute to `false` and apply the change first.",
+	"name":        "A name for the API resource.",
+	"description": "A description for the API resource.",
+	"uris": "The URIs that identify the resource, which clients request as the audience of their access tokens. At least " +
+		"one is required, and each must be unique in the project. The scheme and host are case insensitive and a " +
+		"trailing slash is ignored, so two URIs that differ only in those are the same audience and are rejected.",
+	"permissions_scopes": "A list of permission scopes that clients can request for the resource. Permission scopes provide a client " +
+		"with the ability to act on behalf of a user based on their roles and permissions.",
+	"connections_scopes": "A list of connection scopes that clients can request for the resource. Connection scopes provide a client " +
+		"with the ability to access external tokens based on the mapped scopes.",
+	"translation": "Translates the descriptions of the resource's scopes that users see on the consent screen. Scope names are " +
+		"never translated. Translation is off when this attribute is not set.",
+	"rar_schemas": "The authorization details types that clients can request for the resource with Rich Authorization Requests " +
+		"(RFC 9396). Every URI of the resource must be an absolute URL when any are set.",
+	"id_jag_target": "Makes the resource a target for identity assertion authorization grants (ID-JAG), so that a client can " +
+		"exchange a user's token for an assertion to present to the resource's own authorization server. The " +
+		"resource is not a target when this attribute is not set.",
+	"session_settings": "Overrides the project's session settings for access keys that are bound to the resource. The project's " +
+		"settings are used when this attribute is not set.",
+}
+
+var docsResourceCIMD = map[string]string{
+	"domain_policies": "The domains that a client's metadata document can be served from, checked in order. The first policy " +
+		"whose pattern matches decides whether the client is allowed, and a client that matches none is refused. " +
+		"At least one is required, and at most 100.",
+}
+
+var docsResourceCIMDDomainPolicy = map[string]string{
+	"domain_pattern": "The domain to match. A plain domain such as `example.com` matches only that domain, `*.example.com` matches " +
+		"it and all of its subdomains, and `*` matches every domain. A pattern that starts with `https://` is matched " +
+		"against the whole URL of the metadata document instead, where a `*` stands for any part of one path segment.",
+	"enabled": "Whether clients whose metadata document is served from a matching domain are allowed. Use `false` to " +
+		"refuse a domain that a later, broader policy would allow.",
+}
+
+var docsResourceClientSessionSettings = map[string]string{
+	"refresh_token_expiration": "The expiration duration for refresh tokens issued to the resource's clients. Must be at least 3 minutes.",
+	"session_token_expiration": "The expiration duration for session tokens issued to the resource's clients. Must be between " +
+		"3 minutes and 30 days, and no longer than `refresh_token_expiration`.",
+	"key_session_token_expiration": "The expiration duration for the session tokens of access keys that are bound to the resource. Must be " +
+		"between 3 minutes and 30 days.",
+	"user_template_id": "The ID of the JWT template to use for user JWTs issued to the resource's clients.",
+	"key_template_id":  "The ID of the JWT template to use for the JWTs of access keys that are bound to the resource.",
+	"enable_inactivity": "Whether a session of one of the resource's clients expires after the user is inactive for the duration " +
+		"set in `inactivity_time`.",
+	"inactivity_time": "The duration of inactivity after which a session expires. Must be longer than " +
+		"`session_token_expiration`. Only used when `enable_inactivity` is `true`.",
+}
+
+var docsResourceDynamicRegistration = map[string]string{
+	"flow_id": "The ID of a flow to run whenever a client registers. No flow runs when this is empty.",
+	"disable_approved_scopes_as_default": "Whether a client that registers without requesting any scopes gets none. When `false`, such a client " +
+		"gets all of the resource's connection scopes.",
+}
+
+var docsResourceIDJagTarget = map[string]string{
+	"authorization_server": "The issuer of the resource's own authorization server, as an absolute URL. It becomes the audience of " +
+		"the assertion.",
+	"target_tenant": "The ID of the tenant as the resource's authorization server knows it. The user's current tenant ID is " +
+		"used when this is empty.",
+}
+
+var docsResourceKeySessionSettings = map[string]string{
+	"key_template_id": "The ID of the JWT template to use for the JWTs of access keys that are bound to the resource. The " +
+		"project's access key JWT template is used when this is empty.",
+	"key_session_token_expiration": "The expiration duration for the session tokens of access keys that are bound to the resource. Must be " +
+		"between 3 minutes and 30 days. The shorter of this and the project's own setting applies, and the project's " +
+		"setting is used when this is not set.",
+}
+
+var docsMCPResource = map[string]string{
+	"project_id": "The ID of the Descope project this MCP resource belongs to. Changing this value will require the " +
+		"resource to be deleted and recreated.",
+	"deletion_protection": "Protects the MCP resource from being accidentally destroyed or replaced. Destroying or " +
+		"replacing an MCP resource also deletes the clients that registered against it and the resource " +
+		"policies that refer to it, so MCP resources are protected by default. To allow the resource to " +
+		"be destroyed or replaced, for example in ephemeral test environments, set this attribute to " +
+		"`false` and apply the change first.",
+	"name":        "A name for the MCP resource.",
+	"description": "A description for the MCP resource.",
+	"uris": "The URIs that identify the resource, which clients request as the audience of their access tokens. At least " +
+		"one is required, and each must be unique in the project. The scheme and host are case insensitive and a " +
+		"trailing slash is ignored, so two URIs that differ only in those are the same audience and are rejected.",
+	"permissions_scopes": "A list of permission scopes that clients can request for the resource. Permission scopes provide a client " +
+		"with the ability to act on behalf of a user based on their roles and permissions.",
+	"connections_scopes": "A list of connection scopes that clients can request for the resource. Connection scopes provide a client " +
+		"with the ability to access external tokens based on the mapped scopes.",
+	"translation": "Translates the descriptions of the resource's scopes that users see on the consent screen. Scope names are " +
+		"never translated. Translation is off when this attribute is not set.",
+	"rar_schemas": "The authorization details types that clients can request for the resource with Rich Authorization Requests " +
+		"(RFC 9396). Every URI of the resource must be an absolute URL when any are set.",
+	"issuer_type": "Which issuer signs the access tokens for the resource and registers its clients. With `mcpServer` the " +
+		"resource has an issuer of its own, and its clients are registered with the settings of this resource. With " +
+		"`project` it uses the project's issuer, and its clients are registered with the project's settings unless " +
+		"`override_project_settings` is set.",
+	"override_project_settings": "Whether a resource whose `issuer_type` is `project` uses its own `cimd`, template and client settings " +
+		"instead of the project's. Clients still register through the project's dynamic registration settings, and " +
+		"`cimd` can only narrow the domains the project allows. Has no effect when `issuer_type` is `mcpServer`.",
+	"dynamic_registration": "Lets clients register themselves against the resource with Dynamic Client Registration (RFC 7591). " +
+		"Dynamic registration is off when this attribute is not set. It cannot be set when `issuer_type` is " +
+		"`project`, as clients then register through the project's own dynamic registration settings.",
+	"cimd": "Lets clients identify themselves to the resource with a Client ID Metadata Document, a URL that serves " +
+		"the client's metadata. This is off when the attribute is not set. When `issuer_type` is `project` it can " +
+		"only be set together with `override_project_settings`, as the project's own settings are used otherwise.",
+	"use_template": "Whether clients that register against the resource get their settings from the dynamic registration " +
+		"template set in `template_id`, instead of from the attributes of this resource.",
+	"template_id": "The ID of the dynamic registration template to use. Required when `use_template` is `true`.",
+	"login_page_url": "The URL of the page where users log in and consent when a client requests access to the resource. Must " +
+		"be an absolute URL. Required when `dynamic_registration` or `cimd` is set, unless `use_template` is `true` " +
+		"or `issuer_type` is `project`.",
+	"skip_consent_screen": "Whether users are not shown the consent screen when a client requests access to the resource.",
+	"force_add_all_authorization_info": "When enabled, all of the user's tenants, roles, and permissions will always be included in the tokens issued " +
+		"to the resource's clients.",
+	"tags": "A set of tags to give to the clients that register against the resource. The `gateway` tag is reserved " +
+		"for resources managed by an agent gateway and cannot be used.",
+	"fallback_client_logo": "A logo to show for clients that register against the resource without one of their own, as a data URI.",
+	"session_settings": "Overrides the project's session settings for the clients that register against the resource, and for " +
+		"access keys that are bound to it. The project's settings are used when this attribute is not set.",
+}
+
+var docsResourceRARSchema = map[string]string{
+	"type":   "The `type` value of the authorization details that this schema describes.",
+	"schema": "A JSON Schema, as a JSON string, of the fields that authorization details of this type carry.",
+}
+
+var docsResourceScope = map[string]string{
+	"name": "A name for the scope, which is the value clients request. It can only contain printable ASCII characters, " +
+		"without spaces, double quotes or backslashes.",
+	"description": "A description for the scope, shown to users on the consent screen.",
+	"optional": "Whether this scope is optional. When `false`, the scope is mandatory and must be granted during " +
+		"authorization. When `true`, the user may choose to withhold it.",
+	"values": "What the scope maps to. For a permission scope, the IDs of the roles and permissions that the scope grants, " +
+		"such as `descope_role.viewer.id` or `descope_permission.read_orders.id`. For a connection scope, values of " +
+		"the form `<outbound app id>:<scope>`, or `<outbound app id>:*` for every scope of an API key connection.",
+}
+
+var docsResourceTranslation = map[string]string{
+	"connector_id":     "The ID of the translation connector to translate with.",
+	"source_language":  "The language that the scope descriptions are written in, as a language code such as `en`.",
+	"target_languages": "The languages to translate to, as language codes. At least one is required.",
 }
 
 var docsRole = map[string]string{
@@ -2707,6 +3241,9 @@ var docsProjectSettings = map[string]string{
 		"entity ID and SSO URL of every federated application, so service providers must be updated.",
 	"approved_domains": "List of approved domains that are allowed for redirect and verification URLs for different " +
 		"authentication methods.",
+	"apply_approved_domains_on_flow_execution": "When enabled, the `approved_domains` list is also enforced when flows are executed, so a flow " +
+		"that runs from a page whose domain is not in the list is rejected. Requires `approved_domains` " +
+		"to be set.",
 	"default_no_sso_apps": "Whether new users should not be given access to any federated applications by default.",
 	"tenant_user_isolation": "Isolate users per tenant so the same login ID is treated as a separate identity in each tenant, " +
 		"with independent credentials and MFA state.",
@@ -2761,6 +3298,8 @@ var docsSettingsSessionSettings = map[string]string{
 	"access_key_session_token_expiration": "How long access key session tokens remain valid before they expire.",
 	"enable_inactivity":                   "Whether to detect idle sessions and close them on behalf of the user.",
 	"inactivity_time":                     "How long a session can be inactive before it's closed, when `enable_inactivity` is set.",
+	"restore_last_tenant": "Remember the tenant each user last selected in each application, and select it again at the user's " +
+		"next sign-in to that application when no tenant is specified.",
 }
 
 var docsSessionMigrationSettings = map[string]string{
@@ -2793,11 +3332,6 @@ var docsSSOSettings = map[string]string{
 	"disabled": "Setting this to `true` will disallow using SSO authentication directly via API and SDK calls. " +
 		"Note that this does not affect authentication flows that are configured to use SSO.",
 	"merge_users": "Whether to convert an existing user to an SSO-only user after a successful SSO login. When enabled, an existing member of this tenant that matches the SSO identity has their login ID replaced with the SSO login ID, instead of a separate user being created. Set `merge_users_keep_login_ids` to add the SSO login ID and keep the user's existing login IDs instead.",
-	"merge_users_keep_login_ids": "When enabled together with `merge_users`, an existing user linked to SSO keeps their existing login IDs and the SSO " +
-		"login ID is added to them, instead of replacing them and making the user SSO-only. Each tenant's `enforce_sso` and its " +
-		"exclusions then decide who must use SSO: while `enforce_sso` is off, linked users can still log in without SSO, for " +
-		"example with a password, which bypasses offboarding and MFA in the identity provider. Applies only to users linked after " +
-		"it is enabled. Requires `merge_users`.",
 	"redirect_url": "The URL the end user is redirected to after a successful authentication. If one is specified " +
 		"in tenant level settings or SDK/API call, they will override this value.",
 	"allow_duplicate_domains":               "Whether to allow duplicate SSO domains across tenants.",
@@ -2814,8 +3348,23 @@ var docsSSOSettings = map[string]string{
 		"saved on the user. A new user is created without a phone and an existing user keeps their " +
 		"current phone. Each ignored number is recorded in the project's Troubleshooting logs.",
 	"allow_merge_users_with_multiple_tenants": "Whether to allow converting an existing user who is already a member of this tenant into this SSO connection even when the user also belongs to other tenants. Disabled by default because it increases the risk of cross-tenant account takeover.",
-	"sso_suite_settings":                      "Configuration block for the SSO Suite.",
-	"email_connector_id":                      "The ID of an email connector to use for sending emails. An empty value (the default) selects the built-in Descope delivery service.",
+	"merge_users_keep_login_ids": "When enabled together with `merge_users`, an existing user linked to SSO keeps their existing login IDs and the SSO " +
+		"login ID is added to them, instead of replacing them and making the user SSO-only. Each tenant's `enforce_sso` and its " +
+		"exclusions then decide who must use SSO: while `enforce_sso` is off, linked users can still log in without SSO, for " +
+		"example with a password, which bypasses offboarding and MFA in the identity provider. It does not change users that " +
+		"SSO or SCIM creates (see `link_users_across_tenants`). Applies only to users linked after it is enabled. Requires " +
+		"`merge_users`.",
+	"link_users_across_tenants": "When enabled, a user that SSO or SCIM creates also keeps their original login ID (the SAML NameID, the OIDC email or " +
+		"the SCIM userName, without the tenant suffix) when it is their email and the email's domain is one of the tenant's SSO " +
+		"domains. A later SSO sign-in or SCIM create in another tenant that finds that " +
+		"login ID links to the existing user instead of creating a separate one: the tenant and its SSO login ID are added to " +
+		"the user, which keeps its other tenants and login IDs. A user is linked only when it has the same email, verified (so users that SSO or SCIM creates while `mark_email_as_unverified` is on are not linked to), and belongs to " +
+		"another tenant that has the email's domain as an SSO domain, and the signing-in tenant also has that domain as an SSO " +
+		"domain. Requires `merge_users`, `block_if_email_domain_mismatch` and `sso_suite_settings.force_domain_verification`. " +
+		"Tenants share an SSO domain only when `allow_duplicate_domains` is enabled. Only SSO domains added after " +
+		"`force_domain_verification` is enabled are verified, so review the SSO domains tenants already have before enabling this.",
+	"sso_suite_settings": "Configuration block for the SSO Suite.",
+	"email_connector_id": "The ID of an email connector to use for sending emails. An empty value (the default) selects the built-in Descope delivery service.",
 	"email_template_id": "The ID of the email template for SSO configuration invitation emails, taken from a " +
 		"`descope_email_template` resource with its `method` set to `sso`. An empty value (the default) " +
 		"selects the built-in System template.",
@@ -2833,19 +3382,21 @@ var docsSSOSuite = map[string]string{
 		"the console for it to be used.",
 	"hide_sso": "Setting this to `true` will hide the SSO configuration in the SSO Suite interface, for " +
 		"tenants that only need to set up SCIM provisioning.",
-	"hide_scim":                 "Setting this to `true` will hide the SCIM configuration in the SSO Suite interface.",
-	"hide_groups_mapping":       "Setting this to `true` will hide the groups mapping configuration section in the SSO Suite interface.",
-	"hide_role_mapping":         "Setting this to `true` will hide the role mapping configuration section in the SSO Suite interface.",
-	"hide_fga_mapping":          "Setting this to `true` will hide the FGA mapping configuration section in the SSO Suite interface.",
-	"hide_domains":              "Setting this to `true` will hide the domains configuration section in the SSO Suite interface.",
-	"hide_saml":                 "Setting this to `true` will hide the SAML configuration option.",
-	"hide_oidc":                 "Setting this to `true` will hide the OIDC configuration option.",
-	"force_domain_verification": "Setting this to `true` will allow only verified domains to be used.",
-	"support_email":             "Email address shown to end-users in the SSO Suite UI as a support contact.",
-	"show_help_contact":         "Whether to display the help/support contact link in the SSO Suite UI.",
-	"hide_jit_guide":            "Whether to hide the JIT provisioning guide section in the SSO Suite hosted UI.",
-	"show_xaa":                  "Whether to show the Cross-App Access (XAA) section in the SSO Suite hosted UI. Cross-App Access is opt-in: it stays hidden unless this is set.",
-	"hide_audit":                "Setting this to `true` will hide the audit log of SSO and SCIM events in the SSO Suite interface.",
+	"hide_scim":           "Setting this to `true` will hide the SCIM configuration in the SSO Suite interface.",
+	"hide_groups_mapping": "Setting this to `true` will hide the groups mapping configuration section in the SSO Suite interface.",
+	"hide_role_mapping":   "Setting this to `true` will hide the role mapping configuration section in the SSO Suite interface.",
+	"hide_fga_mapping":    "Setting this to `true` will hide the FGA mapping configuration section in the SSO Suite interface.",
+	"hide_domains":        "Setting this to `true` will hide the domains configuration section in the SSO Suite interface.",
+	"hide_saml":           "Setting this to `true` will hide the SAML configuration option.",
+	"hide_oidc":           "Setting this to `true` will hide the OIDC configuration option.",
+	"force_domain_verification": "Setting this to `true` will allow only verified domains to be used. The management API also rejects tenant SSO " +
+		"domains newly added to a tenant that the tenant did not verify with a DNS TXT record. " +
+		"Domains a tenant already has keep working.",
+	"support_email":     "Email address shown to end-users in the SSO Suite UI as a support contact.",
+	"show_help_contact": "Whether to display the help/support contact link in the SSO Suite UI.",
+	"hide_jit_guide":    "Whether to hide the JIT provisioning guide section in the SSO Suite hosted UI.",
+	"show_xaa":          "Whether to show the Cross-App Access (XAA) section in the SSO Suite hosted UI. Cross-App Access is opt-in: it stays hidden unless this is set.",
+	"hide_audit":        "Setting this to `true` will hide the audit log of SSO and SCIM events in the SSO Suite interface.",
 	"oidc_login_id_attribute": "The identity provider claim the SSO Suite suggests as the Login ID when a tenant configures OIDC. Leave empty " +
 		"to keep the default, which suggests the `sub` claim. SAML configurations are unaffected.",
 	"login_flow_id": "The ID of a flow the SSO Suite shows so users can sign in when they open it without an existing session. Leave " +

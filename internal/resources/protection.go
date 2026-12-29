@@ -35,7 +35,7 @@ func getDeletionProtection(ctx context.Context, source protectionSource, diags *
 	return flag
 }
 
-// Resolves the tristate flag: an explicit value wins, null consults the model's dynamic default, and no default means unprotected.
+// Resolves the nullable flag: an explicit value wins, null consults the model's dynamic default, and no default means unprotected.
 func resolveDeletionProtection(ctx context.Context, flag types.Bool, source protectionSource, model any, diags *diag.Diagnostics) (protected bool, viaDefault bool) {
 	if !flag.IsNull() && !flag.IsUnknown() {
 		return flag.ValueBool(), false

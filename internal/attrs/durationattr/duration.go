@@ -36,6 +36,13 @@ func Optional(validators ...validator.String) schema.StringAttribute {
 	}
 }
 
+func Nullable(validators ...validator.String) schema.StringAttribute {
+	return schema.StringAttribute{
+		Optional:   true,
+		Validators: append([]validator.String{formatValidator}, validators...),
+	}
+}
+
 func Default(value string, validators ...validator.String) schema.StringAttribute {
 	return schema.StringAttribute{
 		Optional:   true,
@@ -63,6 +70,14 @@ func Set(s *Type, data map[string]any, key string) {
 	if value != s.ValueString()+"s" { // don't overwrite singular with plural
 		*s = Value(value)
 	}
+}
+
+func SetNullable(s *Type, data map[string]any, key string) {
+	if unit, _ := data[key+"Unit"].(string); unit == "" {
+		*s = types.StringNull()
+		return
+	}
+	Set(s, data, key)
 }
 
 func SetDefault(s *Type, data map[string]any, key string, defaultValue string) {

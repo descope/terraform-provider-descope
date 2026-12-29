@@ -26,6 +26,7 @@ func TestMixpanelConnector(t *testing.T) {
 				audit_enabled = true
 				audit_filters = [{ key = "actions", operator = "includes", values = ["kekpon4oj34w"] }]
 				company_audits_disabled = true
+				flatten_audit_data = false
 				troubleshoot_log_enabled = false
 				override_logs_prefix = true
 				logs_prefix = "descope."
@@ -45,6 +46,7 @@ func TestMixpanelConnector(t *testing.T) {
 				"audit_enabled":            true,
 				"audit_filters.0.values":   []string{"kekpon4oj34w"},
 				"company_audits_disabled":  true,
+				"flatten_audit_data":       false,
 				"troubleshoot_log_enabled": false,
 				"override_logs_prefix":     true,
 				"logs_prefix":              "descope.",
@@ -65,6 +67,7 @@ func TestMixpanelConnector(t *testing.T) {
 				audit_enabled = true
 				audit_filters = [{ key = "actions", operator = "includes", values = ["po4by43vyqpb"] }]
 				company_audits_disabled = false
+				flatten_audit_data = true
 				troubleshoot_log_enabled = true
 				override_logs_prefix = true
 				logs_prefix = "descope."
@@ -81,6 +84,7 @@ func TestMixpanelConnector(t *testing.T) {
 				"audit_enabled":            true,
 				"audit_filters.0.values":   []string{"po4by43vyqpb"},
 				"company_audits_disabled":  false,
+				"flatten_audit_data":       true,
 				"troubleshoot_log_enabled": true,
 				"override_logs_prefix":     true,
 				"logs_prefix":              "descope.",

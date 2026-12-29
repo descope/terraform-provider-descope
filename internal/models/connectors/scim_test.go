@@ -17,7 +17,7 @@ func TestSCIMConnector(t *testing.T) {
 		resource.TestStep{
 			Config: c.Config(`
 				project_id = "` + projectID + `"
-				federated_app_id = "hhfe6um5eyv75d"
+				federated_app_id = "` + c.Name + `"
 				base_url = "bceszn6"
 				authentication = {
     							bearer_token = "xhmqmkcfhe4mk6"
@@ -33,7 +33,7 @@ func TestSCIMConnector(t *testing.T) {
 				"name":                        c.Name,
 				"description":                 "",
 				"disabled":                    false,
-				"federated_app_id":            "hhfe6um5eyv75d",
+				"federated_app_id":            c.Name,
 				"base_url":                    "bceszn6",
 				"authentication.bearer_token": "xhmqmkcfhe4mk6",
 				"headers.X-Plain":             "g6htpmp",
@@ -48,7 +48,7 @@ func TestSCIMConnector(t *testing.T) {
 				project_id = "` + projectID + `"
 				description = "updated"
 				disabled = true
-				federated_app_id = "d6judjksmykcsd"
+				federated_app_id = "` + c.Name + "-updated" + `"
 				base_url = "yruwlv4"
 				authentication = {
     							bearer_token = "r6zxhdnnw7dqoq"
@@ -61,7 +61,7 @@ func TestSCIMConnector(t *testing.T) {
 			Check: c.Check(map[string]any{
 				"description":                 "updated",
 				"disabled":                    true,
-				"federated_app_id":            "d6judjksmykcsd",
+				"federated_app_id":            c.Name + "-updated",
 				"base_url":                    "yruwlv4",
 				"authentication.bearer_token": "r6zxhdnnw7dqoq",
 				"headers.X-Plain":             "7xiojfk",

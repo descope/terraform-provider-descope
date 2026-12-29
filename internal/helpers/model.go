@@ -23,6 +23,12 @@ type ResourceModel[T any] interface {
 	GetProjectID() types.String
 }
 
+// A model that backs a data source, which is only read and has no id of its own.
+type DataSourceModel[T any] interface {
+	Model[T]
+	GetProjectID() types.String
+}
+
 // Models without this interface are unprotected when the deletion protection attribute is unset.
 type DeletionProtectionDefaulter interface {
 	DeletionProtectionDefault(ctx context.Context) bool
