@@ -238,6 +238,17 @@ func (c *Connector) Prepare() {
 		return f.Type == "cloudformation-link"
 	})
 
+	// an initialValue meant for new connectors only can't be a schema default: it would also apply to existing connectors
+	// managed in Terraform whose configuration leaves the attribute out, and change them on the next apply
+	for _, f := range c.Fields {
+		if f.CreateOnly {
+			if f.Hidden {
+				log.Fatalf("Hidden field %s in connector %s can't have an initial value for new connectors only", f.Name, c.ID)
+			}
+			f.Initial = nil
+		}
+	}
+
 	// split hidden fields to the fields list
 	c.Fields = slices.DeleteFunc(c.Fields, func(f *Field) bool {
 		if f.Hidden {

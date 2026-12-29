@@ -1019,8 +1019,9 @@ var docsCompanySplunkConnector = map[string]string{
 	"description": "A description of what your connector is used for.",
 	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
 	"hec_token":   "An HTTP Event Collector token configured on your Splunk project.",
-	"hec_url":     "The URL to be used accessing your Splunk system, including the appropriate port",
-	"index":       "An optional index to use for all sent events",
+	"hec_url": "The URL to be used for accessing your Splunk system, including the appropriate " +
+		"port",
+	"index": "An optional index to use for all sent events",
 }
 
 var docsCompanySumoLogicConnector = map[string]string{
@@ -1506,6 +1507,17 @@ var docsHubSpotConnector = map[string]string{
 	"access_token": "The HubSpot private API access token generated for the Descope service.",
 	"base_url": "The base URL of the HubSpot API, when using a custom domain in HubSpot, default " +
 		"value is https://api.hubapi.com .",
+	"use_date_based_api": "Use HubSpot's date-based CRM API (2026-09) instead of the legacy v3 API, which " +
+		"HubSpot stops supporting in September 2027. On 2026-09, Create Deal needs a " +
+		"pipeline and a deal stage, accounts with data privacy settings on need the legal " +
+		"basis for new contacts, and creates must include every property marked as " +
+		"required in your HubSpot account.",
+	"legal_basis": "Required when data privacy settings are on in your HubSpot account, which make " +
+		"the 2026-09 API reject new contacts without a legal basis for processing " +
+		"(hs_legal_basis). Set to the property's internal value, not its display label, " +
+		"e.g. \"Performance of a contract\" or \"Freely given consent from contact\". Sent " +
+		"only when a contact is created; a value passed in a command's attributes takes " +
+		"precedence. Leave empty if data privacy settings are off.",
 	"use_static_ips": "Whether the connector should send all requests from specific static IPs.",
 }
 
@@ -1663,9 +1675,9 @@ var docsMParticleConnector = map[string]string{
 	"api_secret":  "The mParticle Server to Server Secret generated for the Descope service.",
 	"base_url": "The base URL of the mParticle API, when using a custom domain in mParticle. " +
 		"default value is https://s2s.mparticle.com/",
-	"default_environment": "The default environment of which connector send data to, either “production” or " +
-		"“development“. default value: production. This field can be overridden per event " +
-		"(see at flows).",
+	"default_environment": "The default environment to which the connector sends data, either “production” " +
+		"or “development“. default value: production. This field can be overridden per " +
+		"event (see at flows).",
 	"use_static_ips": "Whether the connector should send all requests from specific static IPs.",
 }
 
@@ -2144,12 +2156,13 @@ var docsSNSConnector = map[string]string{
 }
 
 var docsSplunkConnector = map[string]string{
-	"project_id":    "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
-	"name":          "A custom name for your connector.",
-	"description":   "A description of what your connector is used for.",
-	"disabled":      "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
-	"hec_token":     "An HTTP Event Collector token configured on your Splunk project.",
-	"hec_url":       "The URL to be used accessing your Splunk system, including the appropriate port",
+	"project_id":  "The ID of the Descope project that the connector belongs to. Changing this value will require the resource to be deleted and recreated.",
+	"name":        "A custom name for your connector.",
+	"description": "A description of what your connector is used for.",
+	"disabled":    "Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.",
+	"hec_token":   "An HTTP Event Collector token configured on your Splunk project.",
+	"hec_url": "The URL to be used for accessing your Splunk system, including the appropriate " +
+		"port",
 	"index":         "An optional index to use for all sent events",
 	"audit_enabled": "Whether to enable streaming of audit events.",
 	"audit_filters": "Specify which events will be sent to the external audit service (including " +
