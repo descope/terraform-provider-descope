@@ -2520,7 +2520,8 @@ var docsInboundApp = map[string]string{
 		"is kept. To remove the hook, set `flow_id` to an empty string and leave the other fields unset.",
 	"id_jag_target_clients": "Cross-App Access (ID-JAG) settings for this app, keyed by the resource URI of each target resource. Each " +
 		"entry sets the client ID the target authorization server knows this app by, and whether the app may continue " +
-		"a user's identity chain for that resource. Removing the attribute clears all entries.",
+		"a user's identity chain for that resource. When omitted, the current setting is kept. To remove all entries, " +
+		"set it to an empty map.",
 	"audience_whitelist": "A set of allowed custom `aud` claim values that the inbound app can request via the `resource` " +
 		"parameter, per RFC 8707.",
 	"force_add_all_authorization_info": "When enabled, all of the user's tenants, roles, and permissions will always be included in issued tokens.",

@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/defaults"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
@@ -138,6 +138,12 @@ func TestInboundAppIDJAGTargetClientsSetValues(t *testing.T) {
 	if !reflect.DeepEqual(got, expected) {
 		t.Errorf("expected fields omitted by the server to be read back as their defaults, got %v", got)
 	}
+
+	m.SetValues(h, map[string]any{"idJagTargetClients": map[string]any{"https://gateway.example.com": map[string]any{"targetClientId": "c"}}})
+	clients, diags = m.IDJAGTargetClients.ToMap(context.Background())
+	if diags.HasError() || clients["https://gateway.example.com"].Continuation.ValueBool() {
+		t.Errorf("expected a continuation turned off on the server to be read back, got %v", clients)
+	}
 	for k, v := range clients {
 		if v.TargetClientID.IsNull() || v.Continuation.IsNull() {
 			t.Errorf("expected no null fields for %s, got %v", k, v)
@@ -243,12 +249,24 @@ func TestInboundAppIDJAGTargetClients(t *testing.T) {
 				return nil
 			},
 		},
-		// Removing the attribute from the configuration clears the target clients
+		// Removing the attribute from the configuration keeps the target clients
 		resource.TestStep{
 			Config: p.Config() + a.Config(`
 				project_id = `+p.Path()+`.id
 				client_type = "confidential"
 				deletion_protection = false
+			`),
+			Check: a.Check(map[string]any{
+				"id_jag_target_clients.%": "2",
+			}),
+		},
+		// An explicit empty map clears them
+		resource.TestStep{
+			Config: p.Config() + a.Config(`
+				project_id = `+p.Path()+`.id
+				client_type = "confidential"
+				deletion_protection = false
+				id_jag_target_clients = {}
 			`),
 			Check: a.Check(map[string]any{
 				"id_jag_target_clients.%": "0",
@@ -280,10 +298,19 @@ func TestInboundAppIDJAGTargetClientsSchema(t *testing.T) {
 	}
 	ctx := context.Background()
 
-	defaultResp := &defaults.MapResponse{}
-	targets.Default.DefaultMap(ctx, defaults.MapRequest{}, defaultResp)
-	if defaultResp.PlanValue.IsNull() || len(defaultResp.PlanValue.Elements()) != 0 {
-		t.Errorf("expected an omitted attribute to default to an empty map, got %v", defaultResp.PlanValue)
+	if targets.Default != nil || len(targets.PlanModifiers) != 1 {
+		t.Fatalf("expected an omitted attribute to keep the stored value instead of having a default")
+	}
+	stored := types.MapValueMust(types.StringType, map[string]attr.Value{"https://api.example.com": types.StringValue("")})
+	for name, tc := range map[string]struct{ config, plan, want types.Map }{
+		"omitted keeps the stored value": {types.MapNull(types.StringType), types.MapUnknown(types.StringType), stored},
+		"an empty map clears it":         {types.MapValueMust(types.StringType, nil), types.MapValueMust(types.StringType, nil), types.MapValueMust(types.StringType, nil)},
+	} {
+		resp := &planmodifier.MapResponse{PlanValue: tc.plan}
+		targets.PlanModifiers[0].PlanModifyMap(ctx, planmodifier.MapRequest{ConfigValue: tc.config, PlanValue: tc.plan, StateValue: stored}, resp)
+		if !resp.PlanValue.Equal(tc.want) {
+			t.Errorf("%s: got %v", name, resp.PlanValue)
+		}
 	}
 
 	entries := map[string]attr.Value{}

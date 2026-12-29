@@ -29,8 +29,11 @@ func (m *IDJAGTargetClientModel) Values(h *helpers.Handler) map[string]any {
 }
 
 func (m *IDJAGTargetClientModel) SetValues(h *helpers.Handler, data map[string]any) {
-	stringattr.SetDefault(&m.TargetClientID, data, "targetClientId", "")
-	boolattr.SetDefault(&m.Continuation, data, "continuation", false)
+	// The backend omits zero values, so a missing field must overwrite the current one or console changes go unnoticed
+	targetClientID, _ := data["targetClientId"].(string)
+	continuation, _ := data["continuation"].(bool)
+	m.TargetClientID = stringattr.Value(targetClientID)
+	m.Continuation = boolattr.Value(continuation)
 }
 
 func (m *IDJAGTargetClientModel) Validate(h *helpers.Handler) {

@@ -42,7 +42,7 @@ var InboundAppAttributes = map[string]schema.Attribute{
 	"connections_scopes":               listattr.Default[ApplicationScopeModel](ApplicationScopeAttributes),
 	"session_settings":                 objattr.Optional[SessionSettingsModel](SessionSettingsAttributes),
 	"token_hook_settings":              objattr.Optional[TokenHookSettingsModel](TokenHookSettingsAttributes, TokenHookSettingsValidator, objectplanmodifier.UseStateForUnknown()),
-	"id_jag_target_clients":            mapattr.Default[IDJAGTargetClientModel](IDJAGTargetClientAttributes, IDJAGTargetClientValidator, mapvalidator.NoNullValues(), mapvalidator.SizeAtMost(100), mapvalidator.KeysAre(stringvalidator.LengthBetween(1, 1000), stringvalidator.RegexMatches(idJagTargetKeyPattern, "must not start or end with whitespace"))),
+	"id_jag_target_clients":            mapattr.Optional[IDJAGTargetClientModel](IDJAGTargetClientAttributes, IDJAGTargetClientValidator, mapvalidator.NoNullValues(), mapvalidator.SizeAtMost(100), mapvalidator.KeysAre(stringvalidator.LengthBetween(1, 1000), stringvalidator.RegexMatches(idJagTargetKeyPattern, "must not start or end with whitespace"))),
 	"audience_whitelist":               strsetattr.Default(),
 	"force_add_all_authorization_info": boolattr.Default(false),
 	"force_dpop":                       boolattr.Default(false),
