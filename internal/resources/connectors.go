@@ -51,6 +51,7 @@ func ConnectorResources() []func() resource.Resource {
 		newConnectorResource[connectors.FullStoryConnectorModel]("fullstory_connector", "fullstory", connectors.FullStoryConnectorSchema),
 		newConnectorResource[connectors.GenericEmailGatewayConnectorModel]("generic_email_gateway_connector", "generic-email-gateway", connectors.GenericEmailGatewayConnectorSchema),
 		newConnectorResource[connectors.GenericSMSGatewayConnectorModel]("generic_sms_gateway_connector", "generic-sms-gateway", connectors.GenericSMSGatewayConnectorSchema),
+		newConnectorResource[connectors.GenericVoiceGatewayConnectorModel]("generic_voice_gateway_connector", "generic-voice-gateway", connectors.GenericVoiceGatewayConnectorSchema),
 		newConnectorResource[connectors.GlobalDataConnectorModel]("global_data_connector", "global-data", connectors.GlobalDataConnectorSchema),
 		newConnectorResource[connectors.GoogleAnalyticsConnectorModel]("google_analytics_connector", "google-analytics", connectors.GoogleAnalyticsConnectorSchema),
 		newConnectorResource[connectors.GoogleCloudTranslationConnectorModel]("google_cloud_translation_connector", "google-cloud-translation", connectors.GoogleCloudTranslationConnectorSchema),

@@ -160,6 +160,11 @@
       "file": "genericsmsgateway",
       "struct": "GenericSMSGateway"
     },
+    "generic-voice-gateway": {
+      "attribute": "generic_voice_gateway",
+      "file": "genericvoicegateway",
+      "struct": "GenericVoiceGateway"
+    },
     "global-data": {
       "attribute": "global_data",
       "file": "globaldata",

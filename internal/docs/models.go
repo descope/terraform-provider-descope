@@ -111,6 +111,7 @@ func InjectModels() {
 	inject(connectors.FullStoryConnectorAttributes, docsFullStoryConnector)
 	inject(connectors.GenericEmailGatewayConnectorAttributes, docsGenericEmailGatewayConnector)
 	inject(connectors.GenericSMSGatewayConnectorAttributes, docsGenericSMSGatewayConnector)
+	inject(connectors.GenericVoiceGatewayConnectorAttributes, docsGenericVoiceGatewayConnector)
 	inject(connectors.GlobalDataConnectorAttributes, docsGlobalDataConnector)
 	inject(connectors.GoogleAnalyticsConnectorAttributes, docsGoogleAnalyticsConnector)
 	inject(connectors.GoogleCloudLoggingConnectorAttributes, docsGoogleCloudLoggingConnector)
