@@ -46,6 +46,7 @@ var replaceModifierAllowlist = map[string]bool{
 	"descope_gateway_route catalog_id":      true,
 	"descope_gateway_route outbound_app_id": true,
 	"descope_gateway_route server_url":      true,
+	"descope_session_classification name":   true,
 }
 
 // Guards the deletion protection invariant: isPlannedReplace only detects RequiresReplace on top level string, bool and int64 attributes, so

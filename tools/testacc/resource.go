@@ -216,6 +216,10 @@ func AuthAccessPolicy(t *testing.T) *Resource {
 	return newResource(t, "auth_access_policy")
 }
 
+func SessionClassification(t *testing.T) *Resource {
+	return newResource(t, "session_classification")
+}
+
 func JWTTemplate(t *testing.T) *Resource {
 	return newResource(t, "jwt_template")
 }

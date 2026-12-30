@@ -14,7 +14,7 @@ func references(plan *Plan) map[string]hcl.Traversal {
 	refs := map[string]hcl.Traversal{}
 	for _, resource := range plan.Resources {
 		id := resource.EntityID
-		if len(id) < referenceIDLength || id == plan.ProjectID {
+		if len(id) < referenceIDLength || id == plan.ProjectID || resource.Type == "descope_session_classification" {
 			continue
 		}
 		refs[id] = hcl.Traversal{

@@ -391,7 +391,7 @@ func areaFile(resourceType string) string {
 		return "apps.tf"
 	case "descope_role", "descope_permission":
 		return "authorization.tf"
-	case "descope_admin_portal", "descope_fga_schema", "descope_session_migration", "descope_auth_access_rule", "descope_auth_access_policy":
+	case "descope_admin_portal", "descope_fga_schema", "descope_session_migration", "descope_session_classification", "descope_auth_access_rule", "descope_auth_access_policy":
 		return "auth.tf"
 	}
 	if strings.HasSuffix(resourceType, "_settings") {

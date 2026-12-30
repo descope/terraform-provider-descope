@@ -139,6 +139,26 @@ func TestRolePoliciesReferenceRolesByName(t *testing.T) {
 	}
 }
 
+func TestSessionClassificationNamesAreNotReferences(t *testing.T) {
+	name := "Customer Support Agent"
+	attrs := []prune.Attr{{Name: "name", Value: types.StringValue(name)}}
+	plan := &Plan{
+		ProjectID: "P123",
+		Resources: []Resource{
+			{Type: "descope_role", Label: "customer_support_agent", EntityID: "ROL456", ImportID: "P123/ROL456", HasProjectID: true, Attrs: attrs},
+			{Type: "descope_session_classification", Label: "customer_support_agent", EntityID: name, ImportID: "P123/" + name, HasProjectID: true, Attrs: attrs},
+		},
+	}
+
+	files := write(t, plan)
+
+	for _, file := range []string{"authorization.tf", "auth.tf"} {
+		if !regexp.MustCompile(`name\s+= "Customer Support Agent"`).MatchString(files[file]) {
+			t.Errorf("expected a literal name in %s:\n%s", file, files[file])
+		}
+	}
+}
+
 func TestInboundAppsDependOnTheirCustomAttributes(t *testing.T) {
 	attribute := func(label, id string) Resource {
 		return Resource{
