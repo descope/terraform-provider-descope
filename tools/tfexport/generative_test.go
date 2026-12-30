@@ -153,6 +153,8 @@ var attributeValueOverrides = map[string]string{
 	"refresh_token_response_method":     `"cookies"|"response_body"`,
 	"session_token_response_method":     `"response_body"|"cookies"`,
 	"client_auth_method":                `"client_secret_basic"|"client_secret_post"`,
+	"token_endpoint_auth_method":        `"private_key_jwt"|"client_secret"`,
+	"token_endpoint_auth_signing_alg":   `"RS256"|"RS512"`,
 	"sp_single_logout_binding":          `""|"redirect"|"post"|"soap"`,
 	"single_logout_propagation":         `""|"allApps"|"none"`,
 	"logout_propagation":                `""|"allApps"|"none"`,

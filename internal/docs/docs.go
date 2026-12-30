@@ -2773,14 +2773,22 @@ var docsOutboundApp = map[string]string{
 		"them.",
 	"token_url":        "The provider's token endpoint, used to exchange an authorization code and to refresh tokens.",
 	"token_url_params": "Additional query parameters to append to the token request, for providers that require them.",
-	"revocation_url":   "The provider's token revocation endpoint.",
-	"default_scopes":   "The scopes requested from the provider when no scopes are given for a specific connection.",
+	"token_endpoint_auth_method": "How Descope authenticates to the provider's token endpoint. Use `client_secret` to send the " +
+		"`client_secret` value, or `private_key_jwt` to sign an RFC 7523 client assertion with the project's " +
+		"signing key, which is published in the project's JWKS. Leaving this empty is the same as " +
+		"`client_secret`.",
+	"token_endpoint_auth_signing_alg": "The algorithm used to sign the client assertion, either `RS256` or `RS512`. This is ignored unless " +
+		"`token_endpoint_auth_method` is `private_key_jwt`. Leaving this empty is the same as `RS256`.",
+	"revocation_url": "The provider's token revocation endpoint.",
+	"default_scopes": "The scopes requested from the provider when no scopes are given for a specific connection.",
 	"default_redirect_url": "The URL that users are returned to once they have finished granting or denying consent at the " +
 		"provider. This can be overridden per connection.",
 	"callback_domain": "The domain that the provider redirects back to after consent. Leave this empty to use the project's " +
 		"configured domain.",
 	"pkce": "Whether to use PKCE when exchanging the authorization code, which is required by some providers and " +
 		"recommended by all of them.",
+	"use_nonce": "Whether to send a nonce on the authorization request and require the token response to carry an ID " +
+		"token with the same nonce.",
 	"access_type": "Whether the provider should issue a refresh token alongside the access token. Use `offline` to " +
 		"request one, so that Descope can keep the connection alive without the user present, or `online` " +
 		"for an access token only.",
