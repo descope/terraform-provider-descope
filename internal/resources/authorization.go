@@ -49,7 +49,11 @@ func NewRoleResource() resource.Resource {
 			}
 			// the update endpoint returns createdTime as 0, which would conflict with the planned created_time and fail the apply
 			if entity["createdTime"] == float64(0) {
-				delete(entity, "createdTime")
+				current, err := read(ctx, c, projectID, id)
+				if err != nil {
+					return nil, err
+				}
+				entity["createdTime"] = current["createdTime"]
 			}
 			return entity, nil
 		},

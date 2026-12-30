@@ -14,23 +14,31 @@ import (
 	"github.com/descope/terraform-provider-descope/internal/infra"
 	"github.com/descope/terraform-provider-descope/internal/models/role"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/stretchr/testify/require"
 )
 
 func TestRoleUpdateCreatedTime(t *testing.T) {
-	const planned = 1700000000
-	for name, tc := range map[string]struct{ returned, expected int64 }{
-		"zero is ignored":      {returned: 0, expected: planned},
-		"non-zero is recorded": {returned: 1800000000, expected: 1800000000},
+	const stored = 1700000000
+	for name, tc := range map[string]struct {
+		planned            intattr.Type
+		returned, expected int64
+	}{
+		"zero with a known plan is read back":    {planned: intattr.Value(stored), returned: 0, expected: stored},
+		"zero with an unknown plan is read back": {planned: types.Int64Unknown(), returned: 0, expected: stored},
+		"non-zero is recorded":                   {planned: intattr.Value(stored), returned: 1800000000, expected: 1800000000},
 	} {
 		t.Run(name, func(t *testing.T) {
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				if r.URL.Path != "/v1/mgmt/role/update" {
-					http.NotFound(w, r)
-					return
-				}
 				w.Header().Set("Content-Type", "application/json")
-				_, _ = fmt.Fprintf(w, `{"id":"R1","name":"updated","createdTime":%d}`, tc.returned)
+				switch r.URL.Path {
+				case "/v1/mgmt/role/update":
+					_, _ = fmt.Fprintf(w, `{"id":"R1","name":"updated","createdTime":%d}`, tc.returned)
+				case "/v1/mgmt/role/search":
+					_, _ = fmt.Fprintf(w, `{"roles":[{"id":"R1","name":"updated","createdTime":%d}]}`, stored)
+				default:
+					http.NotFound(w, r)
+				}
 			}))
 			defer server.Close()
 
@@ -40,7 +48,7 @@ func TestRoleUpdateCreatedTime(t *testing.T) {
 			r, ok := NewRoleResource().(*baseResource[role.RoleModel, *role.RoleModel])
 			require.True(t, ok)
 
-			model := role.RoleModel{Name: stringattr.Value("planned"), Permissions: strsetattr.Value([]string{}), CreatedTime: intattr.Value(planned)}
+			model := role.RoleModel{Name: stringattr.Value("planned"), Permissions: strsetattr.Value([]string{}), CreatedTime: tc.planned}
 			entity, err := r.ops.Update(ctx, infra.NewClient("test", "K...", server.URL), "P...", "R1", model.Values(h))
 			require.NoError(t, err)
 
