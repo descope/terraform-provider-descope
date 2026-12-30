@@ -33,7 +33,9 @@ Manages a single JWT template in a Descope project. A JWT template customizes th
 - `enforce_issuer` (Boolean) Whether to enforce that the JWT issuer matches the project configuration.
 - `exclude_permission_claim` (Boolean) When enabled, permissions will not be included in the JWT token.
 - `issuer_type` (String) The issuer format for the JWT - `legacy`, `inbound` or `federated`. The `federated` issuer type cannot be combined with the `conformance_issuer` attribute.
+- `omit_custom_claims_from_refresh_token` (Boolean) When enabled, the template's custom claims, other than `aud` and `dtt`, will not be included in the refresh token of a user's Descope session, which helps keep it within browser cookie size limits. This has no effect on templates of type `key`, or on refresh tokens issued to inbound or federated applications.
 - `override_subject_claim` (Boolean) Switching on will allow you to add a custom subject claim to the JWT. A default new `dsub` claim will be added with the user ID.
+- `tags` (Set of String) Descriptive tags for the JWT template.
 
 ### Read-Only
 
