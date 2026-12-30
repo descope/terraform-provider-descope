@@ -59,6 +59,8 @@ closures, as in `lists.go` and `authorization.go`, and the fix belongs in the ba
    `ImportStateVerify` while those values are still configured: create, update and refresh keep the configured value
    when the server leaves a field out, so only the import proves it was stored. End with a step back to the minimal
    configuration, which checks that `Default` attributes reset and `Optional` ones keep their stored values.
+   When the settings still reference a connector and a messaging template at the end of a test, the template sets
+   `depends_on` to the connector: each delete rewrites those settings, so both at once can fail the destroy.
 8. **Sweeper.** If leaked test entities would pile up in the shared test project, add a target to `sweepTargets` in
    `tools/testacc/sweep_test.go`. It matches entities by a `testacc-` prefix on their `name`.
 9. **tfexport.** Read `tools/tfexport/CLAUDE.md`. Singletons are exported automatically. An entity is exported only

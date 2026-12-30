@@ -76,12 +76,14 @@ func TestOTPSettingsTemplates(t *testing.T) {
 				project_id = "`+projectID+`"
 				post_url = "https://mail.example.com/send"
 			`) + e.Block(`
+				depends_on = [`+c.Path()+`]
 				project_id = "`+projectID+`"
 				method = "otp"
 				name = "`+name+`"
 				subject = "Your code"
 				html_body = "Use the code in this email to sign in"
 			`) + v.Block(`
+				depends_on = [`+c.Path()+`]
 				project_id = "`+projectID+`"
 				method = "otp"
 				name = "`+name+`-voice"

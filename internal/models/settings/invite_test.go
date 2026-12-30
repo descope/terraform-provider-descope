@@ -104,6 +104,7 @@ func TestInviteSettingsTemplates(t *testing.T) {
 				project_id = "`+projectID+`"
 				post_url = "https://mail.example.com/send"
 			`) + e.Block(`
+				depends_on = [`+c.Path()+`]
 				project_id = "`+projectID+`"
 				method = "invite"
 				name = "`+name+`"
