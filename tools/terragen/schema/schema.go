@@ -155,7 +155,7 @@ func (s *Schema) addFile(root string, dirs []string, filename string) {
 			if lit, ok := pair.Value.(*ast.CompositeLit); ok {
 				field = literalField(fieldName, lit, source, fileset)
 				if field == nil {
-					log.Fatalf("unexpected literal value for field %s in %s in %s: only schema.StringAttribute is supported", fieldName, varName, path)
+					log.Fatalf("unexpected literal value for field %s in %s in %s: only plain string, bool and number attributes are supported", fieldName, varName, path)
 				}
 			} else {
 				value, ok := pair.Value.(*ast.CallExpr)
@@ -453,14 +453,25 @@ func fieldTypeFromSelector(selector *ast.SelectorExpr) (FieldType, string, bool)
 	return "", "", false
 }
 
+var literalFieldTypes = map[string]FieldType{
+	"BoolAttribute":    FieldTypeBool,
+	"Float64Attribute": FieldTypeFloat,
+	"Int64Attribute":   FieldTypeInt,
+	"StringAttribute":  FieldTypeString,
+}
+
 func literalField(name string, lit *ast.CompositeLit, source []byte, fileset *token.FileSet) *Field {
 	sel, ok := lit.Type.(*ast.SelectorExpr)
-	if !ok || sel.Sel.Name != "StringAttribute" {
+	if !ok {
+		return nil
+	}
+	fieldType, ok := literalFieldTypes[sel.Sel.Name]
+	if !ok {
 		return nil
 	}
 	field := &Field{
 		Name:        name,
-		Type:        FieldTypeString,
+		Type:        fieldType,
 		Declaration: string(source[fileset.Position(lit.Pos()).Offset:fileset.Position(lit.End()).Offset]),
 	}
 	for _, e := range lit.Elts {
