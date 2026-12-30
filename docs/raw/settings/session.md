@@ -179,3 +179,26 @@ restore_last_tenant
 
 Remember the tenant each user last selected in each application, and select it again at the user's
 next sign-in to that application when no tenant is specified.
+
+
+
+max_concurrent_sessions
+-----------------------
+
+- Type: `int`
+
+The maximum number of concurrent sessions a user can have, or `0` for no limit. Applies only to sessions
+created after the limit is set.
+
+
+
+enable_inbound_app_inactivity
+-----------------------------
+
+- Type: `bool`
+
+Whether to apply session inactivity to inbound apps, including dynamically registered clients such as MCP
+clients. When enabled, a refresh token that stays unused past the inactivity window is rejected. An inbound
+app that doesn't override the project's session settings uses `enable_inactivity` and `inactivity_time`, and
+one that does uses its own inactivity settings. It is on for new projects and off for older ones, so when this
+isn't set the project keeps its current value.
