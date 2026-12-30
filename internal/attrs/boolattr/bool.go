@@ -57,6 +57,12 @@ func Default(value bool, extras ...any) schema.BoolAttribute {
 	}
 }
 
+func Deprecated(message string, extras ...any) schema.BoolAttribute {
+	attribute := Optional(extras...)
+	attribute.DeprecationMessage = message + " This attribute will be removed in a future version of the provider."
+	return attribute
+}
+
 func Get(b types.Bool, data map[string]any, key string) {
 	if !b.IsNull() && !b.IsUnknown() {
 		data[key] = b.ValueBool()

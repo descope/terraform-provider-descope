@@ -37,15 +37,17 @@ resource "descope_project" "example" {
 }
 
 resource "descope_magiclink_settings" "example" {
-  project_id      = descope_project.example.id
-  expiration_time = "1 hour"
+  project_id        = descope_project.example.id
+  enable_api_access = true
+  expiration_time   = "1 hour"
 }
 
 resource "descope_password_settings" "example" {
-  project_id    = descope_project.example.id
-  lock          = true
-  lock_attempts = 5
-  min_length    = 12
+  project_id        = descope_project.example.id
+  enable_api_access = true
+  lock              = true
+  lock_attempts     = 5
+  min_length        = 12
 }
 ```
 
@@ -267,7 +269,8 @@ resource "descope_project" "example" {
 }
 
 resource "descope_sso_settings" "example" {
-  project_id = descope_project.example.id
+  project_id        = descope_project.example.id
+  enable_api_access = true
 
   # Convert existing users to SSO-only after a successful SSO login
   merge_users = true

@@ -16,33 +16,43 @@ var TOTPSettingsSchema = schema.Schema{
 }
 
 var TOTPSettingsAttributes = map[string]schema.Attribute{
-	"id":            stringattr.Identifier(),
-	"project_id":    stringattr.Required(stringplanmodifier.RequiresReplace()),
-	"disabled":      boolattr.Default(false),
-	"service_label": stringattr.Default(""),
-	"account_label": stringattr.Default(""),
+	"id":                stringattr.Identifier(),
+	"project_id":        stringattr.Required(stringplanmodifier.RequiresReplace()),
+	"enable_api_access": boolattr.Optional(),
+	"disabled":          boolattr.Deprecated(disabledDeprecationMessage),
+	"service_label":     stringattr.Default(""),
+	"account_label":     stringattr.Default(""),
 }
 
 type TOTPSettingsModel struct {
-	ID           stringattr.Type `tfsdk:"id"`
-	ProjectID    stringattr.Type `tfsdk:"project_id"`
-	Disabled     boolattr.Type   `tfsdk:"disabled"`
-	ServiceLabel stringattr.Type `tfsdk:"service_label"`
-	AccountLabel stringattr.Type `tfsdk:"account_label"`
+	ID              stringattr.Type `tfsdk:"id"`
+	ProjectID       stringattr.Type `tfsdk:"project_id"`
+	EnableAPIAccess boolattr.Type   `tfsdk:"enable_api_access"`
+	Disabled        boolattr.Type   `tfsdk:"disabled"`
+	ServiceLabel    stringattr.Type `tfsdk:"service_label"`
+	AccountLabel    stringattr.Type `tfsdk:"account_label"`
 }
 
 func (m *TOTPSettingsModel) Values(h *helpers.Handler) map[string]any {
 	data := map[string]any{}
-	boolattr.GetNot(m.Disabled, data, "enabled")
+	boolattr.Get(m.EnableAPIAccess, data, "enabled")
 	stringattr.Get(m.ServiceLabel, data, "issuerLabelTemplate")
 	stringattr.Get(m.AccountLabel, data, "accountNameTemplate")
 	return data
 }
 
 func (m *TOTPSettingsModel) SetValues(h *helpers.Handler, data map[string]any) {
-	boolattr.SetNot(&m.Disabled, data, "enabled")
+	setAPIAccess(&m.EnableAPIAccess, &m.Disabled, data)
 	stringattr.Set(&m.ServiceLabel, data, "issuerLabelTemplate")
 	stringattr.Set(&m.AccountLabel, data, "accountNameTemplate")
+}
+
+func (m *TOTPSettingsModel) Validate(h *helpers.Handler) {
+	validateAPIAccess(h, m.EnableAPIAccess, m.Disabled)
+}
+
+func (m *TOTPSettingsModel) ModifyPlan(h *helpers.Handler, config, _ *TOTPSettingsModel) {
+	planAPIAccess(h, &m.EnableAPIAccess, &m.Disabled, config.EnableAPIAccess, config.Disabled, "TOTP")
 }
 
 func (m *TOTPSettingsModel) GetID() stringattr.Type        { return m.ID }

@@ -79,7 +79,7 @@ var scenarioHooks = map[string]func(s *harness.Scenario){
 			if err != nil {
 				t.Fatalf("reading exported auth.tf: %s", err)
 			}
-			if !strings.Contains(string(content), `expiration_time = "7 minutes"`) {
+			if !strings.Contains(string(content), `= "7 minutes"`) {
 				t.Errorf("expected the console-edited expiration to be exported, got:\n%s", content)
 			}
 		}
@@ -157,7 +157,7 @@ var scenarioHooks = map[string]func(s *harness.Scenario){
 		}
 	},
 	"rename-and-dangling": func(s *harness.Scenario) {
-		s.ExpectMissing = []string{"descope_email_template", "descope_magiclink_settings"}
+		s.ExpectMissing = []string{"descope_email_template"}
 		s.Steps[0].Mutate = func(t *testing.T, client *infra.Client, projectID string) {
 			t.Helper()
 			ctx := context.Background()
@@ -241,9 +241,6 @@ var scenarioHooks = map[string]func(s *harness.Scenario){
 			}
 		}
 	},
-	"polarity-flips": func(s *harness.Scenario) {
-		s.ExpectMissing = []string{"descope_oauth_settings", "descope_otp_settings"}
-	},
 	"flow-variants": func(s *harness.Scenario) {
 		s.Files = []string{"roundtrip-flow.json", "roundtrip-flow-signin.json"}
 		s.Steps[0].Mutate = func(t *testing.T, client *infra.Client, projectID string) {
@@ -267,7 +264,7 @@ var scenarioHooks = map[string]func(s *harness.Scenario){
 		}
 	},
 	"connector-rename": func(s *harness.Scenario) {
-		s.ExpectMissing = []string{"descope_smtp_connector", "descope_magiclink_settings"}
+		s.ExpectMissing = []string{"descope_smtp_connector"}
 		s.Steps[1].Mutate = func(t *testing.T, client *infra.Client, projectID string) {
 			t.Helper()
 			files, err := discover.Snapshot(context.Background(), client, projectID)

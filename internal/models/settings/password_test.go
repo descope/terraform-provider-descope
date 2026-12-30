@@ -34,7 +34,6 @@ func TestPasswordSettings(t *testing.T) {
 			Check: m.Check(map[string]any{
 				"id":                      testacc.AttributeIsSet,
 				"project_id":              testacc.AttributeIsSet,
-				"disabled":                false,
 				"min_length":              8,
 				"lowercase":               true,
 				"uppercase":               true,
@@ -61,6 +60,7 @@ func TestPasswordSettings(t *testing.T) {
 		resource.TestStep{
 			Config: m.Block(`
 				project_id = "` + projectID + `"
+				enable_api_access = true
 				min_length = 12
 				non_alphanumeric = false
 				any_letter = true
@@ -76,6 +76,8 @@ func TestPasswordSettings(t *testing.T) {
 				mask_errors = false
 			`),
 			Check: m.Check(map[string]any{
+				"enable_api_access":       true,
+				"disabled":                false,
 				"min_length":              12,
 				"non_alphanumeric":        false,
 				"any_letter":              true,
@@ -97,6 +99,7 @@ func TestPasswordSettings(t *testing.T) {
 				project_id = "` + projectID + `"
 			`),
 			Check: m.Check(map[string]any{
+				"enable_api_access":          true,
 				"min_length":                 8,
 				"non_alphanumeric":           true,
 				"expiration":                 false,

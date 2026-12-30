@@ -61,6 +61,9 @@ func Object(ctx context.Context, attributes map[string]schema.Attribute, object 
 		if attribute.IsComputed() && !attribute.IsOptional() && !attribute.IsRequired() {
 			continue // computed-only attributes cannot be set in configurations
 		}
+		if attribute.GetDeprecationMessage() != "" {
+			continue
+		}
 
 		if attribute.IsSensitive() {
 			switch {

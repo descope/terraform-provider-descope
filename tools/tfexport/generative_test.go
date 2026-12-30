@@ -259,6 +259,9 @@ func (g *configGenerator) generable(resourceType, name string, attribute schema.
 	if attribute.IsComputed() && !attribute.IsOptional() && !attribute.IsRequired() {
 		return false
 	}
+	if attribute.GetDeprecationMessage() != "" {
+		return false
+	}
 	if _, skipped := generativeSkippedAttributes[resourceType+"."+name]; skipped {
 		return false
 	}
