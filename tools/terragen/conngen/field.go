@@ -43,7 +43,8 @@ var EngineIDField = &Field{
 //
 // Console-only field keys are knowingly ignored: displayName (attribute names come from name and naming.json), validation (a format
 // hint whose validators would reject configs that apply today) and _initialValueComment. Dynamic is parsed but unused: it marks fields
-// accepting {{...}} flow expressions, which any Terraform string already allows.
+// accepting {{...}} flow expressions, which any Terraform string already allows. CreateOnly marks an initialValue that applies only to
+// connectors created in the console or API; Prepare drops it, see there.
 type Field struct {
 	Name        string           `json:"name"`
 	Description string           `json:"description"`
@@ -51,6 +52,7 @@ type Field struct {
 	Required    bool             `json:"required"`
 	Dynamic     bool             `json:"dynamic"`
 	Initial     any              `json:"initialValue"`
+	CreateOnly  bool             `json:"initialValueOnCreateOnly"`
 	Hidden      bool             `json:"hidden"`
 	Options     []*FieldOption   `json:"options"`
 	Dependency  *FieldDependency `json:"dependsOn"`

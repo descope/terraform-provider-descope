@@ -26,6 +26,8 @@ Manages a HubSpot connector and its configuration in a Descope project. Orchestr
 - `base_url` (String) The base URL of the HubSpot API, when using a custom domain in HubSpot, default value is https://api.hubapi.com .
 - `description` (String) A description of what your connector is used for.
 - `disabled` (Boolean) Whether the connector is disabled. This can be used to temporarily stop a connector from executing without fully deleting it.
+- `legal_basis` (String) Required when data privacy settings are on in your HubSpot account, which make the 2026-09 API reject new contacts without a legal basis for processing (hs_legal_basis). Set to the property's internal value, not its display label, e.g. "Performance of a contract" or "Freely given consent from contact". Sent only when a contact is created; a value passed in a command's attributes takes precedence. Leave empty if data privacy settings are off.
+- `use_date_based_api` (Boolean) Use HubSpot's date-based CRM API (2026-09) instead of the legacy v3 API, which HubSpot stops supporting in September 2027. On 2026-09, Create Deal needs a pipeline and a deal stage, accounts with data privacy settings on need the legal basis for new contacts, and creates must include every property marked as required in your HubSpot account.
 - `use_static_ips` (Boolean) Whether the connector should send all requests from specific static IPs.
 
 ### Read-Only

@@ -24,9 +24,11 @@ var HubSpotConnectorAttributes = map[string]schema.Attribute{
 	"description": stringattr.Default(""),
 	"disabled":    boolattr.Default(false),
 
-	"access_token":   stringattr.SecretRequired(),
-	"base_url":       stringattr.Default(""),
-	"use_static_ips": boolattr.Default(false),
+	"access_token":       stringattr.SecretRequired(),
+	"base_url":           stringattr.Default(""),
+	"use_date_based_api": boolattr.Default(false),
+	"legal_basis":        stringattr.Default(""),
+	"use_static_ips":     boolattr.Default(false),
 }
 
 // Model
@@ -38,9 +40,11 @@ type HubSpotConnectorModel struct {
 	Description stringattr.Type `tfsdk:"description"`
 	Disabled    boolattr.Type   `tfsdk:"disabled"`
 
-	AccessToken  stringattr.Type `tfsdk:"access_token"`
-	BaseURL      stringattr.Type `tfsdk:"base_url"`
-	UseStaticIPs boolattr.Type   `tfsdk:"use_static_ips"`
+	AccessToken     stringattr.Type `tfsdk:"access_token"`
+	BaseURL         stringattr.Type `tfsdk:"base_url"`
+	UseDateBasedAPI boolattr.Type   `tfsdk:"use_date_based_api"`
+	LegalBasis      stringattr.Type `tfsdk:"legal_basis"`
+	UseStaticIPs    boolattr.Type   `tfsdk:"use_static_ips"`
 }
 
 func (m *HubSpotConnectorModel) Values(h *helpers.Handler) map[string]any {
@@ -53,6 +57,7 @@ func (m *HubSpotConnectorModel) Values(h *helpers.Handler) map[string]any {
 	} else {
 		data["status"] = "enabled"
 	}
+	m.Validate(h)
 	data["configuration"] = m.ConfigurationValues(h)
 	return data
 }
@@ -70,12 +75,20 @@ func (m *HubSpotConnectorModel) SetValues(h *helpers.Handler, data map[string]an
 	}
 }
 
+func (m *HubSpotConnectorModel) Validate(h *helpers.Handler) {
+	if m.LegalBasis.ValueString() != "" && !m.UseDateBasedAPI.IsUnknown() && !m.UseDateBasedAPI.ValueBool() {
+		h.Conflict("The legal_basis field cannot be used unless use_date_based_api is set to true")
+	}
+}
+
 // Configuration
 
 func (m *HubSpotConnectorModel) ConfigurationValues(h *helpers.Handler) map[string]any {
 	c := map[string]any{}
 	stringattr.Get(m.AccessToken, c, "accessToken")
 	stringattr.Get(m.BaseURL, c, "baseUrl")
+	boolattr.Get(m.UseDateBasedAPI, c, "useDateBasedApi")
+	stringattr.Get(m.LegalBasis, c, "legalBasis")
 	boolattr.Get(m.UseStaticIPs, c, "useStaticIps")
 	return c
 }
@@ -83,6 +96,8 @@ func (m *HubSpotConnectorModel) ConfigurationValues(h *helpers.Handler) map[stri
 func (m *HubSpotConnectorModel) SetConfigurationValues(c map[string]any, h *helpers.Handler) {
 	stringattr.SetSecret(&m.AccessToken, c, "accessToken", h)
 	stringattr.Set(&m.BaseURL, c, "baseUrl")
+	boolattr.Set(&m.UseDateBasedAPI, c, "useDateBasedApi")
+	stringattr.Set(&m.LegalBasis, c, "legalBasis")
 	boolattr.Set(&m.UseStaticIPs, c, "useStaticIps")
 }
 

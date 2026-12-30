@@ -19,17 +19,21 @@ func TestHubSpotConnector(t *testing.T) {
 				project_id = "` + projectID + `"
 				access_token = "ssrho3t3233"
 				base_url = "bceszn6"
+				use_date_based_api = false
+				legal_basis = null
 				use_static_ips = false
 			`),
 			Check: c.Check(map[string]any{
-				"id":             testacc.AttributeIsSet,
-				"project_id":     testacc.AttributeIsSet,
-				"name":           c.Name,
-				"description":    "",
-				"disabled":       false,
-				"access_token":   "ssrho3t3233",
-				"base_url":       "bceszn6",
-				"use_static_ips": false,
+				"id":                 testacc.AttributeIsSet,
+				"project_id":         testacc.AttributeIsSet,
+				"name":               c.Name,
+				"description":        "",
+				"disabled":           false,
+				"access_token":       "ssrho3t3233",
+				"base_url":           "bceszn6",
+				"use_date_based_api": false,
+				"legal_basis":        "",
+				"use_static_ips":     false,
 			}),
 		},
 		// update the connector in place with changed field values
@@ -40,14 +44,18 @@ func TestHubSpotConnector(t *testing.T) {
 				disabled = true
 				access_token = "euailfbwczd"
 				base_url = "yruwlv4"
+				use_date_based_api = false
+				legal_basis = null
 				use_static_ips = true
 			`),
 			Check: c.Check(map[string]any{
-				"description":    "updated",
-				"disabled":       true,
-				"access_token":   "euailfbwczd",
-				"base_url":       "yruwlv4",
-				"use_static_ips": true,
+				"description":        "updated",
+				"disabled":           true,
+				"access_token":       "euailfbwczd",
+				"base_url":           "yruwlv4",
+				"use_date_based_api": false,
+				"legal_basis":        "",
+				"use_static_ips":     true,
 			}),
 		},
 	)
