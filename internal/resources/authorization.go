@@ -43,7 +43,19 @@ func NewRoleResource() resource.Resource {
 			body["id"] = id
 			body["newName"] = body["name"]
 			delete(body, "name")
-			return c.PostData(ctx, projectID, "/v1/mgmt/role/update", body)
+			entity, err := c.PostData(ctx, projectID, "/v1/mgmt/role/update", body)
+			if err != nil {
+				return nil, err
+			}
+			// the update endpoint returns createdTime as 0, which would conflict with the planned created_time and fail the apply
+			if entity["createdTime"] == float64(0) {
+				current, err := read(ctx, c, projectID, id)
+				if err != nil {
+					return nil, err
+				}
+				entity["createdTime"] = current["createdTime"]
+			}
+			return entity, nil
 		},
 		Delete: func(ctx context.Context, c *infra.Client, projectID, id string) error {
 			return c.Post(ctx, projectID, "/v1/mgmt/role/delete", map[string]any{"id": id})

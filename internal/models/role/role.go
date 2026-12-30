@@ -2,6 +2,7 @@ package role
 
 import (
 	"github.com/descope/terraform-provider-descope/internal/attrs/boolattr"
+	"github.com/descope/terraform-provider-descope/internal/attrs/intattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/stringattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/strsetattr"
 	"github.com/descope/terraform-provider-descope/internal/helpers"
@@ -16,13 +17,14 @@ var Schema = schema.Schema{
 }
 
 var RoleAttributes = map[string]schema.Attribute{
-	"id":          stringattr.Identifier(),
-	"project_id":  stringattr.Required(stringplanmodifier.RequiresReplace()),
-	"name":        stringattr.Required(stringvalidator.LengthBetween(1, 100)),
-	"description": stringattr.Default("", stringvalidator.LengthAtMost(1024)),
-	"permissions": strsetattr.Default(stringvalidator.LengthBetween(1, 100)),
-	"default":     boolattr.Default(false),
-	"private":     boolattr.Default(false),
+	"id":           stringattr.Identifier(),
+	"project_id":   stringattr.Required(stringplanmodifier.RequiresReplace()),
+	"name":         stringattr.Required(stringvalidator.LengthBetween(1, 100)),
+	"description":  stringattr.Default("", stringvalidator.LengthAtMost(1024)),
+	"permissions":  strsetattr.Default(stringvalidator.LengthBetween(1, 100)),
+	"default":      boolattr.Default(false),
+	"private":      boolattr.Default(false),
+	"created_time": intattr.Generated(),
 }
 
 type RoleModel struct {
@@ -33,6 +35,7 @@ type RoleModel struct {
 	Permissions strsetattr.Type `tfsdk:"permissions"`
 	Default     boolattr.Type   `tfsdk:"default"`
 	Private     boolattr.Type   `tfsdk:"private"`
+	CreatedTime intattr.Type    `tfsdk:"created_time"`
 }
 
 func (m *RoleModel) Values(h *helpers.Handler) map[string]any {
@@ -51,6 +54,7 @@ func (m *RoleModel) SetValues(h *helpers.Handler, data map[string]any) {
 	strsetattr.Set(&m.Permissions, data, "permissionNames", h)
 	boolattr.Set(&m.Default, data, "default")
 	boolattr.Set(&m.Private, data, "private")
+	intattr.Set(&m.CreatedTime, data, "createdTime")
 }
 
 func (m *RoleModel) GetID() stringattr.Type {

@@ -61,3 +61,13 @@ private
 - Type: `bool`
 
 Whether this role is private.
+
+
+
+created_time
+------------
+
+- Type: `int`
+
+The time the role was created, as a Unix timestamp. This value is set by the server and is
+read-only.

@@ -2971,6 +2971,8 @@ var docsRole = map[string]string{
 		"from any roles that still reference it.",
 	"default": "Whether this role is a default role in the project.",
 	"private": "Whether this role is private.",
+	"created_time": "The time the role was created, as a Unix timestamp. This value is set by the server and is " +
+		"read-only.",
 }
 
 var docsAdminPortal = map[string]string{
