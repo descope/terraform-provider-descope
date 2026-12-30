@@ -53,6 +53,16 @@ The list of options to choose from when the attribute type is "singleselect" or 
 
 
 
+tenant_level
+------------
+
+- Type: `bool`
+
+Whether the attribute holds a separate value for each tenant an access key belongs to, instead of a single
+project level value. Changing this value will require the resource to be deleted and recreated.
+
+
+
 widget_authorization
 --------------------
 

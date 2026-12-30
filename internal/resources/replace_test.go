@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/descope/terraform-provider-descope/internal/models/attribute"
 	"github.com/descope/terraform-provider-descope/internal/models/inboundapp"
 	"github.com/descope/terraform-provider-descope/internal/provider"
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
@@ -73,5 +74,65 @@ func TestReplacingAnInboundAppPlansLikeACreate(t *testing.T) {
 	for _, name := range []string{"authorization_code_disabled", "client_credentials_disabled", "refresh_token_disabled", "jwt_bearer_disabled", "device_code_disabled", "token_exchange_disabled"} {
 		require.True(t, tftypes.NewValue(tftypes.Bool, false).Equal(replace[name]), "expected %s to be planned as false on replace, got %s", name, replace[name])
 		require.True(t, create[name].Equal(replace[name]), "expected %s to be planned the same in both replace calls, got %s and %s", name, replace[name], create[name])
+	}
+}
+
+func TestAccessKeyAttributeTenantLevelReplacement(t *testing.T) {
+	ctx := context.Background()
+	server, err := providerserver.NewProtocol6WithError(provider.NewDescopeProvider("test")())()
+	require.NoError(t, err)
+
+	attributeType, ok := attribute.AccessKeyAttributeSchema.Type().TerraformType(ctx).(tftypes.Object)
+	require.True(t, ok)
+	dynamic := func(tenantLevel any) *tfprotov6.DynamicValue {
+		values := map[string]any{"id": "env", "project_id": "P1", "name": "Environment", "type": "string", "tenant_level": tenantLevel}
+		attrs := map[string]tftypes.Value{}
+		for name, typ := range attributeType.AttributeTypes {
+			attrs[name] = tftypes.NewValue(typ, values[name])
+		}
+		dv, err := tfprotov6.NewDynamicValue(attributeType, tftypes.NewValue(attributeType, attrs))
+		require.NoError(t, err)
+		return &dv
+	}
+
+	for name, test := range map[string]struct {
+		state, config any
+		planned       bool
+		replaced      bool
+	}{
+		"state from an older version": {state: nil, config: nil, planned: false, replaced: false},
+		"unchanged":                   {state: true, config: true, planned: true, replaced: false},
+		"enabled":                     {state: false, config: true, planned: true, replaced: true},
+		"enabled on older state":      {state: nil, config: true, planned: true, replaced: true},
+		"disabled":                    {state: true, config: false, planned: false, replaced: true},
+		"removed":                     {state: true, config: nil, planned: false, replaced: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			proposed := test.config
+			if proposed == nil {
+				proposed = test.state
+			}
+			resp, err := server.PlanResourceChange(ctx, &tfprotov6.PlanResourceChangeRequest{
+				TypeName:         "descope_access_key_attribute",
+				PriorState:       dynamic(test.state),
+				ProposedNewState: dynamic(proposed),
+				Config:           dynamic(test.config),
+			})
+			require.NoError(t, err)
+			for _, d := range resp.Diagnostics {
+				require.NotEqual(t, tfprotov6.DiagnosticSeverityError, d.Severity, d.Detail)
+			}
+			planned, err := resp.PlannedState.Unmarshal(attributeType)
+			require.NoError(t, err)
+			attrs := map[string]tftypes.Value{}
+			require.NoError(t, planned.As(&attrs))
+			require.True(t, tftypes.NewValue(tftypes.Bool, test.planned).Equal(attrs["tenant_level"]), "got %s", attrs["tenant_level"])
+			tenantLevel := tftypes.NewAttributePath().WithAttributeName("tenant_level")
+			if test.replaced {
+				require.Contains(t, resp.RequiresReplace, tenantLevel)
+			} else {
+				require.NotContains(t, resp.RequiresReplace, tenantLevel)
+			}
+		})
 	}
 }
