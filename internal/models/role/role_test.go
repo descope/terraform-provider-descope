@@ -27,16 +27,29 @@ func TestRole(t *testing.T) {
 		return nil
 	}
 
+	var createdTime string
+	captureCreatedTime := func(s string) error {
+		createdTime = s
+		return testacc.AttributeMatchesPattern(`^[1-9][0-9]*$`)(s)
+	}
+	sameCreatedTime := func(s string) error {
+		if s != createdTime {
+			return fmt.Errorf("expected created_time to be preserved as %s, got %s", createdTime, s)
+		}
+		return nil
+	}
+
 	createStep := resource.TestStep{
 		Config: p.Config(project) + r.Config(project, `permissions = [`+p.Path()+`.name]`),
 		Check: r.Check(map[string]any{
-			"id":          captureID,
-			"project_id":  projectID,
-			"name":        r.Name,
-			"description": "",
-			"permissions": []string{p.Name},
-			"default":     false,
-			"private":     false,
+			"id":           captureID,
+			"project_id":   projectID,
+			"name":         r.Name,
+			"description":  "",
+			"permissions":  []string{p.Name},
+			"default":      false,
+			"private":      false,
+			"created_time": captureCreatedTime,
 		}),
 	}
 
@@ -49,12 +62,13 @@ func TestRole(t *testing.T) {
 			`private = true`,
 		),
 		Check: r.Check(map[string]any{
-			"id":          sameID,
-			"name":        r.Name,
-			"description": "updated",
-			"permissions": []string{},
-			"default":     true,
-			"private":     true,
+			"id":           sameID,
+			"name":         r.Name,
+			"description":  "updated",
+			"permissions":  []string{},
+			"default":      true,
+			"private":      true,
+			"created_time": sameCreatedTime,
 		}),
 	}
 

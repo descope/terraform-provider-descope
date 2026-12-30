@@ -29,4 +29,5 @@ Manages a single role in a Descope project. Roles reference permissions by name,
 
 ### Read-Only
 
+- `created_time` (Number) The time the role was created, as a Unix timestamp. This value is set by the server and is read-only.
 - `id` (String) The ID of this resource.
