@@ -26,6 +26,21 @@ func TestAuthAccessRule(t *testing.T) {
 		return nil
 	}
 
+	var createdTime string
+	captureCreatedTime := func(s string) error {
+		if !regexp.MustCompile(`^[1-9][0-9]*$`).MatchString(s) {
+			return fmt.Errorf("expected created_time to be a unix timestamp, got %q", s)
+		}
+		createdTime = s
+		return nil
+	}
+	sameCreatedTime := func(s string) error {
+		if s != createdTime {
+			return fmt.Errorf("expected created_time to be preserved as %s, got %s", createdTime, s)
+		}
+		return nil
+	}
+
 	testacc.RunWithDestroyCheck(t, "descope_auth_access_rule",
 		// create with defaults
 		resource.TestStep{
@@ -39,6 +54,7 @@ func TestAuthAccessRule(t *testing.T) {
 				"effect":       "allow",
 				"conditions.#": 0,
 				"expire_time":  0,
+				"created_time": captureCreatedTime,
 			}),
 		},
 		// update every attribute in place
@@ -61,6 +77,7 @@ func TestAuthAccessRule(t *testing.T) {
 				"enabled":               false,
 				"effect":                "block",
 				"expire_time":           2000000000,
+				"created_time":          sameCreatedTime,
 				"conditions.#":          4,
 				"conditions.0.key":      "request.ip",
 				"conditions.0.operator": "inCidr",
