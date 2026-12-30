@@ -226,6 +226,24 @@ Use the `GetNot` or custom logic for inverted values:
 boolattr.GetNot(m.Disabled, data, "enabled")
 ```
 
+### Optional Nested Objects
+
+Leaving an `objattr.Optional` object out of the configuration can make terraform plan a change on every run. A required
+attribute or a default inside a stored object makes the plan differ from the state, all the unconfigured attributes then
+become unknown, and `objattr.Optional` only restores the ones that have a value in the state. Add
+`objectplanmodifier.UseStateForUnknown()` to restore the empty ones too, and test a step that leaves the whole object
+out while the backend has one stored.
+
+With this modifier an update sends `null` for an empty object instead of leaving it out. Pass
+`objattr.AlwaysSetAttributeValue` to `objattr.Set` as well, so an object that was set outside terraform is read into the
+state rather than erased by the next update, as `token_hook_settings` does in `inboundapp`:
+
+```go
+"session_settings": objattr.Optional[SessionSettingsModel](SessionSettingsAttributes, objectplanmodifier.UseStateForUnknown()),
+
+objattr.Set(&m.SessionSettings, data, "sessionSettings", h, objattr.AlwaysSetAttributeValue)
+```
+
 ### Unordered Collections
 
 For collections whose order the backend doesn't preserve, use a set rather than a list so a reordered response
