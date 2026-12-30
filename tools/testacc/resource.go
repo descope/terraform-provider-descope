@@ -216,6 +216,14 @@ func AuthAccessPolicy(t *testing.T) *Resource {
 	return newResource(t, "auth_access_policy")
 }
 
+func PolicyRule(t *testing.T) *Resource {
+	return newResource(t, "policy_rule")
+}
+
+func PolicyRuleSettings(t *testing.T) *Resource {
+	return newResource(t, "policy_rule_settings")
+}
+
 func JWTTemplate(t *testing.T) *Resource {
 	return newResource(t, "jwt_template")
 }

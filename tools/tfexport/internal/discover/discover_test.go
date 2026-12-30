@@ -1,8 +1,13 @@
 package discover
 
 import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"slices"
 	"testing"
 
+	"github.com/descope/terraform-provider-descope/internal/infra"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -41,4 +46,23 @@ func TestInboundAppInstancesSkipGatewayClients(t *testing.T) {
 	}
 	assert.Equal(t, []Instance{{Resource: "descope_inbound_app", ID: "TPA1", Name: "partner"}}, inboundAppInstances(apps, []string{"C2"}))
 	assert.Len(t, inboundAppInstances(apps, nil), 2)
+}
+
+func TestPolicyRulesReadsEveryPage(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body := map[string]any{}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		rules := []any{map[string]any{"id": "last", "name": "Last"}}
+		if body["page"] == float64(0) {
+			rules = slices.Repeat([]any{map[string]any{"id": "R1", "name": "First"}}, 500)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{"policyRules": rules})
+	}))
+	defer server.Close()
+
+	instances, err := PolicyRules(t.Context(), infra.NewClient("test", "key", server.URL), "P1")
+	require.NoError(t, err)
+	require.Len(t, instances, 501)
+	assert.Equal(t, Instance{Resource: "descope_policy_rule", ID: "last", Name: "Last"}, instances[500])
 }

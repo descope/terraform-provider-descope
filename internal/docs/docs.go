@@ -2797,6 +2797,73 @@ var docsPermission = map[string]string{
 	"description": "An optional description for the permission.",
 }
 
+var docsPolicyRule = map[string]string{
+	"project_id": "The ID of the project that this rule belongs to. Changing this value will require the " +
+		"resource to be deleted and recreated.",
+	"name":        "A name for the rule.",
+	"description": "An optional description of what the rule is for.",
+	"enabled": "Whether the rule is evaluated. A disabled rule is skipped, so set this to `true` for the " +
+		"rule to take effect.",
+	"rule_family": "The family of the rule. One of `resource_access`, `outbound_access` or `token_exchange`. The " +
+		"`action_kinds` attribute, not the family, decides which requests the rule applies to. A " +
+		"`token_exchange` rule that permits needs at least one grant.",
+	"action_kinds": "The requests the rule applies to, at least one of `user_access` (an app asks for access on " +
+		"behalf of a user), `client_access` (client credentials or a JWT bearer assertion), " +
+		"`exchange_token` (token exchange) or `fetch_outbound_token` (an app gets the token of an " +
+		"outbound app). A condition on `request.ip` allows only `client_access` and `exchange_token`.",
+	"effect": "Whether a request that matches the rule is allowed (`permit`) or blocked (`forbid`).",
+	"principal_type": "Who makes the request. One of `any`, `client` or `user`. The app makes the request even when " +
+		"it acts for a user, so to limit users, use `client` or `any` with conditions on the `user.` " +
+		"keys. The `user` value is rejected unless it is enabled for the project.",
+	"principal_ids": "The IDs of the apps (when `principal_type` is `client`) or users the rule applies to. Leave " +
+		"empty to apply the rule to all of them.",
+	"resource_targets": "The Resources the rule applies to, at least one. Use `[{ type = \"any\" }]` for every " +
+		"Resource.",
+	"grants": "What a `permit` rule gives to a request it matches. Each grant needs at least one of " +
+		"`scopes`, `allowed_audiences` or `all_scopes`.",
+	"conditions": "The conditions that must all match for the rule to apply, up to 255. A rule with no " +
+		"conditions applies to every request that matches its other attributes.",
+	"expire_time": "The time after which the rule is no longer evaluated, in seconds since the Unix epoch. Set " +
+		"to `0` for a rule that never expires.",
+	"created_time": "The time the rule was created, in seconds since the Unix epoch.",
+}
+
+var docsPolicyRuleResourceTarget = map[string]string{
+	"type": "The type of the Resources to match. One of `api`, `mcp`, `outbound_app` or `any`. Every type " +
+		"other than `any` needs either `ids` or `all_of_type`.",
+	"all_of_type": "Whether to match every Resource of the type. This is rejected unless it is enabled for the " +
+		"project.",
+	"ids": "The IDs of the Resources to match.",
+}
+
+var docsPolicyRuleGrant = map[string]string{
+	"scopes": "The scopes the rule grants. A requested scope that is not listed is left out, or fails the " +
+		"request in token exchange and client credentials. When no grant of the rule has scopes, the " +
+		"rule does not restrict them.",
+	"allowed_audiences": "The audiences the rule grants.",
+	"all_scopes":        "Whether to grant every scope the request asks for, whatever `scopes` lists.",
+}
+
+var docsPolicyRuleCondition = map[string]string{
+	"key": "What the condition checks. One of `user.roles` (role IDs, not names), `user.permissions` " +
+		"(permission names), `user.tenantIds`, `user.selectedTenantId`, `user.idpGroups` (values are " +
+		"`tenantId:groupId`), `client.tags`, `client.name`, `client.clientId`, `client.status`, " +
+		"`client.registrationType`, `client.clientType`, `client.isPoppy`, `request.ip`, or an " +
+		"attribute under `user.customAttributes.`, `client.customAttributes.` or `jwtClaims.`.",
+	"operator": "How the key is compared with the value. One of `equal`, `notEqual`, `contains`, " +
+		"`notContains`, `in` or `notIn`. The `user.roles`, `user.permissions`, `user.tenantIds`, " +
+		"`user.idpGroups` and `client.tags` keys are lists, so do not use `equal` or `notEqual` with " +
+		"them: `equal` never matches a list and `notEqual` always does. The `request.ip` key also " +
+		"takes `inCidr` and `notInCidr`, but not `contains` or `notContains`. The `client.isPoppy` " +
+		"key takes only `equal` and `notEqual`.",
+	"value": "The value to compare with, as a JSON document: a list for the `in` and `notIn` operators, " +
+		"e.g., `jsonencode([\"a\", \"b\"])`, and otherwise a single value, e.g., `jsonencode(\"a\")`. The " +
+		"`client.isPoppy` key takes `jsonencode(true)` or `jsonencode(false)`. With the `request.ip` " +
+		"key, write IP addresses in canonical form: lowercase, compressed IPv6, e.g., `2001:db8::1`, " +
+		"and an IPv4-mapped IPv6 address as plain IPv4. CIDR values for `inCidr` and `notInCidr` are " +
+		"kept as written.",
+}
+
 var docsProject = map[string]string{
 	"name": "The name of the Descope project.",
 	"environment": "This can be set to `production` to mark production projects, otherwise this should be " +
@@ -3205,6 +3272,22 @@ var docsPasswordRolePolicy = map[string]string{
 		"before `@`), case-insensitively.",
 	"enforce_strength": "Use zxcvbn to calculate the strength of a given password and enforce a minimum level of strength. " +
 		"The default value of `none` adds no requirement.",
+}
+
+var docsPolicyRuleSettings = map[string]string{
+	"project_id": "The ID of the project that these settings belong to. Changing this value will require the " +
+		"resource to be deleted and recreated.",
+	"default_action": "What happens to a request that no rule matches. Either `allow` or `block`. Using `block` also " +
+		"blocks requests for Resources that no rule targets, including Resources that are not " +
+		"registered in the project. A project starts with no default action, and creating its first " +
+		"rule sets one unless it was already set: usually `block` when the oldest rule is a `permit`, " +
+		"or `allow` when it is a `forbid`. Once set it can be changed but never unset, so removing " +
+		"this attribute keeps the stored value.",
+	"rule_ids": "The evaluation order of the project's rules, as a list of `descope_policy_rule` ids. The " +
+		"list must include every rule in the project exactly once. Reference the `id` attribute of " +
+		"each rule resource (e.g., `descope_policy_rule.example.id`) so that Terraform orders the " +
+		"operations correctly, and avoid `create_before_destroy` on rule resources, which makes " +
+		"Terraform update the order before a removed rule is deleted.",
 }
 
 var docsProjectSettings = map[string]string{
