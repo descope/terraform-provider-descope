@@ -94,8 +94,9 @@ outbound_app_scopes
 
 - Type: `set` of `string`
 
-The scopes that the route saved from the `default_scopes` of the outbound app when it was created.
-This is a read-only value, and it is empty when `type` is not `catalog`.
+The outbound app scopes saved on the route. They are copied from the `default_scopes` of the outbound app when the
+route is created, and again when it is saved in the Descope console. This is a read-only value, and it is empty when
+the route has no outbound app or the app has no scopes.
 
 
 
