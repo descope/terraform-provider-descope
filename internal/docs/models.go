@@ -222,6 +222,7 @@ func InjectModels() {
 	inject(settings.EmailVerificationSettingsAttributes, docsEmailVerificationSettings)
 	inject(settings.EmbeddedLinkSettingsAttributes, docsEmbeddedLinkSettings)
 	inject(settings.EnchantedLinkSettingsAttributes, docsEnchantedLinkSettings)
+	inject(settings.FamilySettingsAttributes, docsFamilySettings)
 	inject(settings.GovernanceAttributes, docsGovernance)
 	inject(settings.InviteSettingsAttributes, docsInviteSettings)
 	inject(settings.MagicLinkSettingsAttributes, docsMagicLinkSettings)

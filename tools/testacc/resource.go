@@ -120,6 +120,10 @@ func Governance(t *testing.T) *Resource {
 	return newResource(t, "governance")
 }
 
+func FamilySettings(t *testing.T) *Resource {
+	return newResource(t, "family_settings")
+}
+
 func WellKnownSettings(t *testing.T) *Resource {
 	return newResource(t, "wellknown_settings")
 }
