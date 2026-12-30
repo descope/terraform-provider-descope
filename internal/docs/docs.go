@@ -2720,6 +2720,15 @@ var docsProvider = map[string]string{
 	"client_auth_method":   "The token endpoint client authentication method: `client_secret_basic` (credentials in the HTTP Basic auth header) or `client_secret_post` (credentials in the request body). Empty defaults to `client_secret_post`.",
 	"native_client_id":     "The client ID for the OAuth provider, used for Sign in with Apple in mobile apps.",
 	"native_client_secret": "The client secret for the OAuth provider, used for Sign in with Apple in mobile apps.",
+	"strict_oidc_validation": "Whether to send a nonce in the authorization code flow and require it in the ID token, and to reject " +
+		"an ID token whose audience is not the client ID. Requires the `jwks_endpoint`, `issuer` and " +
+		"`sign_algorithm` attributes in custom providers, so that the ID token is verified. Built-in providers " +
+		"without a fixed issuer and published signing keys, such as `github`, `discord` and `microsoft`, don't " +
+		"support it. Native and One Tap logins are not affected.",
+	"client_assertion_signing_alg": "The algorithm that signs the private key JWT when `use_client_assertion` is enabled: `RS256` or " +
+		"`RS512`. The provider must be registered with the same algorithm. Empty defaults to `RS256`.",
+	"auth_url_additional_params": "Additional static parameters to add to the authorization request, for providers that require them, " +
+		"such as `{ acr_values = \"AAL3_ANY\" }`.",
 	"apple_key_generator": "The apple key generator object describing how to create a dynamic apple client secret for " +
 		"applications.",
 	"native_apple_key_generator": "The apple key generator object describing how to create a dynamic native apple client secret for " +
@@ -2731,8 +2740,13 @@ var docsProvider = map[string]string{
 	"token_endpoint":         "The URL where the application requests an access token from the OAuth provider.",
 	"user_info_endpoint":     "The URL where the application retrieves user information from the OAuth provider.",
 	"jwks_endpoint":          "The URL where the application can retrieve JSON Web Key Sets (JWKS) for the OAuth provider.",
-	"use_client_assertion":   "Use private key JWT (client assertion) instead of client secret.",
-	"claim_mapping":          "Maps OAuth provider claims to Descope user attributes.",
+	"sign_algorithm": "The algorithm the OAuth provider signs its ID tokens with, verified against the keys at the " +
+		"`jwks_endpoint`: `RS256`, `RS384`, `RS512`, `PS256`, `PS384`, `PS512`, `ES256`, `ES384`, `ES512` or " +
+		"`EdDSA`. It must match the algorithm the provider signs with. A new custom provider starts with " +
+		"`RS256` when this attribute is omitted, and it can't be empty when `jwks_endpoint` is set. Only for " +
+		"custom providers. Removing this attribute from the configuration keeps the stored value.",
+	"use_client_assertion": "Use private key JWT (client assertion) instead of client secret.",
+	"claim_mapping":        "Maps OAuth provider claims to Descope user attributes.",
 }
 
 var docsAppleKeyGeneratorModel = map[string]string{

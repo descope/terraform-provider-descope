@@ -24,9 +24,11 @@ Manages a single OAuth provider in a Descope project, either the custom configur
 
 - `allowed_grant_types` (List of String) The type of grants (`authorization_code` or `implicit`) to allow when requesting access tokens from the OAuth provider.
 - `apple_key_generator` (Attributes) The apple key generator object describing how to create a dynamic apple client secret for applications. (see [below for nested schema](#nestedatt--apple_key_generator))
+- `auth_url_additional_params` (Map of String) Additional static parameters to add to the authorization request, for providers that require them, such as `{ acr_values = "AAL3_ANY" }`.
 - `authorization_endpoint` (String) The URL that users are redirected to for authorization with the OAuth provider.
 - `callback_domain` (String) Use a custom domain in your OAuth verification screen.
 - `claim_mapping` (Map of String) Maps OAuth provider claims to Descope user attributes.
+- `client_assertion_signing_alg` (String) The algorithm that signs the private key JWT when `use_client_assertion` is enabled: `RS256` or `RS512`. The provider must be registered with the same algorithm. Empty defaults to `RS256`.
 - `client_auth_method` (String) The token endpoint client authentication method: `client_secret_basic` (credentials in the HTTP Basic auth header) or `client_secret_post` (credentials in the request body). Empty defaults to `client_secret_post`.
 - `client_id` (String) The client ID for the OAuth provider, used to identify the application to the provider.
 - `client_secret` (String, Sensitive) The client secret for the OAuth provider, used to authenticate the application with the provider.
@@ -44,6 +46,8 @@ Manages a single OAuth provider in a Descope project, either the custom configur
 - `prompts` (List of String) Custom prompts or consent screens that users may see during OAuth authentication.
 - `redirect_url` (String) Users will be directed to this URL after authentication. If redirect URL is specified in the SDK/API call, it will override this value.
 - `scopes` (List of String) Scopes of access that the application requests from the user's account on the OAuth provider.
+- `sign_algorithm` (String) The algorithm the OAuth provider signs its ID tokens with, verified against the keys at the `jwks_endpoint`: `RS256`, `RS384`, `RS512`, `PS256`, `PS384`, `PS512`, `ES256`, `ES384`, `ES512` or `EdDSA`. It must match the algorithm the provider signs with. A new custom provider starts with `RS256` when this attribute is omitted, and it can't be empty when `jwks_endpoint` is set. Only for custom providers. Removing this attribute from the configuration keeps the stored value.
+- `strict_oidc_validation` (Boolean) Whether to send a nonce in the authorization code flow and require it in the ID token, and to reject an ID token whose audience is not the client ID. Requires the `jwks_endpoint`, `issuer` and `sign_algorithm` attributes in custom providers, so that the ID token is verified. Built-in providers without a fixed issuer and published signing keys, such as `github`, `discord` and `microsoft`, don't support it. Native and One Tap logins are not affected.
 - `token_endpoint` (String) The URL where the application requests an access token from the OAuth provider.
 - `use_client_assertion` (Boolean) Use private key JWT (client assertion) instead of client secret.
 - `user_info_endpoint` (String) The URL where the application retrieves user information from the OAuth provider.
