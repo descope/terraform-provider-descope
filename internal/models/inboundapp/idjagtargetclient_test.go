@@ -249,6 +249,46 @@ func TestInboundAppIDJAGTargetClients(t *testing.T) {
 				return nil
 			},
 		},
+		// Removing a single field from an entry resets it
+		resource.TestStep{
+			Config: p.Config() + a.Config(`
+				project_id = `+p.Path()+`.id
+				client_type = "confidential"
+				deletion_protection = false
+				id_jag_target_clients = {
+					"https://api.example.com" = {
+						target_client_id = "client-at-target"
+						continuation = true
+					}
+					"https://gateway.example.com" = {
+						continuation = true
+					}
+				}
+			`),
+			Check: a.Check(map[string]any{
+				"id_jag_target_clients.https://api.example.com.target_client_id": "client-at-target",
+				"id_jag_target_clients.https://api.example.com.continuation":     "true",
+			}),
+		},
+		resource.TestStep{
+			Config: p.Config() + a.Config(`
+				project_id = `+p.Path()+`.id
+				client_type = "confidential"
+				deletion_protection = false
+				id_jag_target_clients = {
+					"https://api.example.com" = {
+						target_client_id = "client-at-target"
+					}
+					"https://gateway.example.com" = {
+						continuation = true
+					}
+				}
+			`),
+			Check: a.Check(map[string]any{
+				"id_jag_target_clients.https://api.example.com.target_client_id": "client-at-target",
+				"id_jag_target_clients.https://api.example.com.continuation":     "false",
+			}),
+		},
 		// Removing the attribute from the configuration keeps the target clients
 		resource.TestStep{
 			Config: p.Config() + a.Config(`
