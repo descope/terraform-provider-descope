@@ -11,6 +11,18 @@ func TestSessionSettings(t *testing.T) {
 	projectID := testacc.ProjectID(t)
 	m := testacc.SessionSettings(t)
 	testacc.Run(t,
+		// session limit and inbound app inactivity set on create
+		resource.TestStep{
+			Config: m.Block(`
+				project_id = "` + projectID + `"
+				max_concurrent_sessions = 5
+				enable_inbound_app_inactivity = false
+			`),
+			Check: m.Check(map[string]any{
+				"max_concurrent_sessions":       5,
+				"enable_inbound_app_inactivity": false,
+			}),
+		},
 		// defaults only
 		resource.TestStep{
 			Config: m.Block(`
@@ -30,6 +42,8 @@ func TestSessionSettings(t *testing.T) {
 				"enable_inactivity":                      false,
 				"inactivity_time":                        "12 minutes",
 				"restore_last_tenant":                    false,
+				"max_concurrent_sessions":                0,
+				"enable_inbound_app_inactivity":          true,
 			}),
 		},
 		// update the settings fields
@@ -49,6 +63,8 @@ func TestSessionSettings(t *testing.T) {
 				enable_inactivity = true
 				inactivity_time = "30 minutes"
 				restore_last_tenant = true
+				max_concurrent_sessions = 3
+				enable_inbound_app_inactivity = false
 			`),
 			Check: m.Check(map[string]any{
 				"refresh_token_expiration":               "2 weeks",
@@ -64,7 +80,16 @@ func TestSessionSettings(t *testing.T) {
 				"enable_inactivity":                      true,
 				"inactivity_time":                        "30 minutes",
 				"restore_last_tenant":                    true,
+				"max_concurrent_sessions":                3,
+				"enable_inbound_app_inactivity":          false,
 			}),
+		},
+		// import while the settings differ from their defaults
+		resource.TestStep{
+			ResourceName:      m.Path(),
+			ImportState:       true,
+			ImportStateVerify: true,
+			ImportStateIdFunc: testacc.GenerateImportStateID(m.Path(), "project_id"),
 		},
 		// removing optional fields reverts them to their defaults
 		resource.TestStep{
@@ -85,6 +110,8 @@ func TestSessionSettings(t *testing.T) {
 				"enable_inactivity":                      false,
 				"inactivity_time":                        "12 minutes",
 				"restore_last_tenant":                    false,
+				"max_concurrent_sessions":                0,
+				"enable_inbound_app_inactivity":          true,
 			}),
 		},
 		resource.TestStep{

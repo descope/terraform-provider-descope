@@ -3279,6 +3279,12 @@ var docsSettingsSessionSettings = map[string]string{
 	"inactivity_time":                     "How long a session can be inactive before it's closed, when `enable_inactivity` is set.",
 	"restore_last_tenant": "Remember the tenant each user last selected in each application, and select it again at the user's " +
 		"next sign-in to that application when no tenant is specified.",
+	"max_concurrent_sessions": "The maximum number of concurrent sessions a user can have, or `0` for no limit. Applies only to sessions " +
+		"created after the limit is set.",
+	"enable_inbound_app_inactivity": "Whether to apply session inactivity to inbound apps, including dynamically registered clients such as MCP " +
+		"clients. When enabled, a refresh token that stays unused past the inactivity window is rejected. An inbound " +
+		"app that doesn't override the project's session settings uses `enable_inactivity` and `inactivity_time`, and " +
+		"one that does uses its own inactivity settings.",
 }
 
 var docsSessionMigrationSettings = map[string]string{

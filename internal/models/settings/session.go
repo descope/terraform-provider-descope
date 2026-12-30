@@ -3,6 +3,7 @@ package settings
 import (
 	"github.com/descope/terraform-provider-descope/internal/attrs/boolattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/durationattr"
+	"github.com/descope/terraform-provider-descope/internal/attrs/intattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/stringattr"
 	"github.com/descope/terraform-provider-descope/internal/helpers"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
@@ -39,6 +40,8 @@ var SessionSettingsAttributes = map[string]schema.Attribute{
 	"enable_inactivity":                      boolattr.Default(false),
 	"inactivity_time":                        durationattr.Default("12 minutes", durationattr.MinimumValue("10 minutes")),
 	"restore_last_tenant":                    boolattr.Default(false),
+	"max_concurrent_sessions":                intattr.Default(0),
+	"enable_inbound_app_inactivity":          boolattr.Default(true),
 }
 
 type SessionSettingsModel struct {
@@ -62,6 +65,8 @@ type SessionSettingsModel struct {
 	EnableInactivity                  boolattr.Type   `tfsdk:"enable_inactivity"`
 	InactivityTime                    stringattr.Type `tfsdk:"inactivity_time"`
 	RestoreLastTenant                 boolattr.Type   `tfsdk:"restore_last_tenant"`
+	MaxConcurrentSessions             intattr.Type    `tfsdk:"max_concurrent_sessions"`
+	EnableInboundAppInactivity        boolattr.Type   `tfsdk:"enable_inbound_app_inactivity"`
 }
 
 func (m *SessionSettingsModel) Values(h *helpers.Handler) map[string]any {
@@ -84,6 +89,8 @@ func (m *SessionSettingsModel) Values(h *helpers.Handler) map[string]any {
 	boolattr.Get(m.EnableInactivity, data, "enableInactivity")
 	durationattr.Get(m.InactivityTime, data, "inactivityTime")
 	boolattr.Get(m.RestoreLastTenant, data, "restoreLastTenant")
+	intattr.Get(m.MaxConcurrentSessions, data, "maxConcurrentSessions")
+	boolattr.Get(m.EnableInboundAppInactivity, data, "enableInboundAppInactivity")
 	return data
 }
 
@@ -106,6 +113,8 @@ func (m *SessionSettingsModel) SetValues(h *helpers.Handler, data map[string]any
 	boolattr.Set(&m.EnableInactivity, data, "enableInactivity")
 	durationattr.SetDefault(&m.InactivityTime, data, "inactivityTime", "12 minutes")
 	boolattr.SetDefault(&m.RestoreLastTenant, data, "restoreLastTenant", false)
+	intattr.SetDefault(&m.MaxConcurrentSessions, data, "maxConcurrentSessions", 0)
+	boolattr.SetDefault(&m.EnableInboundAppInactivity, data, "enableInboundAppInactivity", false)
 }
 
 func (m *SessionSettingsModel) ModifyPlan(h *helpers.Handler, _, _ *SessionSettingsModel) {

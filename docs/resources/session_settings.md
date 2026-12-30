@@ -24,7 +24,9 @@ Manages the project-level session management settings. This is a singleton resou
 - `access_key_jwt_template` (String) The ID of the JWT template used for access key session tokens.
 - `access_key_session_token_expiration` (String) How long access key session tokens remain valid before they expire.
 - `enable_inactivity` (Boolean) Whether to detect idle sessions and close them on behalf of the user.
+- `enable_inbound_app_inactivity` (Boolean) Whether to apply session inactivity to inbound apps, including dynamically registered clients such as MCP clients. When enabled, a refresh token that stays unused past the inactivity window is rejected. An inbound app that doesn't override the project's session settings uses `enable_inactivity` and `inactivity_time`, and one that does uses its own inactivity settings.
 - `inactivity_time` (String) How long a session can be inactive before it's closed, when `enable_inactivity` is set.
+- `max_concurrent_sessions` (Number) The maximum number of concurrent sessions a user can have, or `0` for no limit. Applies only to sessions created after the limit is set.
 - `refresh_token_cookie_domain` (String) The domain the refresh token cookie is restricted to.
 - `refresh_token_cookie_policy` (String) The SameSite cookie policy for the refresh token cookie, either `strict`, `lax` or `none`.
 - `refresh_token_expiration` (String) How long refresh tokens remain valid before they expire.
