@@ -3037,6 +3037,14 @@ var docsEnchantedLinkSettings = map[string]string{
 		"its `method` set to `enchantedlink`. An empty value (the default) selects the built-in System template.",
 }
 
+var docsFamilySettings = map[string]string{
+	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
+		"to be deleted and recreated.",
+	"enabled":                       "Whether family accounts are enabled for the project.",
+	"max_family_members":            "The maximum number of members in a family. The default is `10`, and `0` means there is no limit.",
+	"allow_multiple_families_users": "Whether a user can belong to more than one family.",
+}
+
 var docsGovernance = map[string]string{
 	"project_id": "The ID of the project that these settings belong to. Changing this value will require the resource " +
 		"to be deleted and recreated.",

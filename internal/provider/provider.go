@@ -140,6 +140,7 @@ func (p *descopeProvider) Resources(_ context.Context) []func() resource.Resourc
 		resources.NewEmailVerificationSettingsResource,
 		resources.NewAdminPortalResource,
 		resources.NewGovernanceResource,
+		resources.NewFamilySettingsResource,
 		resources.NewMagicLinkSettingsResource,
 		resources.NewInviteSettingsResource,
 		resources.NewProjectSettingsResource,

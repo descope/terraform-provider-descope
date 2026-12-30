@@ -64,6 +64,10 @@ func NewGovernanceResource() resource.Resource {
 	return newSettingsResource[settings.GovernanceModel]("governance", settings.GovernanceSchema, "/v1/mgmt/agentic/governance/settings")
 }
 
+func NewFamilySettingsResource() resource.Resource {
+	return newSettingsResource[settings.FamilySettingsModel]("family_settings", settings.FamilySettingsSchema, "/v1/mgmt/family/settings")
+}
+
 func NewWellKnownSettingsResource() resource.Resource {
 	return newSettingsResource[settings.WellKnownSettingsModel]("wellknown_settings", settings.WellKnownSettingsSchema, "/v1/mgmt/wellknown/settings")
 }
