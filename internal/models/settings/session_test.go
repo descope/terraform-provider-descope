@@ -23,7 +23,7 @@ func TestSessionSettings(t *testing.T) {
 				"enable_inbound_app_inactivity": false,
 			}),
 		},
-		// defaults only
+		// defaults only, and the inbound app inactivity set before is kept
 		resource.TestStep{
 			Config: m.Block(`
 				project_id = "` + projectID + `"
@@ -43,7 +43,7 @@ func TestSessionSettings(t *testing.T) {
 				"inactivity_time":                        "12 minutes",
 				"restore_last_tenant":                    false,
 				"max_concurrent_sessions":                0,
-				"enable_inbound_app_inactivity":          true,
+				"enable_inbound_app_inactivity":          false,
 			}),
 		},
 		// update the settings fields
@@ -64,7 +64,7 @@ func TestSessionSettings(t *testing.T) {
 				inactivity_time = "30 minutes"
 				restore_last_tenant = true
 				max_concurrent_sessions = 3
-				enable_inbound_app_inactivity = false
+				enable_inbound_app_inactivity = true
 			`),
 			Check: m.Check(map[string]any{
 				"refresh_token_expiration":               "2 weeks",
@@ -81,7 +81,7 @@ func TestSessionSettings(t *testing.T) {
 				"inactivity_time":                        "30 minutes",
 				"restore_last_tenant":                    true,
 				"max_concurrent_sessions":                3,
-				"enable_inbound_app_inactivity":          false,
+				"enable_inbound_app_inactivity":          true,
 			}),
 		},
 		// import while the settings differ from their defaults
@@ -91,7 +91,7 @@ func TestSessionSettings(t *testing.T) {
 			ImportStateVerify: true,
 			ImportStateIdFunc: testacc.GenerateImportStateID(m.Path(), "project_id"),
 		},
-		// removing optional fields reverts them to their defaults
+		// removing optional fields reverts them to their defaults, except inbound app inactivity which keeps its value
 		resource.TestStep{
 			Config: m.Block(`
 				project_id = "` + projectID + `"

@@ -3284,7 +3284,8 @@ var docsSettingsSessionSettings = map[string]string{
 	"enable_inbound_app_inactivity": "Whether to apply session inactivity to inbound apps, including dynamically registered clients such as MCP " +
 		"clients. When enabled, a refresh token that stays unused past the inactivity window is rejected. An inbound " +
 		"app that doesn't override the project's session settings uses `enable_inactivity` and `inactivity_time`, and " +
-		"one that does uses its own inactivity settings.",
+		"one that does uses its own inactivity settings. It is on for new projects and off for older ones, so when this " +
+		"isn't set the project keeps its current value.",
 }
 
 var docsSessionMigrationSettings = map[string]string{

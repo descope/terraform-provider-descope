@@ -41,7 +41,7 @@ var SessionSettingsAttributes = map[string]schema.Attribute{
 	"inactivity_time":                        durationattr.Default("12 minutes", durationattr.MinimumValue("10 minutes")),
 	"restore_last_tenant":                    boolattr.Default(false),
 	"max_concurrent_sessions":                intattr.Default(0),
-	"enable_inbound_app_inactivity":          boolattr.Default(true),
+	"enable_inbound_app_inactivity":          boolattr.Optional(),
 }
 
 type SessionSettingsModel struct {
