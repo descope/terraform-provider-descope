@@ -139,6 +139,38 @@ func TestRolePoliciesReferenceRolesByName(t *testing.T) {
 	}
 }
 
+func TestPolicyRulesReferenceTheirPrincipalsAndResources(t *testing.T) {
+	const appID, resourceID = "TPA2xXGZtbH4hNmCbS2pP4JRvJkbY", "RES2xXGZtbH4hNmCbS2pP4JRvJkbY"
+	entity := func(resourceType, label, id string, attrs ...prune.Attr) Resource {
+		return Resource{Type: resourceType, Label: label, EntityID: id, ImportID: "P123/" + id, HasProjectID: true, Attrs: attrs}
+	}
+	ids := func(managed string) attr.Value {
+		return types.SetValueMust(types.StringType, []attr.Value{types.StringValue(managed), types.StringValue("unmanaged")})
+	}
+	plan := &Plan{
+		ProjectID: "P123",
+		Resources: []Resource{
+			entity("descope_inbound_app", "partner", appID),
+			entity("descope_api_resource", "orders", resourceID),
+			entity("descope_policy_rule", "partner_access", "PLR2xXGZtbH4hNmCbS2pP4JRvJkbY",
+				prune.Attr{Name: "principal_ids", Value: ids(appID)},
+				prune.Attr{Name: "resource_targets", IsElements: true, Elements: [][]prune.Attr{{{Name: "type", Value: types.StringValue("api")}, {Name: "ids", Value: ids(resourceID)}}}},
+			),
+		},
+	}
+
+	files := write(t, plan)
+
+	for _, want := range []string{
+		`principal_ids\s+= \[descope_inbound_app\.partner\.id, "unmanaged"\]`,
+		`ids\s+= \[descope_api_resource\.orders\.id, "unmanaged"\]`,
+	} {
+		if !regexp.MustCompile(want).MatchString(files["auth.tf"]) {
+			t.Errorf("expected %q in auth.tf:\n%s", want, files["auth.tf"])
+		}
+	}
+}
+
 func TestInboundAppsDependOnTheirCustomAttributes(t *testing.T) {
 	attribute := func(label, id string) Resource {
 		return Resource{

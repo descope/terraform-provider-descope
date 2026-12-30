@@ -2,6 +2,7 @@ package settings_test
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -43,7 +44,7 @@ func TestPolicyRuleSettings(t *testing.T) {
 	config := func(defaultAction string, order []string, extra ...string) string {
 		s := proj.Config()
 		ids := []string{}
-		for _, id := range append(order, extra...) {
+		for _, id := range slices.Compact(slices.Sorted(slices.Values(append(order, extra...)))) {
 			s += rules[id].Config(project, `rule_family = "resource_access"`, `action_kinds = ["user_access"]`, `effect = "permit"`, `principal_type = "any"`, `resource_targets = [{ type = "any" }]`)
 		}
 		for _, id := range order {
@@ -96,7 +97,7 @@ func TestPolicyRuleSettings(t *testing.T) {
 		// duplicates are rejected at plan time
 		resource.TestStep{
 			Config:      config("block", []string{"c", "d", "a", "c"}),
-			ExpectError: regexp.MustCompile(`unique`),
+			ExpectError: regexp.MustCompile(`(?i)duplicate\s+list\s+value`),
 		},
 		// remove every rule, which keeps the stored default action
 		resource.TestStep{

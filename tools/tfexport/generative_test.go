@@ -180,7 +180,6 @@ var attributeValueOverrides = map[string]string{
 	"descope_policy_rule.principal_type":          `"client"`,
 	"descope_policy_rule.principal_ids":           `[descope_inbound_app.cov_inbound_app.id]`,
 	"descope_policy_rule_settings.default_action": `"allow"|"block"`,
-	"descope_policy_rule_settings.rule_ids":       `[descope_policy_rule.cov_policy_rule.id]`,
 }
 
 var nestedValueOverrides = map[string]string{
@@ -361,6 +360,8 @@ func (g *configGenerator) pairings(resourceType string, generation int) ([]strin
 	case "descope_list":
 		// exactly one kind may be set, so the generator always writes the texts one
 		emit(fmt.Sprintf(`  texts = ["cov-%d-a", "cov-%d-b"]`, generation, generation), "texts")
+	case "descope_policy_rule_settings":
+		emit("  rule_ids = [descope_policy_rule.cov_policy_rule.id]", "rule_ids")
 	case "descope_password_settings":
 		emit(fmt.Sprintf("  expiration_weeks = %d", 13+generation), "expiration_weeks")
 		emit(fmt.Sprintf("  lock_attempts = %d", 5+generation), "lock_attempts")

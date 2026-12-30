@@ -294,6 +294,11 @@ func attrTokens(ctx context.Context, attr prune.Attr, resource Resource, refs ma
 		}
 		return hclwrite.TokensForTuple(elements), nil
 	}
+	if resource.Type == "descope_policy_rule" && (attr.Name == "principal_ids" || attr.Name == "ids") {
+		if tokens, ok := permissionListTokens(ctx, attr, refs); ok {
+			return tokens, nil
+		}
+	}
 	if s, ok := stringValue(ctx, attr.Value); ok && s != resource.EntityID { // no self-references
 		if traversal, ok := refs[s]; ok {
 			return hclwrite.TokensForTraversal(traversal), nil
