@@ -10,6 +10,7 @@ import (
 	"github.com/descope/terraform-provider-descope/internal/attrs/strlistattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/strmapattr"
 	"github.com/descope/terraform-provider-descope/internal/helpers"
+	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -43,6 +44,10 @@ var ProviderAttributes = map[string]schema.Attribute{
 	"native_client_id":       stringattr.Optional(),
 	"native_client_secret":   stringattr.SecretOptional(),
 
+	"strict_oidc_validation":       boolattr.Default(false),
+	"client_assertion_signing_alg": stringattr.Default(""),
+	"auth_url_additional_params":   strmapattr.Default(mapvalidator.NoNullValues()),
+
 	// apple system provider only
 	"apple_key_generator":        objattr.Default[AppleKeyGeneratorModel](nil, AppleKeyGeneratorModelAttributes),
 	"native_apple_key_generator": objattr.Default[AppleKeyGeneratorModel](nil, AppleKeyGeneratorModelAttributes),
@@ -55,6 +60,7 @@ var ProviderAttributes = map[string]schema.Attribute{
 	"token_endpoint":         stringattr.Optional(stringattr.URLValidator),
 	"user_info_endpoint":     stringattr.Optional(stringattr.URLValidator),
 	"jwks_endpoint":          stringattr.Optional(stringattr.URLValidator),
+	"sign_algorithm":         stringattr.Optional(),
 	"use_client_assertion":   boolattr.Default(false),
 	"claim_mapping":          strmapattr.Optional(),
 }
@@ -88,6 +94,11 @@ type OAuthProviderModel struct {
 	JWKsEndpoint            stringattr.Type                      `tfsdk:"jwks_endpoint"`
 	UseClientAssertion      boolattr.Type                        `tfsdk:"use_client_assertion"`
 	ClaimMapping            strmapattr.Type                      `tfsdk:"claim_mapping"`
+
+	SignAlgorithm             stringattr.Type `tfsdk:"sign_algorithm"`
+	StrictOIDCValidation      boolattr.Type   `tfsdk:"strict_oidc_validation"`
+	ClientAssertionSigningAlg stringattr.Type `tfsdk:"client_assertion_signing_alg"`
+	AuthURLAdditionalParams   strmapattr.Type `tfsdk:"auth_url_additional_params"`
 }
 
 func (m *OAuthProviderModel) Values(h *helpers.Handler) map[string]any {
@@ -114,6 +125,9 @@ func (m *OAuthProviderModel) Values(h *helpers.Handler) map[string]any {
 	boolattr.Get(m.DisableJITUpdates, data, "jitUpdatesDisabled")
 	stringattr.Get(m.ClientAuthMethod, data, "clientAuthMethod")
 	boolattr.Get(m.UseClientAssertion, data, "useClientAssertion")
+	stringattr.Get(m.ClientAssertionSigningAlg, data, "clientAssertionSigningAlg")
+	boolattr.Get(m.StrictOIDCValidation, data, "strictOIDCValidation")
+	strmapattr.Get(m.AuthURLAdditionalParams, data, "authUrlAdditionalParams", h)
 
 	// the configuration fields are Descope-managed on system providers and the backend rejects them as reserved
 	if !isSystem {
@@ -124,6 +138,7 @@ func (m *OAuthProviderModel) Values(h *helpers.Handler) map[string]any {
 		stringattr.Get(m.TokenEndpoint, data, "tokenUrl")
 		stringattr.Get(m.UserInfoEndpoint, data, "userDataUrl")
 		stringattr.Get(m.JWKsEndpoint, data, "jwksUrl")
+		stringattr.Get(m.SignAlgorithm, data, "signAlgorithm")
 
 		claimMapping := map[string]any{}
 		customAttributes := map[string]string{}
@@ -176,7 +191,11 @@ func (m *OAuthProviderModel) SetValues(h *helpers.Handler, data map[string]any) 
 	stringattr.Set(&m.TokenEndpoint, data, "tokenUrl")
 	stringattr.Set(&m.UserInfoEndpoint, data, "userDataUrl")
 	stringattr.Set(&m.JWKsEndpoint, data, "jwksUrl")
+	stringattr.Set(&m.SignAlgorithm, data, "signAlgorithm")
 	boolattr.Set(&m.UseClientAssertion, data, "useClientAssertion")
+	stringattr.SetDefault(&m.ClientAssertionSigningAlg, data, "clientAssertionSigningAlg", "")
+	boolattr.SetDefault(&m.StrictOIDCValidation, data, "strictOIDCValidation", false)
+	strmapattr.Set(&m.AuthURLAdditionalParams, data, "authUrlAdditionalParams", h)
 	stringattr.Set(&m.NativeClientID, data, "nativeClientId")
 	stringattr.Nil(&m.NativeClientSecret)
 	objattr.Set(&m.AppleKeyGenerator, data, "appleKeyGenerator", h)
@@ -185,7 +204,7 @@ func (m *OAuthProviderModel) SetValues(h *helpers.Handler, data map[string]any) 
 
 	// the backend omits the custom-only fields on system provider reads, so nulls are coerced to empty values to match the state an apply produces
 	if id, ok := data["id"].(string); ok && slices.Contains(systemProviderNames, id) {
-		for _, s := range []*stringattr.Type{&m.Description, &m.Logo, &m.Issuer, &m.AuthorizationEndpoint, &m.TokenEndpoint, &m.UserInfoEndpoint, &m.JWKsEndpoint} {
+		for _, s := range []*stringattr.Type{&m.Description, &m.Logo, &m.Issuer, &m.AuthorizationEndpoint, &m.TokenEndpoint, &m.UserInfoEndpoint, &m.JWKsEndpoint, &m.SignAlgorithm} {
 			if s.IsNull() {
 				*s = stringattr.Value("")
 			}
@@ -254,6 +273,7 @@ func (m *OAuthProviderModel) validateSystem(h *helpers.Handler, name string) {
 	ensureReservedField(h, m.TokenEndpoint, "token_endpoint", name)
 	ensureReservedField(h, m.UserInfoEndpoint, "user_info_endpoint", name)
 	ensureReservedField(h, m.JWKsEndpoint, "jwks_endpoint", name)
+	ensureReservedField(h, m.SignAlgorithm, "sign_algorithm", name)
 	if m.UseClientAssertion.ValueBool() {
 		h.Error("Reserved Attribute", "The %s OAuth provider is a system provider and its use_client_assertion attribute is reserved", name)
 	}

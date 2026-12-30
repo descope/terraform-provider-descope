@@ -157,6 +157,39 @@ The client secret for the OAuth provider, used for Sign in with Apple in mobile 
 
 
 
+strict_oidc_validation
+----------------------
+
+- Type: `bool`
+
+Whether to send a nonce in the authorization code flow and require it in the ID token, and to reject
+an ID token whose audience is not the client ID. Requires the `jwks_endpoint`, `issuer` and
+`sign_algorithm` attributes in custom providers, so that the ID token is verified. Built-in providers
+without a fixed issuer and published signing keys, such as `github`, `discord` and `microsoft`, don't
+support it. Native and One Tap logins are not affected.
+
+
+
+client_assertion_signing_alg
+----------------------------
+
+- Type: `string`
+
+The algorithm that signs the private key JWT when `use_client_assertion` is enabled: `RS256` or
+`RS512`. The provider must be registered with the same algorithm. Empty defaults to `RS256`.
+
+
+
+auth_url_additional_params
+--------------------------
+
+- Type: `map` of `string`
+
+Additional static parameters to add to the authorization request, for providers that require them,
+such as `{ acr_values = "AAL3_ANY" }`.
+
+
+
 apple_key_generator
 -------------------
 
@@ -237,6 +270,19 @@ jwks_endpoint
 - Type: `string`
 
 The URL where the application can retrieve JSON Web Key Sets (JWKS) for the OAuth provider.
+
+
+
+sign_algorithm
+--------------
+
+- Type: `string`
+
+The algorithm the OAuth provider signs its ID tokens with, verified against the keys at the
+`jwks_endpoint`: `RS256`, `RS384`, `RS512`, `PS256`, `PS384`, `PS512`, `ES256`, `ES384`, `ES512` or
+`EdDSA`. It must match the algorithm the provider signs with. A new custom provider starts with
+`RS256` when this attribute is omitted, and it can't be empty when `jwks_endpoint` is set. Only for
+custom providers. Removing this attribute from the configuration keeps the stored value.
 
 
 

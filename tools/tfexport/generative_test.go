@@ -172,6 +172,9 @@ var attributeValueOverrides = map[string]string{
 	"descope_gateway_route.gateway_id":          `descope_gateway.cov_gateway.id`,
 	"descope_gateway_route.type":                `"resource"`,
 	"descope_gateway_route.slug":                `"cov"`,
+
+	"descope_oauth_provider.sign_algorithm":               `"RS256"|"ES256"`,
+	"descope_oauth_provider.client_assertion_signing_alg": `"RS256"|"RS512"`,
 }
 
 var nestedValueOverrides = map[string]string{
