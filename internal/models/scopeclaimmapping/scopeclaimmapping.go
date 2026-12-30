@@ -42,6 +42,22 @@ func (m *ProjectScopeClaimMappingModel) SetValues(h *helpers.Handler, data map[s
 	listattr.Set(&m.Mappings, data, "mappings", h)
 }
 
+func (m *ProjectScopeClaimMappingModel) Validate(h *helpers.Handler) {
+	for entry := range listattr.Iterator(m.Mappings, h) {
+		seen := map[string]bool{}
+		for target := range setattr.Iterator(entry.ClaimTargets, h) {
+			if helpers.HasUnknownValues(target.Claim) {
+				continue
+			}
+			claim := target.Claim.ValueString()
+			if seen[claim] {
+				h.Invalid("The claim_targets attribute must not list the %q claim more than once", claim)
+			}
+			seen[claim] = true
+		}
+	}
+}
+
 func (m *ProjectScopeClaimMappingModel) GetID() stringattr.Type        { return m.ID }
 func (m *ProjectScopeClaimMappingModel) SetID(id stringattr.Type)      { m.ID = id }
 func (m *ProjectScopeClaimMappingModel) GetProjectID() stringattr.Type { return m.ProjectID }
@@ -106,7 +122,11 @@ func getClaimTargets(s setattr.Type[ProjectScopeClaimTargetModel], data map[stri
 	}
 	targets := map[string]any{}
 	for target := range setattr.Iterator(s, h) {
-		targets[target.Claim.ValueString()] = target.Values(h)
+		claim := target.Claim.ValueString()
+		if _, ok := targets[claim]; ok {
+			h.Invalid("The claim_targets attribute must not list the %q claim more than once", claim)
+		}
+		targets[claim] = target.Values(h)
 	}
 	data[key] = targets
 }

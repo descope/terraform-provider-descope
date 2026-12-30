@@ -11,6 +11,7 @@ import (
 	"github.com/descope/terraform-provider-descope/internal/attrs/strsetattr"
 	"github.com/descope/terraform-provider-descope/internal/helpers"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -88,6 +89,43 @@ func TestScopeClaimMappingKeepsEmptyTokens(t *testing.T) {
 		"plan":  map[string]any{"tokens": []string{"accessToken"}},
 	}, entry["claimTargets"])
 	require.False(t, diags.HasError())
+}
+
+func TestScopeClaimMappingDuplicateClaimTargets(t *testing.T) {
+	target := func(claim stringattr.Type, token string) *ProjectScopeClaimTargetModel {
+		return &ProjectScopeClaimTargetModel{Claim: claim, Tokens: strsetattr.Value([]string{token})}
+	}
+	entry := func(scope string, targets ...*ProjectScopeClaimTargetModel) *ProjectScopeClaimEntryModel {
+		return &ProjectScopeClaimEntryModel{Scope: stringattr.Value(scope), Claims: strmapattr.Empty(), ClaimTargets: setattr.Value(targets)}
+	}
+	plan := stringattr.Value("plan")
+	unknown := types.StringUnknown()
+
+	for name, test := range map[string]struct {
+		entries []*ProjectScopeClaimEntryModel
+		invalid bool
+	}{
+		"repeated in an entry":    {entries: []*ProjectScopeClaimEntryModel{entry("billing", target(plan, "idToken"), target(plan, "accessToken"))}, invalid: true},
+		"repeated across entries": {entries: []*ProjectScopeClaimEntryModel{entry("billing", target(plan, "idToken")), entry("profile", target(plan, "accessToken"))}},
+		"unknown claims":          {entries: []*ProjectScopeClaimEntryModel{entry("billing", target(unknown, "idToken"), target(unknown, "accessToken"))}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var diags diag.Diagnostics
+			m := &ProjectScopeClaimMappingModel{Mappings: listattr.Value(test.entries)}
+			m.Validate(helpers.NewHandler(context.Background(), &diags))
+			if !test.invalid {
+				require.False(t, diags.HasError())
+				return
+			}
+			require.Len(t, diags.Errors(), 1)
+			assert.Contains(t, diags.Errors()[0].Detail(), `"plan" claim more than once`)
+
+			diags = nil
+			m.Values(helpers.NewHandler(context.Background(), &diags))
+			require.Len(t, diags.Errors(), 1)
+			assert.Contains(t, diags.Errors()[0].Detail(), `"plan" claim more than once`)
+		})
+	}
 }
 
 func TestScopeClaimMappingEmpty(t *testing.T) {

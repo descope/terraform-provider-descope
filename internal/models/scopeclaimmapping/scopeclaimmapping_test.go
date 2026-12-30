@@ -1,6 +1,7 @@
 package scopeclaimmapping_test
 
 import (
+	"regexp"
 	"testing"
 
 	"github.com/descope/terraform-provider-descope/tools/testacc"
@@ -13,6 +14,15 @@ func TestScopeClaimMapping(t *testing.T) {
 	project := `project_id = "` + projectID + `"`
 
 	testacc.Run(t,
+		// the same claim targeted twice
+		resource.TestStep{
+			Config: s.Block(project, `mappings = [{
+				scope         = "testacc-billing"
+				claims        = { plan = "paid" }
+				claim_targets = [{ claim = "plan", tokens = ["idToken"] }, { claim = "plan", tokens = ["accessToken"] }]
+			}]`),
+			ExpectError: regexp.MustCompile(`"plan"\s+claim\s+more\s+than\s+once`),
+		},
 		// create with every field
 		resource.TestStep{
 			Config: s.Block(project, `mappings = [
