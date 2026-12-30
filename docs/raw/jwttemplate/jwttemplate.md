@@ -130,6 +130,27 @@ When enabled, a unique JWT ID (jti) claim will be added to the token for trackin
 
 
 
+omit_custom_claims_from_refresh_token
+-------------------------------------
+
+- Type: `bool`
+
+When enabled, the template's custom claims, other than `aud` and `dtt`, will not be included in
+the refresh token of a user's Descope session, which helps keep it within browser cookie size limits.
+This has no effect on templates of type `key`, or on refresh tokens issued to inbound or federated
+applications.
+
+
+
+tags
+----
+
+- Type: `set` of `string`
+
+Descriptive tags for the JWT template.
+
+
+
 template
 --------
 

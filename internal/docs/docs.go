@@ -2638,6 +2638,11 @@ var docsJWTTemplate = map[string]string{
 	"override_subject_claim": "Switching on will allow you to add a custom subject claim to the JWT. A default new `dsub` claim " +
 		"will be added with the user ID.",
 	"add_jti_claim": "When enabled, a unique JWT ID (jti) claim will be added to the token for tracking and preventing replay attacks.",
+	"omit_custom_claims_from_refresh_token": "When enabled, the template's custom claims, other than `aud` and `dtt`, will not be included in " +
+		"the refresh token of a user's Descope session, which helps keep it within browser cookie size limits. " +
+		"This has no effect on templates of type `key`, or on refresh tokens issued to inbound or federated " +
+		"applications.",
+	"tags": "Descriptive tags for the JWT template.",
 	"template": "The JSON template defining the structure and claims of the JWT token. This is expected " +
 		"to be a valid JSON object given as a `string` value, preferably with the `jsonencode` " +
 		"function so the value converges with what the Descope service returns.",
