@@ -89,6 +89,16 @@ have Terraform do this for you with `replace_triggered_by`.
 
 
 
+outbound_app_scopes
+-------------------
+
+- Type: `set` of `string`
+
+The scopes that the route saved from the `default_scopes` of the outbound app when it was created.
+This is a read-only value, and it is empty when `type` is not `catalog`.
+
+
+
 server_url
 ----------
 

@@ -2461,6 +2461,8 @@ var docsGatewayRoute = map[string]string{
 		"new one. The route saves the `default_scopes` of the app when it is created. If you change them " +
 		"later, the route keeps using the old scopes until it is recreated. The example above shows how to " +
 		"have Terraform do this for you with `replace_triggered_by`.",
+	"outbound_app_scopes": "The scopes that the route saved from the `default_scopes` of the outbound app when it was created. " +
+		"This is a read-only value, and it is empty when `type` is not `catalog`.",
 	"server_url": "The URL of the MCP server to connect to. This is required when `type` is `custom`, and cannot be set " +
 		"for other types. Changing this value deletes the route and creates a new one.",
 	"name": "A name for the route.",

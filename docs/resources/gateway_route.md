@@ -133,5 +133,6 @@ resource "descope_gateway_route" "search" {
 ### Read-Only
 
 - `id` (String) The ID of this resource.
+- `outbound_app_scopes` (Set of String) The scopes that the route saved from the `default_scopes` of the outbound app when it was created. This is a read-only value, and it is empty when `type` is not `catalog`.
 
 

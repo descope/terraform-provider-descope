@@ -70,6 +70,15 @@ func Default(extras ...any) schema.SetAttribute {
 	}
 }
 
+func Generated() schema.SetAttribute {
+	return schema.SetAttribute{
+		Computed:      true,
+		CustomType:    valuesettype.NewType[types.String](context.Background()),
+		ElementType:   types.StringType,
+		PlanModifiers: []planmodifier.Set{helpers.UseValidStateForUnknown()},
+	}
+}
+
 func Get(s Type, data map[string]any, key string, h *helpers.Handler) {
 	if s.IsUnknown() {
 		return

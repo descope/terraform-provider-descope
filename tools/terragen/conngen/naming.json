@@ -1277,6 +1277,10 @@
       "attribute": "use_static_ips",
       "struct": "UseStaticIPs"
     },
+    "useTLS": {
+      "attribute": "use_tls",
+      "struct": "UseTLS"
+    },
     "userIdentifier": {
       "attribute": "user_identifier",
       "struct": "UserIdentifier"

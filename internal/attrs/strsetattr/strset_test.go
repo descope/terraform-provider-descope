@@ -31,3 +31,12 @@ func TestDefaultEmpty(t *testing.T) {
 	assert.True(t, strsetattr.Empty().SetValue.Equal(resp.PlanValue))
 	assert.Equal(t, 0, len(resp.PlanValue.Elements()))
 }
+
+func TestGenerated(t *testing.T) {
+	attr := strsetattr.Generated()
+	assert.True(t, attr.Computed)
+	assert.False(t, attr.Optional)
+	assert.False(t, attr.Required)
+	assert.Nil(t, attr.Default)
+	assert.Len(t, attr.PlanModifiers, 1)
+}
