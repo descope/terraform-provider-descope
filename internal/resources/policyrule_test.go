@@ -87,6 +87,30 @@ func TestPolicyRuleCreateDeletesRuleWhenReorderFails(t *testing.T) {
 	require.False(t, isValidation)
 }
 
+func TestPolicyRuleCreateDeletesRuleWhenCanceled(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	deleted := false
+	mux := http.NewServeMux()
+	mux.HandleFunc("/v1/mgmt/policies/rule/create", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{"policyRule":{"id":"PR1","evaluationOrder":3}}`))
+	})
+	mux.HandleFunc("/v1/mgmt/policies/rule/reorder", func(w http.ResponseWriter, _ *http.Request) {
+		cancel()
+		_, _ = w.Write([]byte(`{"policyRules":[]}`))
+	})
+	mux.HandleFunc("/v1/mgmt/policies/rule/delete", func(w http.ResponseWriter, _ *http.Request) {
+		deleted = true
+		_, _ = w.Write([]byte(`{"id":"PR1"}`))
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+
+	_, _, err := policyRuleOps().Create(ctx, infra.NewClient("test", "key", server.URL), "P1", map[string]any{"name": "a", "evaluationOrder": int64(1)})
+	require.ErrorContains(t, err, "context canceled")
+	require.True(t, deleted)
+}
+
 func TestPolicyRuleUpdate(t *testing.T) {
 	client, requests := policyRuleServer(t, map[string]string{
 		"/v1/mgmt/policies/rule/load":    `{"policyRule":{"id":"PR1","version":"9007199254740993","evaluationOrder":2}}`,

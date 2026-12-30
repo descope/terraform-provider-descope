@@ -195,6 +195,7 @@ func Run(ctx context.Context, client *infra.Client, projectID, outDir string, op
 	}
 
 	warnings = append(warnings, adoptionWarnings(plan)...)
+	warnings = append(warnings, policyRuleWarnings(plan)...)
 
 	if err := emit.Write(ctx, outDir, plan); err != nil {
 		return 0, warnings, fmt.Errorf("failed to write output files: %w", err)
@@ -218,6 +219,16 @@ func adoptionWarnings(plan *emit.Plan) []warn.Warning {
 	for _, resource := range plan.Resources {
 		if resource.Type == "descope_inbound_app" {
 			warnings = append(warnings, warn.Note("Inbound app %s.%s may already be managed by a descope_inbound_app resource in your configuration, which v0.3.x also supported: if it is, delete this generated resource and its import block, or both would manage the same app", resource.Type, resource.Label))
+		}
+	}
+	return warnings
+}
+
+func policyRuleWarnings(plan *emit.Plan) []warn.Warning {
+	var warnings []warn.Warning
+	for _, resource := range plan.Resources {
+		if resource.Type == "descope_policy_rule_settings" {
+			warnings = append(warnings, warn.Note("Policy rules aren't exported, but %s.%s is: if the project has any, add them to the configuration before applying it to another project, or its default action decides the requests they would have matched", resource.Type, resource.Label))
 		}
 	}
 	return warnings

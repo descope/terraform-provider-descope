@@ -79,6 +79,7 @@ discovery gap, which is the intended guard: a registered resource with no discov
 every export.
 
 `descope_policy_rule_settings` is left out while the project has no default action, which an update can't write back.
+When it is exported, `policyRuleWarnings` notes that the rules themselves are not.
 
 The company-level `descope_company_*_connector` resources are out of scope too. The generative test skips them
 with every `_connector`, the connector sweep skips their `company_*_test.go` files, and `ConnectorTypes` leaves

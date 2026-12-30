@@ -97,3 +97,14 @@ func TestIsUnsetPolicyRuleSettings(t *testing.T) {
 	require.False(t, isUnsetPolicyRuleSettings(result("descope_policy_rule_settings", "block")))
 	require.False(t, isUnsetPolicyRuleSettings(result("descope_auth_access_policy", "")))
 }
+
+func TestPolicyRuleWarnings(t *testing.T) {
+	plan := &emit.Plan{Resources: []emit.Resource{{Type: "descope_role", Label: "admin"}}}
+	require.Empty(t, policyRuleWarnings(plan))
+
+	plan.Resources = append(plan.Resources, emit.Resource{Type: "descope_policy_rule_settings", Label: "main"})
+	warnings := policyRuleWarnings(plan)
+	require.Len(t, warnings, 1)
+	require.Contains(t, warnings[0].Text, "descope_policy_rule_settings.main")
+	require.False(t, warnings[0].Lossy)
+}

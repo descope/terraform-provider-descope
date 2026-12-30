@@ -59,7 +59,7 @@ func policyRuleOps() operations {
 			id, _ := rule["id"].(string)
 			ordered, err := reorder(ctx, c, projectID, id, data, rule)
 			if err != nil {
-				if removeErr := remove(ctx, c, projectID, id); removeErr != nil {
+				if removeErr := remove(context.WithoutCancel(ctx), c, projectID, id); removeErr != nil {
 					return "", nil, fmt.Errorf("the policy rule was created with id %s but could not be moved to its evaluation order: %s, or deleted: %s", id, err.Error(), removeErr.Error())
 				}
 				return "", nil, err

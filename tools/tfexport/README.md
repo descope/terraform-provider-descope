@@ -22,9 +22,10 @@ changes anything in it.
 
 ## What it doesn't do
 
-- It doesn't export access keys, management keys, console users (`descope_descoper`), or engines. Access keys and
-  management keys carry key material, console users are company-level rather than project-level, and engine export
-  isn't supported yet.
+- It doesn't export access keys, management keys, console users (`descope_descoper`), engines, or policy rules
+  (`descope_policy_rule`). Access keys and management keys carry key material, console users are company-level rather
+  than project-level, and engine and policy rule export isn't supported yet. The default action for policy rules
+  (`descope_policy_rule_settings`) is exported, so add the rules yourself before applying to another project.
 - It doesn't export users or tenants. The Terraform provider manages project configuration, not the data in it.
 - It can't recover secret values, since the Descope API never returns them.
 

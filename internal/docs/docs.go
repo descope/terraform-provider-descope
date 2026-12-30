@@ -2830,7 +2830,10 @@ var docsPolicyRule = map[string]string{
 		"rule shifts the ones between its old and new positions. When this is not set the server " +
 		"assigns the position, and removing it keeps the current one. To manage the order, set it on " +
 		"every rule of the project, with consecutive numbers that start at `1`, and use `depends_on` " +
-		"so that each rule is created after the one before it.",
+		"so that each rule is created after the one before it. Reordering existing rules can take " +
+		"more than one apply: a rule whose number didn't change can be shifted by the moves of other " +
+		"rules, and the first matching rule decides, so repeat `terraform apply` until it reports no " +
+		"changes.",
 	"created_time": "The time the rule was created, in seconds since the Unix epoch.",
 }
 
