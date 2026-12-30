@@ -172,6 +172,9 @@ var attributeValueOverrides = map[string]string{
 	"descope_gateway_route.gateway_id":          `descope_gateway.cov_gateway.id`,
 	"descope_gateway_route.type":                `"resource"`,
 	"descope_gateway_route.slug":                `"cov"`,
+
+	"descope_session_classification.name":                    `"cov-session-classification"`,
+	"descope_session_classification.session_time_limit_rule": `"SESSION_TIME_LIMIT_RULE_MIN_OF_TENANTS"|"SESSION_TIME_LIMIT_RULE_PROJECT_SETTINGS"`,
 }
 
 var nestedValueOverrides = map[string]string{

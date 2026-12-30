@@ -28,6 +28,7 @@ import (
 	"github.com/descope/terraform-provider-descope/internal/models/project"
 	"github.com/descope/terraform-provider-descope/internal/models/resource"
 	"github.com/descope/terraform-provider-descope/internal/models/role"
+	"github.com/descope/terraform-provider-descope/internal/models/sessionclassification"
 	"github.com/descope/terraform-provider-descope/internal/models/settings"
 	"github.com/descope/terraform-provider-descope/internal/models/styles"
 	"github.com/descope/terraform-provider-descope/internal/models/texttemplate"
@@ -216,6 +217,7 @@ func InjectModels() {
 	inject(resource.ResourceScopeAttributes, docsResourceScope)
 	inject(resource.ResourceTranslationAttributes, docsResourceTranslation)
 	inject(role.RoleAttributes, docsRole)
+	inject(sessionclassification.SessionClassificationAttributes, docsSessionClassification)
 	inject(settings.AdminPortalAttributes, docsAdminPortal)
 	inject(settings.AdminPortalWidgetAttributes, docsAdminPortalWidget)
 	inject(settings.AuthAccessPolicyAttributes, docsAuthAccessPolicy)

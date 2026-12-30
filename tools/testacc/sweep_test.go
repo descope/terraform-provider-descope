@@ -42,6 +42,7 @@ var sweepTargets = []sweepTarget{
 	{name: "gateway", list: listWithGet("/v1/mgmt/gateway/all", "gateways"), delete: deleteByQuery("/v1/mgmt/gateway", "id")},
 	{name: "resource", list: listWithGet("/v1/mgmt/resources/load", "resources"), delete: deleteByField("/v1/mgmt/resource/delete", "id")},
 	{name: "auth_access_rule", list: listWithGet("/v1/mgmt/authaccess/rule/all", "rules"), delete: deleteByQuery("/v1/mgmt/authaccess/rule", "id")},
+	{name: "session_classification", list: listWithGet("/v1/mgmt/sessionclassification/all", "classifications"), delete: deleteByQuery("/v1/mgmt/sessionclassification", "name")},
 }
 
 // Removes leftover testacc- entities from the shared test project; leaked dynamic projects are removed by the testcleanup make target.

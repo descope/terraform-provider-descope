@@ -11,8 +11,8 @@ own files. It only reads and generates, and never changes customer data.
 **discover** builds the work list. The project snapshot is an index of what exists, not a source of values.
 Three things about it are easy to get wrong:
 
-- Not everything is in it. Inbound apps, auth access rules, resources, gateways and gateway routes have their
-  own load-all endpoints. The inbound app and the resource that every gateway owns must not be exported.
+- Not everything is in it. Inbound apps, auth access rules, session classifications, resources, gateways and
+  gateway routes have their own load-all endpoints. The inbound app and the resource that every gateway owns must not be exported.
 - It rewrites role and permission ids for portability, so reading one back by its snapshot id fails and the
   entity is silently lost. Both are name keyed, so live ids are resolved by name instead. App scoped entries
   keep their application ids.
@@ -64,7 +64,8 @@ numeric suffix. The project and every singleton are labelled after the project i
 same name collide across exports, so `-name-prefix` prefixes every label, variable and file name of an export.
 
 Server-assigned ids become references to the resource managing them rather than opaque literals. Short
-human-chosen ids are excluded, since a flow id or attribute name would match far too eagerly. Permissions
+human-chosen ids are excluded, since a flow id or attribute name would match far too eagerly. Session
+classifications are excluded at any length, since their id is their name. Permissions
 are additionally mapped by name, because roles grant them by name and terraform needs the ordering. Roles are
 mapped by name the same way in password role policies, since writing a policy that names a missing role fails.
 

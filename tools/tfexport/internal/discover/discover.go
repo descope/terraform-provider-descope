@@ -94,6 +94,20 @@ func AuthAccessRules(ctx context.Context, client *infra.Client, projectID string
 	return instances, nil
 }
 
+func SessionClassifications(ctx context.Context, client *infra.Client, projectID string) ([]Instance, error) {
+	data, err := client.Get(ctx, projectID, "/v1/mgmt/sessionclassification/all", nil)
+	if err != nil {
+		return nil, err
+	}
+	var instances []Instance
+	for _, classification := range anyObjectList(data["classifications"]) {
+		if name, _ := classification["name"].(string); name != "" {
+			instances = append(instances, Instance{Resource: "descope_session_classification", ID: name, Name: name})
+		}
+	}
+	return instances, nil
+}
+
 func Resources(ctx context.Context, client *infra.Client, projectID string) ([]Instance, []warn.Warning, error) {
 	data, err := client.Get(ctx, projectID, "/v1/mgmt/resources/load", nil)
 	if err != nil {

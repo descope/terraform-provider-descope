@@ -145,6 +145,7 @@ func (p *descopeProvider) Resources(_ context.Context) []func() resource.Resourc
 		resources.NewProjectSettingsResource,
 		resources.NewSessionSettingsResource,
 		resources.NewSessionMigrationResource,
+		resources.NewSessionClassificationResource,
 		resources.NewOTPSettingsResource,
 		resources.NewEnchantedLinkSettingsResource,
 		resources.NewEmbeddedLinkSettingsResource,
