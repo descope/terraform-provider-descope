@@ -83,7 +83,7 @@ func TestOTPSettingsTemplates(t *testing.T) {
 				subject = "Your code"
 				html_body = "Use the code in this email to sign in"
 			`) + v.Block(`
-				depends_on = [`+c.Path()+`, `+e.Path()+`]
+				depends_on = [`+c.Path()+`]
 				project_id = "`+projectID+`"
 				method = "otp"
 				name = "`+name+`-voice"
