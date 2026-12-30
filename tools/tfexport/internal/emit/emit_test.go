@@ -152,7 +152,7 @@ func TestPolicyRulesReferenceTheirPrincipalsAndResources(t *testing.T) {
 		Resources: []Resource{
 			entity("descope_inbound_app", "partner", appID),
 			entity("descope_api_resource", "orders", resourceID),
-			entity("descope_policy_rule", "partner_access", "PLR2xXGZtbH4hNmCbS2pP4JRvJkbY",
+			entity("descope_policy_rule", "partner_orders", "PLR2xXGZtbH4hNmCbS2pP4JRvJkbY",
 				prune.Attr{Name: "principal_ids", Value: ids(appID)},
 				prune.Attr{Name: "resource_targets", IsElements: true, Elements: [][]prune.Attr{{{Name: "type", Value: types.StringValue("api")}, {Name: "ids", Value: ids(resourceID)}}}},
 			),
