@@ -19,7 +19,7 @@ type Attr struct {
 	IsNested    bool       // set when Nested is the meaningful field, since it may be empty
 	IsElements  bool       // set when Elements is the meaningful field, since it may be empty
 	Placeholder bool       // a required sensitive attribute: emit var.<label>_<name>
-	Verbatim    bool       // an all-default object emitted only to keep the plan stable
+	Verbatim    bool       // emitted only to keep the plan stable or valid: an all-default object, or a required attribute with an empty value
 }
 
 func Meaningful(attrs []Attr) bool {
@@ -115,7 +115,7 @@ func Object(ctx context.Context, attributes map[string]schema.Attribute, object 
 		case schema.SetNestedAttribute:
 			attrs = append(attrs, elementsAttr(ctx, a.NestedObject.Attributes, value, name, &secrets))
 		default:
-			attrs = append(attrs, Attr{Name: name, Value: value})
+			attrs = append(attrs, Attr{Name: name, Value: value, Verbatim: attribute.IsRequired() && isZeroValue(ctx, value)})
 		}
 	}
 
