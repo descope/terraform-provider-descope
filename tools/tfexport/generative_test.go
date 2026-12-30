@@ -66,6 +66,7 @@ var generativeSkippedResources = map[string]string{
 	"descope_management_key":    "company-level key material",
 	"descope_descoper":          "company-level, not exportable",
 	"descope_engine":            "export deferred, so it would report as a discovery gap",
+	"descope_policy_rule":       "export deferred, so it would report as a discovery gap",
 	"descope_oauth_settings":    "only has feature toggles, covered by polarity scenarios",
 	"descope_session_migration": "vendor-locked attribute coupling, covered by settings scenarios",
 	"descope_fga_schema":        "DSL payload, covered by the portal-lists-fga scenario",
@@ -172,6 +173,8 @@ var attributeValueOverrides = map[string]string{
 	"descope_gateway_route.gateway_id":          `descope_gateway.cov_gateway.id`,
 	"descope_gateway_route.type":                `"resource"`,
 	"descope_gateway_route.slug":                `"cov"`,
+
+	"descope_policy_rule_settings.default_action": `"allow"|"block"`,
 }
 
 var nestedValueOverrides = map[string]string{

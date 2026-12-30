@@ -140,6 +140,9 @@ func Run(ctx context.Context, client *infra.Client, projectID, outDir string, op
 		if !prune.Meaningful(attrs) && exportable.ExportSingleton() {
 			continue // nothing but defaults, so the resource is left out entirely
 		}
+		if isUnsetPolicyRuleSettings(result) {
+			continue
+		}
 		if result.Instance.Builtin {
 			attrs = withoutBuiltinRedirectURL(attrs, redirectURL)
 			if uncustomized(attrs) {
@@ -197,6 +200,14 @@ func Run(ctx context.Context, client *infra.Client, projectID, outDir string, op
 		return 0, warnings, fmt.Errorf("failed to write output files: %w", err)
 	}
 	return len(plan.Resources), warnings, nil
+}
+
+func isUnsetPolicyRuleSettings(result read.Result) bool {
+	if result.Instance.Resource != "descope_policy_rule_settings" {
+		return false
+	}
+	value, ok := result.Object.Attributes()["default_action"].(basetypes.StringValue)
+	return ok && value.ValueString() == ""
 }
 
 func adoptionWarnings(plan *emit.Plan) []warn.Warning {

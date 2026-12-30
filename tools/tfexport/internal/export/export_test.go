@@ -7,8 +7,12 @@ import (
 	"testing"
 
 	"github.com/descope/terraform-provider-descope/internal/infra"
+	"github.com/descope/terraform-provider-descope/tools/tfexport/internal/discover"
 	"github.com/descope/terraform-provider-descope/tools/tfexport/internal/emit"
+	"github.com/descope/terraform-provider-descope/tools/tfexport/internal/read"
 	"github.com/descope/terraform-provider-descope/tools/tfexport/internal/warn"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/stretchr/testify/require"
 )
 
@@ -82,4 +86,14 @@ func TestGatewayClientsAreNeverExported(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestIsUnsetPolicyRuleSettings(t *testing.T) {
+	result := func(resource, defaultAction string) read.Result {
+		object := types.ObjectValueMust(map[string]attr.Type{"default_action": types.StringType}, map[string]attr.Value{"default_action": types.StringValue(defaultAction)})
+		return read.Result{Instance: discover.Instance{Resource: resource}, Object: object}
+	}
+	require.True(t, isUnsetPolicyRuleSettings(result("descope_policy_rule_settings", "")))
+	require.False(t, isUnsetPolicyRuleSettings(result("descope_policy_rule_settings", "block")))
+	require.False(t, isUnsetPolicyRuleSettings(result("descope_auth_access_policy", "")))
 }

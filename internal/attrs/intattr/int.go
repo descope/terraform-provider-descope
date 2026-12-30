@@ -37,6 +37,16 @@ func Optional(extras ...any) schema.Int64Attribute {
 	}
 }
 
+func OptionalRecomputed(extras ...any) schema.Int64Attribute {
+	validators, modifiers := parseExtras(extras)
+	return schema.Int64Attribute{
+		Optional:      true,
+		Computed:      true,
+		Validators:    validators,
+		PlanModifiers: modifiers,
+	}
+}
+
 func Default(value int, extras ...any) schema.Int64Attribute {
 	validators, modifiers := parseExtras(extras)
 	return schema.Int64Attribute{

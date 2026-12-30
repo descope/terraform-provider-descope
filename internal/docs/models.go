@@ -25,6 +25,7 @@ import (
 	"github.com/descope/terraform-provider-descope/internal/models/oauthprovider"
 	"github.com/descope/terraform-provider-descope/internal/models/outboundapp"
 	"github.com/descope/terraform-provider-descope/internal/models/permission"
+	"github.com/descope/terraform-provider-descope/internal/models/policyrule"
 	"github.com/descope/terraform-provider-descope/internal/models/project"
 	"github.com/descope/terraform-provider-descope/internal/models/resource"
 	"github.com/descope/terraform-provider-descope/internal/models/role"
@@ -203,6 +204,10 @@ func InjectModels() {
 	inject(oauthprovider.AppleKeyGeneratorModelAttributes, docsAppleKeyGeneratorModel)
 	inject(outboundapp.OutboundAppAttributes, docsOutboundApp)
 	inject(permission.PermissionAttributes, docsPermission)
+	inject(policyrule.PolicyRuleAttributes, docsPolicyRule)
+	inject(policyrule.PolicyRuleResourceTargetAttributes, docsPolicyRuleResourceTarget)
+	inject(policyrule.PolicyRuleGrantAttributes, docsPolicyRuleGrant)
+	inject(policyrule.PolicyRuleConditionAttributes, docsPolicyRuleCondition)
 	inject(project.ProjectAttributes, docsProject)
 	inject(resource.APIResourceAttributes, docsAPIResource)
 	inject(resource.ResourceCIMDAttributes, docsResourceCIMD)
@@ -231,6 +236,7 @@ func InjectModels() {
 	inject(settings.PasskeySettingsAttributes, docsPasskeySettings)
 	inject(settings.PasswordSettingsAttributes, docsPasswordSettings)
 	inject(settings.PasswordRolePolicyAttributes, docsPasswordRolePolicy)
+	inject(settings.PolicyRuleSettingsAttributes, docsPolicyRuleSettings)
 	inject(settings.ProjectSettingsAttributes, docsProjectSettings)
 	inject(settings.PushSettingsAttributes, docsPushSettings)
 	inject(settings.SessionSettingsAttributes, docsSettingsSessionSettings)

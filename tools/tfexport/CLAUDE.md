@@ -73,9 +73,12 @@ Import block id formats have to match what `baseResource.ImportState` expects.
 ## Deliberately not exported
 
 `descope_access_key`, `descope_management_key` and `descope_descoper` are out of scope by design, and
-`descope_engine` is deferred. They are listed in `generativeSkippedResources` with their reasons. Removing
-one from that list without adding discovery makes `TestGenerativeCoverage` fail with a discovery gap, which
-is the intended guard: a registered resource with no discovery path is silently absent from every export.
+`descope_engine` and `descope_policy_rule` are deferred. They are listed in `generativeSkippedResources` with
+their reasons. Removing one from that list without adding discovery makes `TestGenerativeCoverage` fail with a
+discovery gap, which is the intended guard: a registered resource with no discovery path is silently absent from
+every export.
+
+`descope_policy_rule_settings` is left out while the project has no default action, which an update can't write back.
 
 The company-level `descope_company_*_connector` resources are out of scope too. The generative test skips them
 with every `_connector`, the connector sweep skips their `company_*_test.go` files, and `ConnectorTypes` leaves
