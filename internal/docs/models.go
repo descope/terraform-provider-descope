@@ -188,6 +188,7 @@ func InjectModels() {
 	inject(gateway.GatewayRouteAttributes, docsGatewayRoute)
 	inject(inboundapp.ApplicationScopeAttributes, docsApplicationScope)
 	inject(inboundapp.ClientAssertionAttributes, docsClientAssertion)
+	inject(inboundapp.IDJAGTargetClientAttributes, docsIDJAGTargetClient)
 	inject(inboundapp.InboundAppAttributes, docsInboundApp)
 	inject(inboundapp.ScopeClaimMappingAttributes, docsScopeClaimMapping)
 	inject(inboundapp.SessionSettingsAttributes, docsInboundappSessionSettings)
