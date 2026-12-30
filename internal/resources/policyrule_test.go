@@ -150,6 +150,28 @@ func TestPolicyRuleSettingsUpdateIgnoresStaleLoad(t *testing.T) {
 	}
 }
 
+func TestPolicyRuleSettingsUpdateSeparatesRulesSharingPosition(t *testing.T) {
+	reorders := func(positions ...int) (moves []map[string]any) {
+		client, requests := policyServer(t, func(path string, _ map[string]any) any {
+			if path != "/v1/mgmt/policies/rule/search" {
+				return map[string]any{"settings": map[string]any{"defaultAction": "block"}}
+			}
+			return map[string]any{"policyRules": []any{map[string]any{"id": "a", "evaluationOrder": positions[0]}, map[string]any{"id": "b", "evaluationOrder": positions[1]}}}
+		})
+		ops := resourceOperations[settings.PolicyRuleSettingsModel](t, NewPolicyRuleSettingsResource())
+		_, err := ops.Update(t.Context(), client, "P1", "P1", map[string]any{"ruleIds": []string{"a", "b"}})
+		require.NoError(t, err)
+		for _, request := range *requests {
+			if request.path == "/v1/mgmt/policies/rule/reorder" {
+				moves = append(moves, request.body)
+			}
+		}
+		return moves
+	}
+	require.Equal(t, []map[string]any{{"ruleId": "a", "position": float64(1)}}, reorders(1, 1))
+	require.Empty(t, reorders(1, 2))
+}
+
 func TestLoadPolicyRuleOrderReadsEveryPage(t *testing.T) {
 	client, requests := policyServer(t, func(_ string, body map[string]any) any {
 		rules := []any{map[string]any{"id": "last"}}
@@ -158,7 +180,7 @@ func TestLoadPolicyRuleOrderReadsEveryPage(t *testing.T) {
 		}
 		return map[string]any{"policyRules": rules}
 	})
-	ruleIDs, err := loadPolicyRuleOrder(t.Context(), client, "P1")
+	ruleIDs, _, err := loadPolicyRuleOrder(t.Context(), client, "P1")
 	require.NoError(t, err)
 	require.Len(t, ruleIDs, 501)
 	require.Equal(t, "last", ruleIDs[500])

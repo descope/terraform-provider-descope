@@ -17,7 +17,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestPolicyRuleSettingsPlansUnsetDefaultAction(t *testing.T) {
+func TestPolicyRuleSettingsPlansUnconfiguredDefaultAction(t *testing.T) {
 	planned := func(stored string, planRules, stateRules []string) stringattr.Type {
 		diags := diag.Diagnostics{}
 		m := &settings.PolicyRuleSettingsModel{DefaultAction: stringattr.Value(stored), RuleIDs: strlistattr.Value(planRules)}
@@ -27,7 +27,8 @@ func TestPolicyRuleSettingsPlansUnsetDefaultAction(t *testing.T) {
 	}
 	require.True(t, planned("", []string{"a"}, nil).IsUnknown())
 	require.Equal(t, stringattr.Value(""), planned("", []string{"a"}, []string{"a"}))
-	require.Equal(t, stringattr.Value("block"), planned("block", []string{"a"}, nil))
+	require.True(t, planned("allow", []string{"b", "a"}, []string{"a", "b"}).IsUnknown())
+	require.Equal(t, stringattr.Value("block"), planned("block", []string{"a"}, []string{"a"}))
 }
 
 func TestPolicyRuleSettings(t *testing.T) {
@@ -57,9 +58,14 @@ func TestPolicyRuleSettings(t *testing.T) {
 		return s + p.Block(attributes...)
 	}
 	testacc.Run(t,
+		// the rules must be listed, even when there are none
+		resource.TestStep{
+			Config:      proj.Config() + p.Block(project),
+			ExpectError: regexp.MustCompile(`"rule_ids" is required`),
+		},
 		// settings of a project with no rules
 		resource.TestStep{
-			Config: proj.Config() + p.Block(project),
+			Config: proj.Config() + p.Block(project, `rule_ids = []`),
 			Check:  p.Check(map[string]any{"rule_ids.#": 0}),
 		},
 		// create rules and their order, leaving the default action to the server
@@ -99,10 +105,10 @@ func TestPolicyRuleSettings(t *testing.T) {
 			Config:      config("block", []string{"c", "d", "a", "c"}),
 			ExpectError: regexp.MustCompile(`(?i)duplicate\s+list\s+value`),
 		},
-		// remove every rule, which keeps the stored default action
+		// remove every rule
 		resource.TestStep{
-			Config: proj.Config() + p.Block(project),
-			Check:  p.Check(map[string]any{"default_action": "block", "rule_ids.#": 0}),
+			Config: proj.Config() + p.Block(project, `rule_ids = []`),
+			Check:  p.Check(map[string]any{"rule_ids.#": 0}),
 		},
 	)
 }

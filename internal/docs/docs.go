@@ -2814,7 +2814,8 @@ var docsPolicyRule = map[string]string{
 	"effect": "Whether a request that matches the rule is allowed (`permit`) or blocked (`forbid`).",
 	"principal_type": "Who makes the request. One of `any`, `client` or `user`. The app makes the request even when " +
 		"it acts for a user, so to limit users, use `client` or `any` with conditions on the `user.` " +
-		"keys. The `user` value is rejected unless it is enabled for the project.",
+		"keys. Those conditions never match a `client_access` request, which has no user data. The " +
+		"`user` value is rejected unless it is enabled for the project.",
 	"principal_ids": "The IDs of the apps (when `principal_type` is `client`) or users the rule applies to. Leave " +
 		"empty to apply the rule to all of them.",
 	"resource_targets": "The Resources the rule applies to, at least one. Use `[{ type = \"any\" }]` for every " +
@@ -2838,7 +2839,8 @@ var docsPolicyRuleResourceTarget = map[string]string{
 
 var docsPolicyRuleGrant = map[string]string{
 	"scopes": "The scopes the rule grants. A requested scope that is not listed is left out, or fails the " +
-		"request in token exchange and client credentials. When no grant of the rule has scopes, the " +
+		"request, depending on the kind of request: it fails token exchange, client credentials and " +
+		"getting the token of an outbound app. The app's own scopes are normally not limited. When no grant of the rule has scopes, the " +
 		"rule does not restrict them.",
 	"allowed_audiences": "The audiences the rule grants.",
 	"all_scopes":        "Whether to grant every scope the request asks for, whatever `scopes` lists.",
@@ -2849,7 +2851,9 @@ var docsPolicyRuleCondition = map[string]string{
 		"(permission names), `user.tenantIds`, `user.selectedTenantId`, `user.idpGroups` (values are " +
 		"`tenantId:groupId`), `client.tags`, `client.name`, `client.clientId`, `client.status`, " +
 		"`client.registrationType`, `client.clientType`, `client.isPoppy`, `request.ip`, or an " +
-		"attribute under `user.customAttributes.`, `client.customAttributes.` or `jwtClaims.`.",
+		"attribute under `user.customAttributes.`, `client.customAttributes.` or `jwtClaims.`. A " +
+		"condition whose key has no value in the request never matches: `user.` keys are missing from " +
+		"`client_access` requests, and `jwtClaims.` keys exist only in `exchange_token` requests.",
 	"operator": "How the key is compared with the value. One of `equal`, `notEqual`, `contains`, " +
 		"`notContains`, `in` or `notIn`. The `user.roles`, `user.permissions`, `user.tenantIds`, " +
 		"`user.idpGroups` and `client.tags` keys are lists, so do not use `equal` or `notEqual` with " +
@@ -3282,9 +3286,11 @@ var docsPolicyRuleSettings = map[string]string{
 		"registered in the project. A project starts with no default action, and creating its first " +
 		"rule sets one unless it was already set: usually `block` when the oldest rule is a `permit`, " +
 		"or `allow` when it is a `forbid`. Once set it can be changed but never unset, so removing " +
-		"this attribute keeps the stored value.",
+		"this attribute keeps the stored value. Terraform creates the rules before it updates these " +
+		"settings, so in a new project the action set by the first rule applies until then.",
 	"rule_ids": "The evaluation order of the project's rules, as a list of `descope_policy_rule` ids. The " +
-		"list must include every rule in the project exactly once. Reference the `id` attribute of " +
+		"list must include every rule in the project exactly once, or be empty when the project has " +
+		"no rules. Reference the `id` attribute of " +
 		"each rule resource (e.g., `descope_policy_rule.example.id`) so that Terraform orders the " +
 		"operations correctly, and avoid `create_before_destroy` on rule resources, which makes " +
 		"Terraform update the order before a removed rule is deleted.",

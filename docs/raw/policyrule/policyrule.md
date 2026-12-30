@@ -81,7 +81,8 @@ principal_type
 
 Who makes the request. One of `any`, `client` or `user`. The app makes the request even when
 it acts for a user, so to limit users, use `client` or `any` with conditions on the `user.`
-keys. The `user` value is rejected unless it is enabled for the project.
+keys. Those conditions never match a `client_access` request, which has no user data. The
+`user` value is rejected unless it is enabled for the project.
 
 
 
@@ -193,7 +194,8 @@ scopes
 - Type: `set` of `string`
 
 The scopes the rule grants. A requested scope that is not listed is left out, or fails the
-request in token exchange and client credentials. When no grant of the rule has scopes, the
+request, depending on the kind of request: it fails token exchange, client credentials and
+getting the token of an outbound app. The app's own scopes are normally not limited. When no grant of the rule has scopes, the
 rule does not restrict them.
 
 
@@ -232,7 +234,9 @@ What the condition checks. One of `user.roles` (role IDs, not names), `user.perm
 (permission names), `user.tenantIds`, `user.selectedTenantId`, `user.idpGroups` (values are
 `tenantId:groupId`), `client.tags`, `client.name`, `client.clientId`, `client.status`,
 `client.registrationType`, `client.clientType`, `client.isPoppy`, `request.ip`, or an
-attribute under `user.customAttributes.`, `client.customAttributes.` or `jwtClaims.`.
+attribute under `user.customAttributes.`, `client.customAttributes.` or `jwtClaims.`. A
+condition whose key has no value in the request never matches: `user.` keys are missing from
+`client_access` requests, and `jwtClaims.` keys exist only in `exchange_token` requests.
 
 
 

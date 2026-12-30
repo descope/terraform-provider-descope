@@ -19,7 +19,7 @@ var PolicyRuleSettingsAttributes = map[string]schema.Attribute{
 	"id":             stringattr.Identifier(),
 	"project_id":     stringattr.Required(stringplanmodifier.RequiresReplace()),
 	"default_action": stringattr.Optional(stringattr.NonEmptyValidator),
-	"rule_ids":       strlistattr.Default(listvalidator.UniqueValues()),
+	"rule_ids":       strlistattr.Required(listvalidator.UniqueValues()),
 }
 
 type PolicyRuleSettingsModel struct {
@@ -42,7 +42,7 @@ func (m *PolicyRuleSettingsModel) SetValues(h *helpers.Handler, data map[string]
 }
 
 func (m *PolicyRuleSettingsModel) ModifyPlan(_ *helpers.Handler, config *PolicyRuleSettingsModel, state *PolicyRuleSettingsModel) {
-	if config.DefaultAction.IsNull() && state.DefaultAction.ValueString() == "" && !m.RuleIDs.Equal(state.RuleIDs) {
+	if config.DefaultAction.IsNull() && !m.RuleIDs.Equal(state.RuleIDs) {
 		m.DefaultAction = types.StringUnknown()
 	}
 }

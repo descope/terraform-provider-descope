@@ -20,7 +20,7 @@ import (
 )
 
 var Schema = schema.Schema{
-	MarkdownDescription: "Manages a single policy rule of the project, which permits or forbids requests for access to its Resources. Rules are evaluated in the order set by the `descope_policy_rule_settings` resource, and the first rule that matches a request decides it.",
+	MarkdownDescription: "Manages a single policy rule of the project, which permits or forbids requests for access to its Resources. Rules are evaluated in the order set by the `descope_policy_rule_settings` resource, and the first rule that matches a request decides it. When the project has no default action yet, creating a rule also sets one, even if the rule is disabled: usually `block` when the project's oldest rule is a `permit`, or `allow` when it is a `forbid`. Set `default_action` in `descope_policy_rule_settings` to choose it.",
 	Attributes:          PolicyRuleAttributes,
 }
 

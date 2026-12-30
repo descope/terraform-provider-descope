@@ -66,7 +66,7 @@ func NewPolicyRuleSettingsResource() resource.Resource {
 		if err != nil {
 			return nil, err
 		}
-		order, err := loadPolicyRuleOrder(ctx, c, projectID)
+		order, _, err := loadPolicyRuleOrder(ctx, c, projectID)
 		if err != nil {
 			return nil, err
 		}
@@ -89,13 +89,16 @@ func NewPolicyRuleSettingsResource() resource.Resource {
 		Read: read,
 		Update: func(ctx context.Context, c *infra.Client, projectID, id string, data map[string]any) (map[string]any, error) {
 			planned, _ := data["ruleIds"].([]string)
-			current, err := loadPolicyRuleOrder(ctx, c, projectID)
+			current, sharedPosition, err := loadPolicyRuleOrder(ctx, c, projectID)
 			if err != nil {
 				return nil, err
 			}
 			moves, err := planPolicyRuleMoves(current, planned)
 			if err != nil {
 				return nil, err
+			}
+			if len(moves) == 0 && sharedPosition {
+				moves = append(moves, policyRuleMove{ruleID: planned[0], position: 1})
 			}
 			defaultAction, _ := data["defaultAction"].(string)
 			var updated map[string]any
@@ -119,13 +122,14 @@ func NewPolicyRuleSettingsResource() resource.Resource {
 	})
 }
 
-func loadPolicyRuleOrder(ctx context.Context, c *infra.Client, projectID string) ([]string, error) {
+func loadPolicyRuleOrder(ctx context.Context, c *infra.Client, projectID string) (ruleIDs []string, sharedPosition bool, err error) {
 	const batchSize = 500
-	ruleIDs := []string{}
+	ruleIDs = []string{}
+	positions := map[float64]bool{}
 	for page := 0; ; page++ {
 		body, err := c.PostData(ctx, projectID, "/v1/mgmt/policies/rule/search", map[string]any{"page": page, "batchSize": batchSize})
 		if err != nil {
-			return nil, err
+			return nil, false, err
 		}
 		rules, _ := body["policyRules"].([]any)
 		for _, rule := range rules {
@@ -133,9 +137,13 @@ func loadPolicyRuleOrder(ctx context.Context, c *infra.Client, projectID string)
 			if id, _ := entity["id"].(string); id != "" {
 				ruleIDs = append(ruleIDs, id)
 			}
+			if position, ok := entity["evaluationOrder"].(float64); ok {
+				sharedPosition = sharedPosition || positions[position]
+				positions[position] = true
+			}
 		}
 		if len(rules) < batchSize {
-			return ruleIDs, nil
+			return ruleIDs, sharedPosition, nil
 		}
 	}
 }
