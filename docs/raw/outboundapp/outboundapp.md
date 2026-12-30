@@ -156,6 +156,28 @@ Additional query parameters to append to the token request, for providers that r
 
 
 
+token_endpoint_auth_method
+--------------------------
+
+- Type: `string`
+
+How Descope authenticates to the provider's token endpoint. Use `client_secret` to send the
+`client_secret` value, or `private_key_jwt` to sign an RFC 7523 client assertion with the project's
+signing key, which is published in the project's JWKS. Leaving this empty is the same as
+`client_secret`.
+
+
+
+token_endpoint_auth_signing_alg
+-------------------------------
+
+- Type: `string`
+
+The algorithm used to sign the client assertion, either `RS256` or `RS512`. This is ignored unless
+`token_endpoint_auth_method` is `private_key_jwt`. Leaving this empty is the same as `RS256`.
+
+
+
 revocation_url
 --------------
 
@@ -201,6 +223,16 @@ pkce
 
 Whether to use PKCE when exchanging the authorization code, which is required by some providers and
 recommended by all of them.
+
+
+
+use_nonce
+---------
+
+- Type: `bool`
+
+Whether to send a nonce on the authorization request and require the token response to carry an ID
+token with the same nonce.
 
 
 

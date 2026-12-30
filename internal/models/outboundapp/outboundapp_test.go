@@ -21,6 +21,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/stretchr/testify/require"
 )
 
 func TestOutboundApp(t *testing.T) {
@@ -54,6 +55,10 @@ func TestOutboundApp(t *testing.T) {
 				"pkce":                       false,
 				"access_type":                "",
 				"prompt.#":                   "0",
+
+				"token_endpoint_auth_method":      "",
+				"token_endpoint_auth_signing_alg": "",
+				"use_nonce":                       false,
 			}),
 		},
 		// populate every field, including both url param lists and the secret
@@ -223,6 +228,96 @@ func TestOutboundAppChosenID(t *testing.T) {
 			ImportStateVerifyIgnore: []string{"client_secret"},
 		},
 	)
+}
+
+func TestOutboundAppTokenEndpointAuth(t *testing.T) {
+	projectID := testacc.ProjectID(t)
+	a := testacc.OutboundApp(t)
+	config := `
+				project_id = "` + projectID + `"
+				client_id = "client-abc"
+				authorization_url = "https://accounts.example.com/authorize"
+				token_url = "https://oauth2.example.com/token"
+				default_scopes = ["openid"]
+	`
+	testacc.RunWithDestroyCheck(t, "descope_outbound_app",
+		// create an app that signs a client assertion and verifies a nonce
+		resource.TestStep{
+			Config: a.Config(config + `
+				token_endpoint_auth_method = "private_key_jwt"
+				token_endpoint_auth_signing_alg = "RS512"
+				use_nonce = true
+			`),
+			Check: a.Check(map[string]any{
+				"token_endpoint_auth_method":      "private_key_jwt",
+				"token_endpoint_auth_signing_alg": "RS512",
+				"use_nonce":                       true,
+			}),
+		},
+		// importing proves that the values were stored
+		resource.TestStep{
+			ResourceName:      a.Path(),
+			ImportState:       true,
+			ImportStateVerify: true,
+			ImportStateIdFunc: testacc.GenerateImportStateID(a.Path(), "project_id", "id"),
+		},
+		// change every value in place
+		resource.TestStep{
+			Config: a.Config(config + `
+				token_endpoint_auth_method = "client_secret"
+				token_endpoint_auth_signing_alg = "RS256"
+				use_nonce = false
+			`),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(a.Path(), plancheck.ResourceActionUpdate)},
+			},
+			Check: a.Check(map[string]any{
+				"token_endpoint_auth_method":      "client_secret",
+				"token_endpoint_auth_signing_alg": "RS256",
+				"use_nonce":                       false,
+			}),
+		},
+		// set them on an update
+		resource.TestStep{
+			Config: a.Config(config + `
+				token_endpoint_auth_method = "private_key_jwt"
+				token_endpoint_auth_signing_alg = "RS512"
+				use_nonce = true
+			`),
+			Check: a.Check(map[string]any{
+				"token_endpoint_auth_method":      "private_key_jwt",
+				"token_endpoint_auth_signing_alg": "RS512",
+				"use_nonce":                       true,
+			}),
+		},
+		// removing them resets them
+		resource.TestStep{
+			Config: a.Config(config),
+			Check: a.Check(map[string]any{
+				"token_endpoint_auth_method":      "",
+				"token_endpoint_auth_signing_alg": "",
+				"use_nonce":                       false,
+			}),
+		},
+	)
+}
+
+func TestOutboundAppTokenEndpointAuthValues(t *testing.T) {
+	var diags diag.Diagnostics
+	h := helpers.NewHandler(context.Background(), &diags)
+	want := map[string]any{"tokenEndpointAuthMethod": "private_key_jwt", "tokenEndpointAuthSigningAlg": "RS512", "useNonce": true}
+
+	m := &outboundapp.OutboundAppModel{}
+	m.SetValues(h, want)
+	data := m.Values(h)
+
+	require.False(t, diags.HasError(), "unexpected errors: %v", diags)
+	require.Equal(t, "private_key_jwt", m.TokenEndpointAuthMethod.ValueString())
+	require.Equal(t, "RS512", m.TokenEndpointAuthSigningAlg.ValueString())
+	require.True(t, m.UseNonce.ValueBool())
+	for key, value := range want {
+		require.Equal(t, value, data[key], key)
+	}
 }
 
 func TestOutboundAppAPIKeyType(t *testing.T) {

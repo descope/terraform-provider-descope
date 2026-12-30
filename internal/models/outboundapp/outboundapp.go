@@ -38,18 +38,21 @@ var OutboundAppAttributes = map[string]schema.Attribute{
 	"use_dcr":       boolattr.Default(false),
 	"dcr_url":       stringattr.Default("", stringattr.URLValidator),
 
-	"discovery_url":            stringattr.Default("", stringattr.StandardLenValidator),
-	"authorization_url":        stringattr.Default("", stringattr.StandardLenValidator),
-	"authorization_url_params": strmapattr.Default(stringvalidator.LengthAtMost(4096), mapvalidator.NoNullValues()),
-	"token_url":                stringattr.Default("", stringattr.StandardLenValidator),
-	"token_url_params":         strmapattr.Default(stringvalidator.LengthAtMost(4096), mapvalidator.NoNullValues()),
-	"revocation_url":           stringattr.Default("", stringattr.StandardLenValidator),
+	"discovery_url":                   stringattr.Default("", stringattr.StandardLenValidator),
+	"authorization_url":               stringattr.Default("", stringattr.StandardLenValidator),
+	"authorization_url_params":        strmapattr.Default(stringvalidator.LengthAtMost(4096), mapvalidator.NoNullValues()),
+	"token_url":                       stringattr.Default("", stringattr.StandardLenValidator),
+	"token_url_params":                strmapattr.Default(stringvalidator.LengthAtMost(4096), mapvalidator.NoNullValues()),
+	"token_endpoint_auth_method":      stringattr.Default(""),
+	"token_endpoint_auth_signing_alg": stringattr.Default(""),
+	"revocation_url":                  stringattr.Default("", stringattr.StandardLenValidator),
 
 	"default_scopes":       strsetattr.Default(stringattr.StandardLenValidator),
 	"default_redirect_url": stringattr.Default("", stringattr.URLValidator),
 	"callback_domain":      stringattr.Default("", stringattr.StandardLenValidator),
 
 	"pkce":        boolattr.Default(false),
+	"use_nonce":   boolattr.Default(false),
 	"access_type": stringattr.Default("", stringvalidator.OneOf("", "offline", "online")),
 	"prompt":      strsetattr.Default(setvalidator.ValueStringsAre(stringvalidator.OneOf("none", "login", "consent", "select_account"))),
 }
@@ -68,18 +71,21 @@ type OutboundAppModel struct {
 	UseDCR       boolattr.Type   `tfsdk:"use_dcr"`
 	DCRURL       stringattr.Type `tfsdk:"dcr_url"`
 
-	DiscoveryURL           stringattr.Type `tfsdk:"discovery_url"`
-	AuthorizationURL       stringattr.Type `tfsdk:"authorization_url"`
-	AuthorizationURLParams strmapattr.Type `tfsdk:"authorization_url_params"`
-	TokenURL               stringattr.Type `tfsdk:"token_url"`
-	TokenURLParams         strmapattr.Type `tfsdk:"token_url_params"`
-	RevocationURL          stringattr.Type `tfsdk:"revocation_url"`
+	DiscoveryURL                stringattr.Type `tfsdk:"discovery_url"`
+	AuthorizationURL            stringattr.Type `tfsdk:"authorization_url"`
+	AuthorizationURLParams      strmapattr.Type `tfsdk:"authorization_url_params"`
+	TokenURL                    stringattr.Type `tfsdk:"token_url"`
+	TokenURLParams              strmapattr.Type `tfsdk:"token_url_params"`
+	TokenEndpointAuthMethod     stringattr.Type `tfsdk:"token_endpoint_auth_method"`
+	TokenEndpointAuthSigningAlg stringattr.Type `tfsdk:"token_endpoint_auth_signing_alg"`
+	RevocationURL               stringattr.Type `tfsdk:"revocation_url"`
 
 	DefaultScopes      strsetattr.Type `tfsdk:"default_scopes"`
 	DefaultRedirectURL stringattr.Type `tfsdk:"default_redirect_url"`
 	CallbackDomain     stringattr.Type `tfsdk:"callback_domain"`
 
 	Pkce       boolattr.Type   `tfsdk:"pkce"`
+	UseNonce   boolattr.Type   `tfsdk:"use_nonce"`
 	AccessType stringattr.Type `tfsdk:"access_type"`
 	Prompt     strsetattr.Type `tfsdk:"prompt"`
 }
@@ -100,11 +106,14 @@ func (m *OutboundAppModel) Values(h *helpers.Handler) map[string]any {
 	strmapattr.GetKeyValueList(m.AuthorizationURLParams, data, "authorizationUrlParams", h)
 	stringattr.Get(m.TokenURL, data, "tokenUrl")
 	strmapattr.GetKeyValueList(m.TokenURLParams, data, "tokenUrlParams", h)
+	stringattr.Get(m.TokenEndpointAuthMethod, data, "tokenEndpointAuthMethod")
+	stringattr.Get(m.TokenEndpointAuthSigningAlg, data, "tokenEndpointAuthSigningAlg")
 	stringattr.Get(m.RevocationURL, data, "revocationUrl")
 	strsetattr.Get(m.DefaultScopes, data, "defaultScopes", h)
 	stringattr.Get(m.DefaultRedirectURL, data, "defaultRedirectUrl")
 	stringattr.Get(m.CallbackDomain, data, "callbackDomain")
 	boolattr.Get(m.Pkce, data, "pkce")
+	boolattr.Get(m.UseNonce, data, "useNonce")
 	stringattr.Get(m.AccessType, data, "accessType")
 	strsetattr.Get(m.Prompt, data, "prompt", h)
 	return data
@@ -124,11 +133,14 @@ func (m *OutboundAppModel) SetValues(h *helpers.Handler, data map[string]any) {
 	strmapattr.SetKeyValueList(&m.AuthorizationURLParams, data, "authorizationUrlParams", h)
 	stringattr.Set(&m.TokenURL, data, "tokenUrl")
 	strmapattr.SetKeyValueList(&m.TokenURLParams, data, "tokenUrlParams", h)
+	stringattr.Set(&m.TokenEndpointAuthMethod, data, "tokenEndpointAuthMethod")
+	stringattr.Set(&m.TokenEndpointAuthSigningAlg, data, "tokenEndpointAuthSigningAlg")
 	stringattr.Set(&m.RevocationURL, data, "revocationUrl")
 	strsetattr.Set(&m.DefaultScopes, data, "defaultScopes", h)
 	stringattr.Set(&m.DefaultRedirectURL, data, "defaultRedirectUrl")
 	stringattr.Set(&m.CallbackDomain, data, "callbackDomain")
 	boolattr.Set(&m.Pkce, data, "pkce")
+	boolattr.Set(&m.UseNonce, data, "useNonce")
 	stringattr.Set(&m.AccessType, data, "accessType")
 	strsetattr.Set(&m.Prompt, data, "prompt", h)
 }
