@@ -10,7 +10,7 @@ import (
 )
 
 var Schema = schema.Schema{
-	MarkdownDescription: "Manages a session classification in a Descope project, a named set of session rules applied to the users assigned to it.",
+	MarkdownDescription: "Manages a session classification in a Descope project, a named set of session rules applied to the users assigned to it. Destroying it leaves those users without a classification, so they go back to the project's session limits and lose any access it gave them to all tenants.",
 	Attributes:          SessionClassificationAttributes,
 }
 

@@ -3,12 +3,12 @@
 page_title: "descope_session_classification Resource - descope"
 subcategory: ""
 description: |-
-  Manages a session classification in a Descope project, a named set of session rules applied to the users assigned to it.
+  Manages a session classification in a Descope project, a named set of session rules applied to the users assigned to it. Destroying it leaves those users without a classification, so they go back to the project's session limits and lose any access it gave them to all tenants.
 ---
 
 # descope_session_classification (Resource)
 
-Manages a session classification in a Descope project, a named set of session rules applied to the users assigned to it.
+Manages a session classification in a Descope project, a named set of session rules applied to the users assigned to it. Destroying it leaves those users without a classification, so they go back to the project's session limits and lose any access it gave them to all tenants.
 
 
 
