@@ -84,8 +84,19 @@ The ID of the `descope_outbound_app` that provides the user's token for the cata
 app uses OAuth it must have at least one scope in `default_scopes`. This is required when `type` is
 `catalog`, and cannot be set for other types. Changing this value deletes the route and creates a
 new one. The route saves the `default_scopes` of the app when it is created. If you change them
-later, the route keeps using the old scopes until it is recreated. The example above shows how to
-have Terraform do this for you with `replace_triggered_by`.
+later, the route keeps using the old scopes until it is recreated, or saved in the Descope console.
+The example above shows how to have Terraform recreate it for you with `replace_triggered_by`.
+
+
+
+outbound_app_scopes
+-------------------
+
+- Type: `set` of `string`
+
+The outbound app scopes saved on the route. They are copied from the `default_scopes` of the outbound app when the
+route is created, and again when it is saved in the Descope console. This is a read-only value, and it is empty when
+the route has no outbound app or the app has no scopes.
 
 
 

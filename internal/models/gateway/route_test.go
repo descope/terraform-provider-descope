@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/descope/terraform-provider-descope/internal/attrs/stringattr"
+	"github.com/descope/terraform-provider-descope/internal/attrs/strsetattr"
 	"github.com/descope/terraform-provider-descope/internal/helpers"
 	"github.com/descope/terraform-provider-descope/internal/models/gateway"
 	"github.com/descope/terraform-provider-descope/tools/testacc"
@@ -82,6 +83,30 @@ func TestGatewayRouteAttributeValidation(t *testing.T) {
 	}
 }
 
+func TestGatewayRouteOutboundAppScopes(t *testing.T) {
+	testCases := []struct {
+		name     string
+		data     map[string]any
+		expected []string
+	}{
+		{"scopes", map[string]any{"outboundAppScopes": []any{"repo", "read:org"}}, []string{"repo", "read:org"}},
+		{"empty", map[string]any{"outboundAppScopes": []any{}}, []string{}},
+		{"null", map[string]any{"outboundAppScopes": nil}, []string{}},
+		{"missing", map[string]any{}, []string{}},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			diags := diag.Diagnostics{}
+			h := helpers.NewHandler(context.Background(), &diags)
+			model := gateway.GatewayRouteModel{}
+			model.SetValues(h, tc.data)
+			require.False(t, diags.HasError(), "unexpected error: %v", diags)
+			require.True(t, strsetattr.Value(tc.expected).Equal(model.OutboundAppScopes), "unexpected scopes: %v", model.OutboundAppScopes)
+			require.NotContains(t, model.Values(h), "outboundAppScopes")
+		})
+	}
+}
+
 func gatewayConfig(projectID string, g *testacc.Resource) string {
 	return g.Config(`
 		project_id = "` + projectID + `"
@@ -119,6 +144,7 @@ func TestGatewayRouteCustom(t *testing.T) {
 				"resource_id":         "",
 				"catalog_id":          "",
 				"outbound_app_id":     "",
+				"outbound_app_scopes": []string{},
 				"open_api_schema_url": "",
 			}),
 		},
@@ -232,28 +258,41 @@ func TestGatewayRouteCatalog(t *testing.T) {
 	g := testacc.Gateway(t)
 	app := testacc.OutboundApp(t)
 	r := testacc.GatewayRoute(t)
-	config := gatewayConfig(projectID, g) + app.Config(`
+	renamed := *r
+	renamed.Name += "-renamed"
+	base := gatewayConfig(projectID, g) + app.Config(`
 		project_id = "`+projectID+`"
 		client_id = "client"
 		client_secret = "not-a-real-secret"
 		authorization_url = "https://github.com/login/oauth/authorize"
 		token_url = "https://github.com/login/oauth/access_token"
-		default_scopes = ["repo"]
-	`) + r.Config(`
-		project_id = "`+projectID+`"
-		gateway_id = `+g.Path()+`.id
-		type = "catalog"
-		slug = "github"
-		catalog_id = "github"
-		outbound_app_id = `+app.Path()+`.id
+		default_scopes = ["repo", "read:org"]
 	`)
+	routeConfig := func(r *testacc.Resource) string {
+		return base + r.Config(`
+			project_id = "`+projectID+`"
+			gateway_id = `+g.Path()+`.id
+			type = "catalog"
+			slug = "github"
+			catalog_id = "github"
+			outbound_app_id = `+app.Path()+`.id
+		`)
+	}
 	testacc.RunWithDestroyCheck(t, "descope_gateway_route",
 		resource.TestStep{
-			Config: config,
+			Config: routeConfig(r),
 			Check: resource.ComposeAggregateTestCheckFunc(
 				resource.TestCheckResourceAttrPair(r.Path(), "outbound_app_id", app.Path(), "id"),
-				r.Check(map[string]any{"catalog_id": "github", "server_url": "", "resource_id": ""}),
+				r.Check(map[string]any{"catalog_id": "github", "outbound_app_scopes": []string{"repo", "read:org"}, "server_url": "", "resource_id": ""}),
 			),
+		},
+		// renaming keeps the scopes
+		resource.TestStep{
+			Config: routeConfig(&renamed),
+			ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+				plancheck.ExpectResourceAction(r.Path(), plancheck.ResourceActionUpdate),
+			}},
+			Check: r.Check(map[string]any{"name": renamed.Name, "outbound_app_scopes": []string{"repo", "read:org"}}),
 		},
 		resource.TestStep{
 			ResourceName:      r.Path(),
@@ -318,7 +357,7 @@ func TestGatewayRouteReplaceTriggers(t *testing.T) {
 			Config: config("/v1", `["repo"]`),
 			Check: resource.ComposeAggregateTestCheckFunc(
 				mcpRoute.Check(map[string]any{"id": stored("serverUrl", host+"/v1")}),
-				appRoute.Check(map[string]any{"id": stored("outboundAppScopes", []any{"repo"})}),
+				appRoute.Check(map[string]any{"id": stored("outboundAppScopes", []any{"repo"}), "outbound_app_scopes": []string{"repo"}}),
 			),
 		},
 		// the routes copy these values when they are created, so they are recreated to pick up the new ones
@@ -330,7 +369,7 @@ func TestGatewayRouteReplaceTriggers(t *testing.T) {
 			}},
 			Check: resource.ComposeAggregateTestCheckFunc(
 				mcpRoute.Check(map[string]any{"id": stored("serverUrl", host+"/v2")}),
-				appRoute.Check(map[string]any{"id": stored("outboundAppScopes", []any{"read:org"})}),
+				appRoute.Check(map[string]any{"id": stored("outboundAppScopes", []any{"read:org"}), "outbound_app_scopes": []string{"read:org"}}),
 			),
 		},
 	)

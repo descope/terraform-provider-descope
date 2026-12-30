@@ -4,6 +4,7 @@ import (
 	"regexp"
 
 	"github.com/descope/terraform-provider-descope/internal/attrs/stringattr"
+	"github.com/descope/terraform-provider-descope/internal/attrs/strsetattr"
 	"github.com/descope/terraform-provider-descope/internal/helpers"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -32,23 +33,25 @@ var GatewayRouteAttributes = map[string]schema.Attribute{
 	"resource_id":         stringattr.Default("", stringplanmodifier.RequiresReplace()),
 	"catalog_id":          stringattr.Default("", stringplanmodifier.RequiresReplace()),
 	"outbound_app_id":     stringattr.Default("", stringplanmodifier.RequiresReplace()),
+	"outbound_app_scopes": strsetattr.Generated(),
 	"server_url":          stringattr.Default("", stringattr.URLValidator, stringplanmodifier.RequiresReplace()),
 	"name":                stringattr.Required(stringattr.StandardLenValidator),
 	"open_api_schema_url": stringattr.Default("", stringattr.URLValidator),
 }
 
 type GatewayRouteModel struct {
-	ID               stringattr.Type `tfsdk:"id"`
-	ProjectID        stringattr.Type `tfsdk:"project_id"`
-	GatewayID        stringattr.Type `tfsdk:"gateway_id"`
-	Type             stringattr.Type `tfsdk:"type"`
-	Slug             stringattr.Type `tfsdk:"slug"`
-	ResourceID       stringattr.Type `tfsdk:"resource_id"`
-	CatalogID        stringattr.Type `tfsdk:"catalog_id"`
-	OutboundAppID    stringattr.Type `tfsdk:"outbound_app_id"`
-	ServerURL        stringattr.Type `tfsdk:"server_url"`
-	Name             stringattr.Type `tfsdk:"name"`
-	OpenAPISchemaURL stringattr.Type `tfsdk:"open_api_schema_url"`
+	ID                stringattr.Type `tfsdk:"id"`
+	ProjectID         stringattr.Type `tfsdk:"project_id"`
+	GatewayID         stringattr.Type `tfsdk:"gateway_id"`
+	Type              stringattr.Type `tfsdk:"type"`
+	Slug              stringattr.Type `tfsdk:"slug"`
+	ResourceID        stringattr.Type `tfsdk:"resource_id"`
+	CatalogID         stringattr.Type `tfsdk:"catalog_id"`
+	OutboundAppID     stringattr.Type `tfsdk:"outbound_app_id"`
+	OutboundAppScopes strsetattr.Type `tfsdk:"outbound_app_scopes"`
+	ServerURL         stringattr.Type `tfsdk:"server_url"`
+	Name              stringattr.Type `tfsdk:"name"`
+	OpenAPISchemaURL  stringattr.Type `tfsdk:"open_api_schema_url"`
 }
 
 func (m *GatewayRouteModel) Values(h *helpers.Handler) map[string]any {
@@ -72,6 +75,7 @@ func (m *GatewayRouteModel) SetValues(h *helpers.Handler, data map[string]any) {
 	stringattr.Set(&m.ResourceID, data, "resourceId")
 	stringattr.Set(&m.CatalogID, data, "catalogId")
 	stringattr.Set(&m.OutboundAppID, data, "outboundAppId")
+	strsetattr.Set(&m.OutboundAppScopes, data, "outboundAppScopes", h)
 	// The backend also returns the URL it resolved for the other types, which is not configuration.
 	if m.Type.ValueString() == routeTypeCustom {
 		stringattr.Set(&m.ServerURL, data, "serverUrl")
