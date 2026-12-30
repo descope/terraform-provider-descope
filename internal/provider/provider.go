@@ -165,6 +165,7 @@ func (p *descopeProvider) Resources(_ context.Context) []func() resource.Resourc
 		resources.NewAppRoleResource,
 		resources.NewAppPermissionResource,
 		resources.NewFGASchemaResource,
+		resources.NewScopeClaimMappingResource,
 		resources.NewListResource,
 		resources.NewAuthAccessRuleResource,
 		resources.NewAuthAccessPolicyResource,

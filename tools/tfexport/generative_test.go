@@ -195,6 +195,8 @@ var nestedValueOverrides = map[string]string{
 	"descope_mcp_resource.cimd":                 `{ domain_policies = [{ domain_pattern = "*.example.com", enabled = true }] }|{ domain_policies = [{ domain_pattern = "blocked.example.com", enabled = false }, { domain_pattern = "*.example.com", enabled = true }] }`,
 	"descope_mcp_resource.session_settings":     `{}|{ session_token_expiration = "7 minutes", enable_inactivity = true, inactivity_time = "15 minutes" }`,
 
+	"descope_scope_claim_mapping.mappings": `[{ scope = "cov", claims = { "cov_email" = "{{user.email}}" }, description = "cov scope", claim_targets = [{ claim = "cov_email", tokens = ["idToken"] }], add_to_new_applications = true }]|[{ scope = "cov", claims = { "cov_static" = "cov" } }]`,
+
 	"descope_password_settings.role_policies": `[{ roles = [descope_role.cov_role.name], min_length = 16 }]|[{ roles = [descope_role.cov_role.name], uppercase = true, enforce_strength = "strong" }]`,
 }
 

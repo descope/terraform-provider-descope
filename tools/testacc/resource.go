@@ -240,6 +240,10 @@ func FGASchema(t *testing.T) *Resource {
 	return newResource(t, "fga_schema")
 }
 
+func ScopeClaimMapping(t *testing.T) *Resource {
+	return newResource(t, "scope_claim_mapping")
+}
+
 func Widget(t *testing.T) *Resource {
 	return newResource(t, "widget")
 }
