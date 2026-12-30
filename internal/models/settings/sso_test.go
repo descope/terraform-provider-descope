@@ -184,6 +184,7 @@ func TestSSOSettingsTemplates(t *testing.T) {
 				project_id = "`+projectID+`"
 				post_url = "https://mail.example.com/send"
 			`) + e.Block(`
+				depends_on = [`+c.Path()+`]
 				project_id = "`+projectID+`"
 				method = "sso"
 				name = "`+name+`"

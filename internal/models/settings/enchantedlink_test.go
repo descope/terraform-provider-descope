@@ -77,6 +77,7 @@ func TestEnchantedLinkSettingsTemplates(t *testing.T) {
 				project_id = "`+projectID+`"
 				post_url = "https://mail.example.com/send"
 			`) + e.Block(`
+				depends_on = [`+c.Path()+`]
 				project_id = "`+projectID+`"
 				method = "enchantedlink"
 				name = "`+name+`"
@@ -111,6 +112,7 @@ func TestEnchantedLinkSettingsTextTemplates(t *testing.T) {
 				project_id = "`+projectID+`"
 				post_url = "https://sms.example.com/send"
 			`) + x.Block(`
+				depends_on = [`+c.Path()+`]
 				project_id = "`+projectID+`"
 				method = "enchantedlink"
 				name = "`+name+`"
@@ -132,6 +134,7 @@ func TestEnchantedLinkSettingsTextTemplates(t *testing.T) {
 				project_id = "`+projectID+`"
 				post_url = "https://sms.example.com/send"
 			`) + x.Block(`
+				depends_on = [`+c.Path()+`]
 				project_id = "`+projectID+`"
 				method = "enchantedlink"
 				name = "`+name+`"
