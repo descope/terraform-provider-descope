@@ -42,6 +42,7 @@ var PasswordSettingsAttributes = map[string]schema.Attribute{
 	"reuse_amount":               intattr.Default(10, int64validator.Between(1, 50)),
 	"lock":                       boolattr.Default(false),
 	"lock_attempts":              intattr.Default(5, int64validator.Between(2, 10)),
+	"lock_method":                stringattr.Default("disable"),
 	"temporary_lock":             boolattr.Default(false),
 	"temporary_lock_attempts":    intattr.Default(3, int64validator.Between(1, 10)),
 	"temporary_lock_duration":    durationattr.Default("5 minutes", durationattr.MinimumValue("1 minute"), durationattr.MaximumValue("24 hours"), durationattr.WholeMinutes()),
@@ -71,6 +72,7 @@ type PasswordSettingsModel struct {
 	ReuseAmount             intattr.Type                           `tfsdk:"reuse_amount"`
 	Lock                    boolattr.Type                          `tfsdk:"lock"`
 	LockAttempts            intattr.Type                           `tfsdk:"lock_attempts"`
+	LockMethod              stringattr.Type                        `tfsdk:"lock_method"`
 	TemporaryLock           boolattr.Type                          `tfsdk:"temporary_lock"`
 	TemporaryLockAttempts   intattr.Type                           `tfsdk:"temporary_lock_attempts"`
 	TemporaryLockDuration   durationattr.Type                      `tfsdk:"temporary_lock_duration"`
@@ -99,6 +101,7 @@ func (m *PasswordSettingsModel) Values(h *helpers.Handler) map[string]any {
 	intattr.Get(m.ReuseAmount, data, "reuseAmount")
 	boolattr.Get(m.Lock, data, "lock")
 	intattr.Get(m.LockAttempts, data, "lockAttempts")
+	stringattr.Get(m.LockMethod, data, "lockMethod")
 	boolattr.Get(m.TemporaryLock, data, "tempLock")
 	intattr.Get(m.TemporaryLockAttempts, data, "tempLockAttempts")
 	durationattr.GetMinutes(m.TemporaryLockDuration, data, "tempLockDuration")
@@ -133,6 +136,7 @@ func (m *PasswordSettingsModel) SetValues(h *helpers.Handler, data map[string]an
 	intattr.Set(&m.ReuseAmount, data, "reuseAmount")
 	boolattr.Set(&m.Lock, data, "lock")
 	intattr.Set(&m.LockAttempts, data, "lockAttempts")
+	stringattr.SetDefault(&m.LockMethod, data, "lockMethod", "disable")
 	boolattr.Set(&m.TemporaryLock, data, "tempLock")
 	intattr.Set(&m.TemporaryLockAttempts, data, "tempLockAttempts")
 	durationattr.SetMinutesDefault(&m.TemporaryLockDuration, data, "tempLockDuration", "5 minutes")

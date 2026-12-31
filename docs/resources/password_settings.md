@@ -33,6 +33,7 @@ Manages the project-level password authentication settings. This is a singleton 
 - `external_email_template_id` (String) The ID of an email template hosted by the email connector's provider, to send instead of a Descope template. An empty value (the default) sends the Descope template selected by `email_template_id`.
 - `lock` (Boolean) Whether the user account should be locked after a specified number of failed login attempts.
 - `lock_attempts` (Number) The number of failed login attempts allowed before an account is locked.
+- `lock_method` (String) What happens to a user who exceeds `lock_attempts` when `lock` is enabled - `disable` to disable the user, or `revokePassword` to revoke only their password, which keeps their other authentication methods working.
 - `lowercase` (Boolean) Whether passwords must contain at least one lowercase letter.
 - `mask_errors` (Boolean) Prevents information about user accounts from being revealed in error messages, e.g., whether a user already exists.
 - `min_length` (Number) The minimum length of the password that users are required to use. The maximum length is always `64`.

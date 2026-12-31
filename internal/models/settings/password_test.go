@@ -49,6 +49,7 @@ func TestPasswordSettings(t *testing.T) {
 				"reuse_amount":            10,
 				"lock":                    false,
 				"lock_attempts":           5,
+				"lock_method":             "disable",
 				"temporary_lock":          false,
 				"temporary_lock_attempts": 3,
 				"temporary_lock_duration": "5 minutes",
@@ -70,6 +71,7 @@ func TestPasswordSettings(t *testing.T) {
 				expiration_weeks = 4
 				lock = true
 				lock_attempts = 7
+				lock_method = "revokePassword"
 				temporary_lock = true
 				temporary_lock_duration = "10 minutes"
 				enforce_strength = "strong"
@@ -85,11 +87,18 @@ func TestPasswordSettings(t *testing.T) {
 				"expiration_weeks":        4,
 				"lock":                    true,
 				"lock_attempts":           7,
+				"lock_method":             "revokePassword",
 				"temporary_lock":          true,
 				"temporary_lock_duration": "10 minutes",
 				"enforce_strength":        "strong",
 				"mask_errors":             false,
 			}),
+		},
+		resource.TestStep{
+			ResourceName:      m.Path(),
+			ImportState:       true,
+			ImportStateVerify: true,
+			ImportStateIdFunc: testacc.GenerateImportStateID(m.Path(), "project_id"),
 		},
 		// removing optional fields reverts them to their defaults
 		resource.TestStep{
@@ -101,6 +110,7 @@ func TestPasswordSettings(t *testing.T) {
 				"non_alphanumeric":           true,
 				"expiration":                 false,
 				"lock":                       false,
+				"lock_method":                "disable",
 				"enforce_strength":           "none",
 				"mask_errors":                true,
 				"email_connector_id":         "",
@@ -306,6 +316,45 @@ func TestPasswordSettingsRolePolicies(t *testing.T) {
 			}),
 		},
 	)
+}
+
+func TestPasswordSettingsLockMethodValues(t *testing.T) {
+	var diags diag.Diagnostics
+	h := helpers.NewHandler(context.Background(), &diags)
+
+	m := &settings.PasswordSettingsModel{LockMethod: stringattr.Value("revokePassword")}
+	assert.Equal(t, "revokePassword", m.Values(h)["lockMethod"])
+
+	assert.NotContains(t, (&settings.PasswordSettingsModel{}).Values(h), "lockMethod")
+	require.False(t, diags.HasError(), "unexpected diagnostics: %v", diags)
+}
+
+func TestPasswordSettingsLockMethodSetValues(t *testing.T) {
+	cases := []struct {
+		name     string
+		current  stringattr.Type
+		data     map[string]any
+		expected string
+	}{
+		{name: "returned value", current: stringattr.Value("disable"), data: map[string]any{"lockMethod": "revokePassword"}, expected: "revokePassword"},
+		{name: "unknown value", data: map[string]any{"lockMethod": "somethingNew"}, expected: "somethingNew"},
+		{name: "empty is the default", current: stringattr.Value("revokePassword"), data: map[string]any{"lockMethod": ""}, expected: "disable"},
+		{name: "absent on import is the default", data: map[string]any{}, expected: "disable"},
+		{name: "null on import is the default", data: map[string]any{"lockMethod": nil}, expected: "disable"},
+		{name: "absent keeps the current value", current: stringattr.Value("revokePassword"), data: map[string]any{}, expected: "revokePassword"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			var diags diag.Diagnostics
+			h := helpers.NewHandler(context.Background(), &diags)
+
+			m := &settings.PasswordSettingsModel{LockMethod: c.current}
+			m.SetValues(h, c.data)
+
+			require.False(t, diags.HasError(), "unexpected diagnostics: %v", diags)
+			assert.Equal(t, c.expected, m.LockMethod.ValueString())
+		})
+	}
 }
 
 func TestPasswordSettingsRolePoliciesValues(t *testing.T) {

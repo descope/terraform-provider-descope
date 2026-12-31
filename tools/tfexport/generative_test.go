@@ -131,6 +131,7 @@ var attributeValueOverrides = map[string]string{
 	"access_type":                       `""|"offline"`,
 	"prompt":                            `["none"]|["consent"]`,
 	"empty_claim_policy":                `"none"|"delete"`,
+	"lock_method":                       `"disable"|"revokePassword"`,
 	"auth_schema":                       `"default"|"tenantOnly"`,
 	"status":                            `"active"`,
 	"environment":                       `""`,

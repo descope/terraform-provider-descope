@@ -162,6 +162,18 @@ The number of failed login attempts allowed before an account is locked.
 
 
 
+lock_method
+-----------
+
+- Type: `string`
+- Default: `"disable"`
+
+What happens to a user who exceeds `lock_attempts` when `lock` is enabled - `disable` to disable the
+user, or `revokePassword` to revoke only their password, which keeps their other authentication
+methods working.
+
+
+
 temporary_lock
 --------------
 
