@@ -35,6 +35,11 @@ func ReadProject(ctx context.Context, client *infra.Client, projectID, only stri
 		warnings = append(warnings, warn.Lost("Failed to list auth access rules: %s", err.Error()))
 	}
 	instances = append(instances, authAccessRules...)
+	policyRules, err := discover.PolicyRules(ctx, client, projectID)
+	if err != nil {
+		warnings = append(warnings, warn.Lost("Failed to list policy rules: %s", err.Error()))
+	}
+	instances = append(instances, policyRules...)
 	resources, resourceWarnings, err := discover.Resources(ctx, client, projectID)
 	if err != nil {
 		warnings = append(warnings, warn.Lost("Failed to list resources: %s", err.Error()))

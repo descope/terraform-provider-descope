@@ -36,12 +36,14 @@ var sweepTargets = []sweepTarget{
 	{name: "sso_app", list: listWithGet("/v1/mgmt/sso/idp/apps/load", "apps"), delete: deleteByField("/v1/mgmt/sso/idp/app/delete", "id")},
 	{name: "role", list: listWithGet("/v1/mgmt/role/all", "roles"), delete: deleteByField("/v1/mgmt/role/delete", "name")},
 	{name: "permission", list: listWithGet("/v1/mgmt/permission/all", "permissions"), delete: deleteByField("/v1/mgmt/permission/delete", "name")},
-	{name: "jwt_template", list: listWithPost("/v1/mgmt/jwt/templates/list", "templates"), delete: deleteByField("/v1/mgmt/jwt/templates/delete", "id")},
-	{name: "access_key", list: listWithPost("/v1/mgmt/accesskey/search", "keys"), delete: deleteInfraEntity("access_key")},
+	{name: "jwt_template", list: listWithPost("/v1/mgmt/jwt/templates/list", "templates", map[string]any{}), delete: deleteByField("/v1/mgmt/jwt/templates/delete", "id")},
+	{name: "access_key", list: listWithPost("/v1/mgmt/accesskey/search", "keys", map[string]any{}), delete: deleteInfraEntity("access_key")},
 	{name: "outbound_app", list: listWithGet("/v1/mgmt/outbound/apps", "apps"), delete: deleteByField("/v1/mgmt/outbound/app/delete", "id")},
 	{name: "gateway", list: listWithGet("/v1/mgmt/gateway/all", "gateways"), delete: deleteByQuery("/v1/mgmt/gateway", "id")},
 	{name: "resource", list: listWithGet("/v1/mgmt/resources/load", "resources"), delete: deleteByField("/v1/mgmt/resource/delete", "id")},
 	{name: "auth_access_rule", list: listWithGet("/v1/mgmt/authaccess/rule/all", "rules"), delete: deleteByQuery("/v1/mgmt/authaccess/rule", "id")},
+	// without a batch size the search returns only the first 25 rules, which can leave out the leaked ones
+	{name: "policy_rule", list: listWithPost("/v1/mgmt/policies/rule/search", "policyRules", map[string]any{"text": aliasPrefix, "batchSize": 500}), delete: deleteByField("/v1/mgmt/policies/rule/delete", "id")},
 }
 
 // Removes leftover testacc- entities from the shared test project; leaked dynamic projects are removed by the testcleanup make target.
@@ -103,9 +105,9 @@ func listWithGet(path, key string) func(ctx context.Context, c *infra.Client, pr
 	}
 }
 
-func listWithPost(path, key string) func(ctx context.Context, c *infra.Client, projectID string) ([]map[string]any, error) {
+func listWithPost(path, key string, request map[string]any) func(ctx context.Context, c *infra.Client, projectID string) ([]map[string]any, error) {
 	return func(ctx context.Context, c *infra.Client, projectID string) ([]map[string]any, error) {
-		body, err := c.PostData(ctx, projectID, path, map[string]any{})
+		body, err := c.PostData(ctx, projectID, path, request)
 		if err != nil {
 			return nil, err
 		}

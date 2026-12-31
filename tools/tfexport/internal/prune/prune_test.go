@@ -135,6 +135,20 @@ func TestPrune(t *testing.T) {
 		}
 	})
 
+	t.Run("EmptyRequiredListIsNotMeaningfulByItself", func(t *testing.T) {
+		policy := loaded["descope_policy_rule_settings"].ExportSchema()
+		for defaultAction, meaningful := range map[string]bool{"": false, "block": true} {
+			obj := object(ctx, t, policy, map[string]any{"id": "P123", "project_id": "P123", "default_action": defaultAction, "rule_ids": []any{}})
+			attrs, _ := prune.Object(ctx, policy.Attributes, obj, true)
+			if find(attrs, "rule_ids") == nil {
+				t.Error("expected the required rule_ids to survive")
+			}
+			if prune.Meaningful(attrs) != meaningful {
+				t.Errorf("expected meaningful to be %v with default_action %q, got %v", meaningful, defaultAction, names(attrs))
+			}
+		}
+	})
+
 	t.Run("AllDefaultsPruneToNothing", func(t *testing.T) {
 		obj := object(ctx, t, magiclink, map[string]any{
 			"id":                 "P123",

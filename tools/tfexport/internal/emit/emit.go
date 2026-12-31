@@ -215,7 +215,7 @@ func resourceBody(ctx context.Context, body *hclwrite.Body, resource Resource, r
 				continue
 			}
 		}
-		if resource.Type == "descope_auth_access_policy" && attr.Name == "rule_ids" {
+		if (resource.Type == "descope_auth_access_policy" || resource.Type == "descope_policy_rule_settings") && attr.Name == "rule_ids" {
 			if tokens, ok := permissionListTokens(ctx, attr, refs); ok {
 				body.SetAttributeRaw(attr.Name, tokens)
 				continue
@@ -293,6 +293,11 @@ func attrTokens(ctx context.Context, attr prune.Attr, resource Resource, refs ma
 			elements = append(elements, tokens)
 		}
 		return hclwrite.TokensForTuple(elements), nil
+	}
+	if resource.Type == "descope_policy_rule" && (attr.Name == "principal_ids" || attr.Name == "ids") {
+		if tokens, ok := permissionListTokens(ctx, attr, refs); ok {
+			return tokens, nil
+		}
 	}
 	if s, ok := stringValue(ctx, attr.Value); ok && s != resource.EntityID { // no self-references
 		if traversal, ok := refs[s]; ok {
@@ -391,7 +396,7 @@ func areaFile(resourceType string) string {
 		return "apps.tf"
 	case "descope_role", "descope_permission":
 		return "authorization.tf"
-	case "descope_admin_portal", "descope_fga_schema", "descope_session_migration", "descope_auth_access_rule", "descope_auth_access_policy":
+	case "descope_admin_portal", "descope_fga_schema", "descope_session_migration", "descope_auth_access_rule", "descope_auth_access_policy", "descope_policy_rule":
 		return "auth.tf"
 	}
 	if strings.HasSuffix(resourceType, "_settings") {

@@ -172,6 +172,14 @@ var attributeValueOverrides = map[string]string{
 	"descope_gateway_route.gateway_id":          `descope_gateway.cov_gateway.id`,
 	"descope_gateway_route.type":                `"resource"`,
 	"descope_gateway_route.slug":                `"cov"`,
+
+	"descope_policy_rule.expire_time":             `0|2000000000`,
+	"descope_policy_rule.rule_family":             `"resource_access"`,
+	"descope_policy_rule.action_kinds":            `["user_access"]|["client_access", "exchange_token"]`,
+	"descope_policy_rule.effect":                  `"permit"`,
+	"descope_policy_rule.principal_type":          `"client"`,
+	"descope_policy_rule.principal_ids":           `[descope_inbound_app.cov_inbound_app.id]`,
+	"descope_policy_rule_settings.default_action": `"allow"|"block"`,
 }
 
 var nestedValueOverrides = map[string]string{
@@ -182,6 +190,10 @@ var nestedValueOverrides = map[string]string{
 	"attributes_scopes":                         `[{ name = "profile", description = "cov scope" }]`,
 	"attribute_mapping":                         `[{ name = "cov-attr", value = "user.email" }]|[{ name = "cov-attr", value = "user.name" }]`,
 	"descope_auth_access_rule.conditions":       `[{ key = "request.ip", operator = "inCidr", values = ["10.0.0.0/8"] }]|[{ key = "user.email", operator = "in", values = ["a@example.com", "b@example.com"] }]`,
+
+	"descope_policy_rule.resource_targets": `[{ type = "any" }]|[{ type = "api", ids = [descope_api_resource.cov_api_resource.id] }]`,
+	"descope_policy_rule.grants":           `[{ all_scopes = true }]|[{ scopes = ["cov:read"], allowed_audiences = ["https://api.example.com/cov"] }]`,
+	"descope_policy_rule.conditions":       `[{ key = "client.name", operator = "equal", value = jsonencode("cov") }]|[{ key = "client.name", operator = "in", value = jsonencode(["cov", "cov2"]) }]`,
 
 	"translation": `{ connector_id = "cov-connector", source_language = "en", target_languages = ["fr"] }|{ connector_id = "cov-connector", source_language = "en", target_languages = ["fr", "de"] }`,
 	"rar_schemas": `[{ type = "cov", schema = jsonencode({ type = "object" }) }]|[{ type = "cov", schema = jsonencode({ type = "object", required = ["amount"] }) }]`,
@@ -348,6 +360,8 @@ func (g *configGenerator) pairings(resourceType string, generation int) ([]strin
 	case "descope_list":
 		// exactly one kind may be set, so the generator always writes the texts one
 		emit(fmt.Sprintf(`  texts = ["cov-%d-a", "cov-%d-b"]`, generation, generation), "texts")
+	case "descope_policy_rule_settings":
+		emit("  rule_ids = [descope_policy_rule.cov_policy_rule.id]", "rule_ids")
 	case "descope_password_settings":
 		emit(fmt.Sprintf("  expiration_weeks = %d", 13+generation), "expiration_weeks")
 		emit(fmt.Sprintf("  lock_attempts = %d", 5+generation), "lock_attempts")

@@ -94,6 +94,28 @@ func AuthAccessRules(ctx context.Context, client *infra.Client, projectID string
 	return instances, nil
 }
 
+func PolicyRules(ctx context.Context, client *infra.Client, projectID string) ([]Instance, error) {
+	const batchSize = 500
+	var instances []Instance
+	for page := 0; ; page++ {
+		data, err := client.PostData(ctx, projectID, "/v1/mgmt/policies/rule/search", map[string]any{"page": page, "batchSize": batchSize})
+		if err != nil {
+			return nil, err
+		}
+		rules := anyObjectList(data["policyRules"])
+		for _, rule := range rules {
+			id, _ := rule["id"].(string)
+			name, _ := rule["name"].(string)
+			if id != "" {
+				instances = append(instances, Instance{Resource: "descope_policy_rule", ID: id, Name: name})
+			}
+		}
+		if len(rules) < batchSize {
+			return instances, nil
+		}
+	}
+}
+
 func Resources(ctx context.Context, client *infra.Client, projectID string) ([]Instance, []warn.Warning, error) {
 	data, err := client.Get(ctx, projectID, "/v1/mgmt/resources/load", nil)
 	if err != nil {

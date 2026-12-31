@@ -85,6 +85,10 @@ func isServerZeroValue(ctx context.Context, attribute schema.Attribute, value at
 	if attribute.IsRequired() || !attribute.IsComputed() {
 		return false
 	}
+	return isZeroValue(ctx, value)
+}
+
+func isZeroValue(ctx context.Context, value attr.Value) bool {
 	raw, err := value.ToTerraformValue(ctx)
 	if err != nil {
 		return false
