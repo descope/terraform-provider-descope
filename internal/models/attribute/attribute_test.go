@@ -27,6 +27,7 @@ func TestUserAttribute(t *testing.T) {
 				"project_id":                            projectID,
 				"name":                                  "Tier",
 				"type":                                  "string",
+				"tenant_level":                          false,
 				"widget_authorization.view_permissions": []string{"Tenant Admin"},
 			}),
 		},
@@ -92,6 +93,73 @@ func TestUserAttributeSelectOptions(t *testing.T) {
 			Check: a.Check(map[string]any{
 				"select_options": []string{"gold", "silver", "bronze"},
 			}),
+		},
+	)
+}
+
+func TestUserAttributeTenantLevel(t *testing.T) {
+	projectID := testacc.ProjectID(t)
+	a := testacc.UserAttribute(t)
+	testacc.Run(t,
+		resource.TestStep{
+			Config: a.Block(`
+				project_id = "` + projectID + `"
+				id = "tfaccuserregion"
+				name = "Region"
+				type = "string"
+				tenant_level = true
+			`),
+			Check: a.Check(map[string]any{
+				"id":           "tfaccuserregion",
+				"tenant_level": true,
+			}),
+		},
+		// updating the display name of a tenant level attribute is an in-place update
+		resource.TestStep{
+			Config: a.Block(`
+				project_id = "` + projectID + `"
+				id = "tfaccuserregion"
+				name = "Region Updated"
+				type = "string"
+				tenant_level = true
+			`),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(a.Path(), plancheck.ResourceActionUpdate)},
+			},
+			Check: a.Check(map[string]any{"name": "Region Updated", "tenant_level": true}),
+		},
+		resource.TestStep{
+			ResourceName:      a.Path(),
+			ImportState:       true,
+			ImportStateVerify: true,
+			ImportStateIdFunc: testacc.GenerateImportStateID(a.Path(), "project_id", "id"),
+		},
+		// removing tenant_level resets it, which forces a replacement (the backend rejects an in-place change)
+		resource.TestStep{
+			Config: a.Block(`
+				project_id = "` + projectID + `"
+				id = "tfaccuserregion"
+				name = "Region Updated"
+				type = "string"
+			`),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(a.Path(), plancheck.ResourceActionDestroyBeforeCreate)},
+			},
+			Check: a.Check(map[string]any{"tenant_level": false}),
+		},
+		// enabling tenant_level on an existing attribute also forces a replacement
+		resource.TestStep{
+			Config: a.Block(`
+				project_id = "` + projectID + `"
+				id = "tfaccuserregion"
+				name = "Region Updated"
+				type = "string"
+				tenant_level = true
+			`),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(a.Path(), plancheck.ResourceActionDestroyBeforeCreate)},
+			},
+			Check: a.Check(map[string]any{"tenant_level": true}),
 		},
 	)
 }
