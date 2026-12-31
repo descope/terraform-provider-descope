@@ -33,7 +33,8 @@ removed_values
 - Type: `set` of `settings.WellKnownRemovedValues`
 
 Values to remove from list fields in the discovery document, such as a grant type from
-`grant_types_supported`. A list is never emptied, removing every value keeps the full list.
+`grant_types_supported`. A list is never emptied, removing every value keeps the full list. Each
+`field` can appear once.
 
 
 

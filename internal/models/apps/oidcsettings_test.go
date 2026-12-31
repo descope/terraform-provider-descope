@@ -2,15 +2,19 @@ package apps_test
 
 import (
 	"context"
+	"strconv"
 	"testing"
 
 	"github.com/descope/terraform-provider-descope/internal/attrs/intattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/jsonattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/listattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/objattr"
+	"github.com/descope/terraform-provider-descope/internal/attrs/setattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/stringattr"
+	"github.com/descope/terraform-provider-descope/internal/attrs/strsetattr"
 	"github.com/descope/terraform-provider-descope/internal/helpers"
 	"github.com/descope/terraform-provider-descope/internal/models/apps"
+	"github.com/descope/terraform-provider-descope/internal/models/settings"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -116,6 +120,7 @@ func TestOIDCAppMTLSClientAuthMethods(t *testing.T) {
 	m.SetValues(h, map[string]any{"oidcSettings": map[string]any{"mtlsClientAuthMethods": map[string]any{"selfSignedTlsClientAuth": map[string]any{"credentials": []any{read}}}}})
 	methods, diags := m.MTLSClientAuthMethods.ToObject(context.Background())
 	require.False(t, diags.HasError())
+	require.Len(t, methods.SelfSignedTLSClientAuth.Elements(), 1)
 	for c := range listattr.Iterator(methods.SelfSignedTLSClientAuth, h) {
 		require.Equal(t, "print", c.Thumbprint.ValueString())
 	}
@@ -129,24 +134,60 @@ func TestOIDCAppMTLSClientAuthMethods(t *testing.T) {
 	require.True(t, m.MTLSClientAuthMethods.IsSet())
 }
 
-func TestOIDCAppIssuerPlan(t *testing.T) {
-	testCases := []struct {
-		name    string
-		plan    types.String
-		state   types.String
-		unknown bool
-	}{
-		{"same client type keeps it", types.StringValue("public"), types.StringValue("public"), false},
-		{"changed client type", types.StringValue("confidential"), types.StringValue(""), true},
-		{"unknown client type", types.StringUnknown(), types.StringValue("public"), true},
+func TestOIDCAppDuplicateJWTBearerIssuers(t *testing.T) {
+	issuers := func(names ...types.String) *apps.OIDCAppModel {
+		models := []*apps.OIDCAppJWTBearerIssuerModel{}
+		for _, name := range names {
+			models = append(models, &apps.OIDCAppJWTBearerIssuerModel{Issuer: name})
+		}
+		m := newOIDCAppModel(t)
+		m.JWTBearerSettings = objattr.Value(&apps.OIDCAppJWTBearerSettingsModel{Issuers: listattr.Value(models)})
+		return m
 	}
-	for _, tc := range testCases {
-		t.Run(tc.name, func(t *testing.T) {
-			issuer, id := types.StringValue("https://api.example.com"), types.StringValue("id")
-			plan := &apps.OIDCAppModel{ClientType: tc.plan, ClientID: id, Issuer: issuer, DiscoveryURL: issuer}
-			plan.ModifyPlan(nil, &apps.OIDCAppModel{}, &apps.OIDCAppModel{ClientType: tc.state, ClientID: id, ClientSecret: id})
-			require.Equal(t, tc.unknown, plan.Issuer.IsUnknown())
-			require.Equal(t, tc.unknown, plan.DiscoveryURL.IsUnknown())
-		})
+	a, b := types.StringValue("https://a.example.com"), types.StringValue("https://b.example.com")
+	requireDuplicateError(t, issuers(a, b, a), `"https://a.example.com"`)
+	requireNoDuplicateError(t, issuers(a, b))
+
+	h := newHandler()
+	issuers(types.StringUnknown(), types.StringUnknown()).Validate(h)
+	require.Empty(t, *h.Diagnostics)
+}
+
+func TestOIDCAppDuplicateRemovedValues(t *testing.T) {
+	removed := func(fields ...types.String) *apps.OIDCAppModel {
+		models := []*settings.WellKnownRemovedValuesModel{}
+		for i, field := range fields {
+			models = append(models, &settings.WellKnownRemovedValuesModel{Field: field, FieldValues: strsetattr.Value([]string{strconv.Itoa(i)})})
+		}
+		customization := *apps.OIDCAppWellKnownCustomizationDefault
+		customization.RemovedValues = setattr.Value(models)
+		m := newOIDCAppModel(t)
+		m.WellKnownCustomization = objattr.Value(&customization)
+		return m
 	}
+	grants, claims := types.StringValue("grant_types_supported"), types.StringValue("claims_supported")
+	requireDuplicateError(t, removed(grants, claims, grants), `"grant_types_supported"`)
+	requireNoDuplicateError(t, removed(grants, claims))
+
+	h := newHandler()
+	removed(types.StringUnknown(), types.StringUnknown()).Validate(h)
+	require.Empty(t, *h.Diagnostics)
+}
+
+func requireDuplicateError(t *testing.T, m *apps.OIDCAppModel, detail string) {
+	t.Helper()
+	for _, check := range []func(h *helpers.Handler){m.Validate, func(h *helpers.Handler) { m.Values(h) }} {
+		h := newHandler()
+		check(h)
+		require.Len(t, h.Diagnostics.Errors(), 1)
+		require.Contains(t, h.Diagnostics.Errors()[0].Detail(), detail)
+	}
+}
+
+func requireNoDuplicateError(t *testing.T, m *apps.OIDCAppModel) {
+	t.Helper()
+	h := newHandler()
+	m.Validate(h)
+	m.Values(h)
+	require.Empty(t, *h.Diagnostics)
 }

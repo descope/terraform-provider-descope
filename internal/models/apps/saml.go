@@ -2,6 +2,7 @@ package apps
 
 import (
 	"context"
+	"reflect"
 	"strings"
 
 	"github.com/descope/terraform-provider-descope/internal/attrs/boolattr"
@@ -15,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 var SAMLAppSchema = schema.Schema{
@@ -32,7 +34,7 @@ var SAMLAppAttributes = map[string]schema.Attribute{
 	"dark_logo":           stringattr.Default(""),
 	"disabled":            boolattr.Default(false),
 	"assigned_role_ids":   strsetattr.Default(),
-	"custom_attributes":   jsonattr.Default("{}"),
+	"custom_attributes":   stringattr.Default("{}", stringattr.NonEmptyValidator, stringattr.JSONValidator(), jsonattr.UseStateWhenEquivalent()),
 	"created_time":        intattr.Generated(),
 
 	"login_page_url":              stringattr.Optional(),
@@ -163,6 +165,12 @@ func (m *SAMLAppModel) SetValues(h *helpers.Handler, data map[string]any) {
 		stringattr.Set(&m.SingleLogoutPropagation, settings, "singleLogoutPropagation")
 		stringattr.Set(&m.SingleLogoutScope, settings, "singleLogoutScope")
 		boolattr.Set(&m.NotifyOnForceLogout, settings, "notifyOnForceLogout")
+	}
+}
+
+func (m *SAMLAppModel) ModifyPlan(_ *helpers.Handler, _, state *SAMLAppModel) {
+	if !reflect.DeepEqual(m, state) {
+		m.IDPMetadataURL, m.IDPEntityID, m.IDPSSOURL = types.StringUnknown(), types.StringUnknown(), types.StringUnknown()
 	}
 }
 

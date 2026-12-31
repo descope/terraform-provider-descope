@@ -351,7 +351,8 @@ func TestOIDCAppSettings(t *testing.T) {
 			`deletion_protection = false`,
 			`client_type = "confidential"`,
 			`custom_attributes = jsonencode({ `+attribute+` = "two" })`,
-			`no_scope_behavior = "grantAllScopes"`,
+			`no_scope_behavior = "grantDefaultScopes"`,
+			`default_scopes = ["profile"]`,
 			`jwt_bearer_settings = {
 				issuers = [
 					{ issuer = "https://second.example.com", jwks_uri = "https://example.com/jwks2" },
@@ -370,8 +371,8 @@ func TestOIDCAppSettings(t *testing.T) {
 			"dark_logo":                                     "",
 			"custom_attributes":                             `{"` + attribute + `":"two"}`,
 			"force_dpop":                                    false,
-			"no_scope_behavior":                             "grantAllScopes",
-			"default_scopes":                                []string{},
+			"no_scope_behavior":                             "grantDefaultScopes",
+			"default_scopes":                                []string{"profile"},
 			"jwt_bearer_settings.issuers.#":                 2,
 			"jwt_bearer_settings.issuers.0.issuer":          "https://second.example.com",
 			"jwt_bearer_settings.issuers.1.jwks_uri":        "https://example.com/jwks",

@@ -338,7 +338,8 @@ no_scope_behavior
 
 What is granted when a client requests no scopes. One of `"legacyNoScopePolicy"` (default, grants
 no scopes), `"grantDefaultScopes"` (grants the scopes in `default_scopes`) or `"grantAllScopes"`
-(grants every scope the application advertises).
+(grants every scope the application advertises, and fails the apply when the application has no
+scopes).
 
 
 

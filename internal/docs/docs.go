@@ -161,7 +161,8 @@ var docsOIDCApp = map[string]string{
 		"`client_type`, and is rejected for applications in the legacy mode.",
 	"no_scope_behavior": "What is granted when a client requests no scopes. One of `\"legacyNoScopePolicy\"` (default, grants " +
 		"no scopes), `\"grantDefaultScopes\"` (grants the scopes in `default_scopes`) or `\"grantAllScopes\"` " +
-		"(grants every scope the application advertises).",
+		"(grants every scope the application advertises, and fails the apply when the application has no " +
+		"scopes).",
 	"default_scopes": "The scopes granted to a client that requests none, when `no_scope_behavior` is " +
 		"`\"grantDefaultScopes\"`. Must include at least one scope other than `openid`, and `offline_access` " +
 		"is not allowed.",
@@ -252,7 +253,8 @@ var docsOIDCAppWellKnownCustomization = map[string]string{
 		"`end_session_endpoint`, `introspection_endpoint`, `device_authorization_endpoint`, " +
 		"`revocation_endpoint`, `userinfo_endpoint` and `backchannel_logout_supported`.",
 	"removed_values": "Values to remove from list fields in the discovery document, such as a grant type from " +
-		"`grant_types_supported`. A list is never emptied, removing every value keeps the full list.",
+		"`grant_types_supported`. A list is never emptied, removing every value keeps the full list. Each " +
+		"`field` can appear once.",
 	"scopes_supported": "Scopes to add to or exclude from `scopes_supported`.",
 	"claims_supported": "Claims to add to or exclude from `claims_supported`.",
 }

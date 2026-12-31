@@ -2,6 +2,7 @@ package apps
 
 import (
 	"context"
+	"reflect"
 
 	"github.com/descope/terraform-provider-descope/internal/attrs/boolattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/intattr"
@@ -33,7 +34,7 @@ var OIDCAppAttributes = map[string]schema.Attribute{
 	"dark_logo":           stringattr.Default(""),
 	"disabled":            boolattr.Default(false),
 	"assigned_role_ids":   strsetattr.Default(),
-	"custom_attributes":   jsonattr.Default("{}"),
+	"custom_attributes":   stringattr.Default("{}", stringattr.NonEmptyValidator, stringattr.JSONValidator(), jsonattr.UseStateWhenEquivalent()),
 	"created_time":        intattr.Generated(),
 
 	"login_page_url":                      stringattr.Optional(),
@@ -190,7 +191,7 @@ func (m *OIDCAppModel) ModifyPlan(h *helpers.Handler, config, state *OIDCAppMode
 	if config.ID.IsNull() {
 		m.validateDefaultApp(h, state.ID)
 	}
-	if m.ClientType.IsUnknown() || m.ClientType.ValueString() != state.ClientType.ValueString() {
+	if !reflect.DeepEqual(m, state) {
 		m.Issuer, m.DiscoveryURL = types.StringUnknown(), types.StringUnknown()
 	}
 	// the backend materializes a client_secret and a client_id when an app without them is switched to a modern client type
@@ -213,6 +214,12 @@ const (
 
 func (m *OIDCAppModel) Validate(h *helpers.Handler) {
 	m.validateDefaultApp(h, m.ID)
+	if m.JWTBearerSettings.IsSet() {
+		helpers.Require(m.JWTBearerSettings.ToObject(h.Ctx)).Validate(h)
+	}
+	if m.WellKnownCustomization.IsSet() {
+		helpers.Require(m.WellKnownCustomization.ToObject(h.Ctx)).Validate(h)
+	}
 }
 
 func (m *OIDCAppModel) validateDefaultApp(h *helpers.Handler, id stringattr.Type) {

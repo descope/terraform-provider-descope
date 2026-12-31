@@ -33,6 +33,7 @@ type OIDCAppJWTBearerSettingsModel struct {
 }
 
 func (m *OIDCAppJWTBearerSettingsModel) Values(h *helpers.Handler) map[string]any {
+	m.Validate(h)
 	issuers := map[string]any{}
 	for issuer := range listattr.Iterator(m.Issuers, h) {
 		issuers[issuer.Issuer.ValueString()] = issuer.Values(h)
@@ -68,6 +69,20 @@ func (m *OIDCAppJWTBearerSettingsModel) SetValues(h *helpers.Handler, data map[s
 	stringattr.SetDefault(&m.AudienceToUse, data, "jwtBearerGrantTypeAudienceToUse", "request")
 	stringattr.SetDefault(&m.ScopeToUse, data, "jwtBearerGrantTypeScopeToUse", "request")
 	setStringOrEmpty(&m.CustomClaimsToUse, data, "jwtBearerGrantTypeCustomClaimsToUse")
+}
+
+func (m *OIDCAppJWTBearerSettingsModel) Validate(h *helpers.Handler) {
+	seen := map[string]bool{}
+	for issuer := range listattr.Iterator(m.Issuers, h) {
+		if helpers.HasUnknownValues(issuer.Issuer) {
+			continue
+		}
+		name := issuer.Issuer.ValueString()
+		if seen[name] {
+			h.Invalid("The issuers attribute in jwt_bearer_settings has more than one entry for the issuer %q", name)
+		}
+		seen[name] = true
+	}
 }
 
 // Issuer

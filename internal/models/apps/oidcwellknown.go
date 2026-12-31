@@ -38,6 +38,7 @@ type OIDCAppWellKnownCustomizationModel struct {
 }
 
 func (m *OIDCAppWellKnownCustomizationModel) Values(h *helpers.Handler) map[string]any {
+	m.Validate(h)
 	data := map[string]any{}
 	boolattr.Get(m.Enabled, data, "enabled")
 	strsetattr.Get(m.HiddenFields, data, "hiddenFields", h)
@@ -66,6 +67,20 @@ func (m *OIDCAppWellKnownCustomizationModel) SetValues(h *helpers.Handler, data 
 	setattr.Set(&m.RemovedValues, map[string]any{"removedValues": removed}, "removedValues", h)
 	setOIDCAppObject(h, data, "scopesSupported", &m.ScopesSupported)
 	setOIDCAppObject(h, data, "claimsSupported", &m.ClaimsSupported)
+}
+
+func (m *OIDCAppWellKnownCustomizationModel) Validate(h *helpers.Handler) {
+	seen := map[string]bool{}
+	for r := range setattr.Iterator(m.RemovedValues, h) {
+		if helpers.HasUnknownValues(r.Field) {
+			continue
+		}
+		field := r.Field.ValueString()
+		if seen[field] {
+			h.Invalid("The removed_values attribute in well_known_customization has more than one entry for the field %q", field)
+		}
+		seen[field] = true
+	}
 }
 
 func setOIDCAppObject[T any, M helpers.Model[T]](h *helpers.Handler, data map[string]any, key string, o *objattr.Type[T]) {

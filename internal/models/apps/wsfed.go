@@ -2,6 +2,7 @@ package apps
 
 import (
 	"context"
+	"reflect"
 
 	"github.com/descope/terraform-provider-descope/internal/attrs/boolattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/intattr"
@@ -13,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 var WSFedAppSchema = schema.Schema{
@@ -30,7 +32,7 @@ var WSFedAppAttributes = map[string]schema.Attribute{
 	"dark_logo":           stringattr.Default(""),
 	"disabled":            boolattr.Default(false),
 	"assigned_role_ids":   strsetattr.Default(),
-	"custom_attributes":   jsonattr.Default("{}"),
+	"custom_attributes":   stringattr.Default("{}", stringattr.NonEmptyValidator, stringattr.JSONValidator(), jsonattr.UseStateWhenEquivalent()),
 	"created_time":        intattr.Generated(),
 
 	"realm":                       stringattr.Default(""),
@@ -116,6 +118,13 @@ func (m *WSFedAppModel) SetValues(h *helpers.Handler, data map[string]any) {
 		stringattr.Set(&m.IDPSSOURL, settings, "idpSsoUrl")
 		stringattr.Set(&m.IDPInitiatedURL, settings, "idpInitiatedUrl")
 		stringattr.Set(&m.IDPLogoutURL, settings, "idpLogoutUrl")
+	}
+}
+
+func (m *WSFedAppModel) ModifyPlan(_ *helpers.Handler, _, state *WSFedAppModel) {
+	if !reflect.DeepEqual(m, state) {
+		m.IDPMetadataURL, m.IDPEntityID, m.IDPSSOURL = types.StringUnknown(), types.StringUnknown(), types.StringUnknown()
+		m.IDPInitiatedURL, m.IDPLogoutURL = types.StringUnknown(), types.StringUnknown()
 	}
 }
 
