@@ -24,6 +24,8 @@ Manages a single WS-Federation federated application where Descope acts as the i
 
 - `assigned_role_ids` (Set of String) The IDs of project-level roles that grant access to this application. Users holding any of these roles can access the application, in addition to users assigned to it directly or through their tenant. Reference the `id` attribute of `descope_role` resources (e.g., `descope_role.example.id`). Tenant-scoped roles are not supported.
 - `attribute_mapping` (Attributes List) A list of attribute mappings from Descope user attributes to WS-Fed assertion attributes. (see [below for nested schema](#nestedatt--attribute_mapping))
+- `custom_attributes` (String) A JSON-encoded object of custom attribute values for the application, such as `jsonencode({ team = "sales" })`, keyed by attribute name. The attributes must already be defined for the project's SSO applications, and a value for any other attribute fails the apply. Each value must already have the attribute's type, such as `5` rather than `"5"` for a number, and dates must be Unix timestamps in milliseconds, otherwise the apply fails.
+- `dark_logo` (String) A logo for the application that is shown on dark backgrounds. Should be a hosted image URL.
 - `deletion_protection` (Boolean) Protects the application from being accidentally destroyed or replaced. Destroying or replacing a federated application breaks the service provider's configured integration, so these applications are protected by default. To allow the resource to be destroyed or replaced, for example in ephemeral test environments, set this attribute to `false` and apply the change first.
 - `description` (String) A description for the WS-Federation application.
 - `disabled` (Boolean) Whether the application should be enabled or disabled.
@@ -38,6 +40,16 @@ Manages a single WS-Federation federated application where Descope acts as the i
 - `reply_allowed_callback_urls` (Set of String) Additional allowed `wreply` callback URLs beyond `reply_url`. Each entry may include the `*` wildcard. When the RP supplies a `wreply` parameter, it must match either the default `reply_url` or one of these patterns.
 - `reply_url` (String) The default reply URL where WS-Fed responses are sent. Used for IdP-initiated flows and when no `wreply` is supplied by the RP.
 
+### Read-Only
+
+- `created_time` (Number) The time the application was created, as a Unix timestamp. This value is set by the server and is read-only.
+- `idp_certificate` (String) The certificate the service provider uses to verify what Descope signs. This value is set by the server and is read-only.
+- `idp_entity_id` (String) The entity ID of Descope as the application's identity provider. This value is set by the server and is read-only.
+- `idp_initiated_url` (String) The URL that starts a sign in to the application from Descope, without going through the service provider first. This value is set by the server and is read-only.
+- `idp_logout_url` (String) The logout URL of the application, to set as the sign-out URL in the service provider. This value is set by the server and is read-only.
+- `idp_metadata_url` (String) The URL of the application's identity provider metadata, for service providers that load their configuration from it. This value is set by the server and is read-only.
+- `idp_sso_url` (String) The URL the service provider sends users to in order to sign in. This value is set by the server and is read-only.
+
 <a id="nestedatt--attribute_mapping"></a>
 ### Nested Schema for `attribute_mapping`
 
@@ -46,13 +58,17 @@ Required:
 - `name` (String) The name of the attribute.
 - `value` (String) The value of the attribute.
 
+Optional:
+
+- `type` (String) The `NameFormat` URI of the SAML attribute, such as `urn:oasis:names:tc:SAML:2.0:attrname-format:uri`. When empty, the SAML 2.0 unspecified format is used.
+
 
 <a id="nestedatt--groups_mapping"></a>
 ### Nested Schema for `groups_mapping`
 
 Required:
 
-- `filter_type` (String) The filter type for the groups mapping.
+- `filter_type` (String) The filter type for the groups mapping, which sets the roles that are sent. One of `roles` (the project roles in `roles` that the user has), `tenantRoles` (the user's tenant roles as `<tenantId>:<role name>`, and the project roles in `roles` that the user has), `tenantRoleNames` (the same as `tenantRoles` with role names only) or `appRoles` (the application's own roles in `roles` that the user has).
 - `name` (String) The name of the groups mapping.
 - `type` (String) The type of the groups mapping.
 - `value` (String) The value of the groups mapping.

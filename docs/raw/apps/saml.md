@@ -64,6 +64,15 @@ A logo for the SAML application. Should be a hosted image URL.
 
 
 
+dark_logo
+---------
+
+- Type: `string`
+
+A logo for the application that is shown on dark backgrounds. Should be a hosted image URL.
+
+
+
 disabled
 --------
 
@@ -82,6 +91,30 @@ The IDs of project-level roles that grant access to this application. Users hold
 these roles can access the application, in addition to users assigned to it directly or
 through their tenant. Reference the `id` attribute of `descope_role` resources (e.g.,
 `descope_role.example.id`). Tenant-scoped roles are not supported.
+
+
+
+custom_attributes
+-----------------
+
+- Type: `string`
+- Default: `"{}"`
+
+A JSON-encoded object of custom attribute values for the application, such as `jsonencode({ team =
+"sales" })`, keyed by attribute name. The attributes must already be defined for the project's SSO
+applications, and a value for any other attribute fails the apply. Each value must already have the
+attribute's type, such as `5` rather than `"5"` for a number, and dates must be Unix timestamps in
+milliseconds, otherwise the apply fails.
+
+
+
+created_time
+------------
+
+- Type: `int`
+
+The time the application was created, as a Unix timestamp. This value is set by the server and is
+read-only.
 
 
 
@@ -170,6 +203,15 @@ A list of attribute mappings from Descope user attributes to SAML assertion attr
 
 
 
+groups_mapping
+--------------
+
+- Type: `list` of `apps.GroupsMapping`
+
+A list of group mappings from Descope roles to SAML groups.
+
+
+
 force_authentication
 --------------------
 
@@ -195,6 +237,49 @@ error_redirect_url
 - Type: `string`
 
 The URL to redirect to when an error occurs.
+
+
+
+idp_certificate
+---------------
+
+- Type: `string`
+
+A certificate with the public key that verifies what Descope signs. It can differ from the
+certificate in the application's metadata and signed messages, with another subject, expiry and
+fingerprint. A service provider that compares the certificate or its fingerprint, instead of only
+checking the signature, rejects sign-ins when it is configured with this value, and should load
+`idp_metadata_url` instead. This value is set by the server and is read-only.
+
+
+
+idp_metadata_url
+----------------
+
+- Type: `string`
+
+The URL of the application's identity provider metadata, for service providers that load their
+configuration from it. This value is set by the server and is read-only.
+
+
+
+idp_entity_id
+-------------
+
+- Type: `string`
+
+The entity ID of Descope as the application's identity provider. This value is set by the server
+and is read-only.
+
+
+
+idp_sso_url
+-----------
+
+- Type: `string`
+
+The URL the service provider sends users to in order to sign in. This value is set by the server
+and is read-only.
 
 
 

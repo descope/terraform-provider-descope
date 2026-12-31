@@ -26,19 +26,34 @@ func TestWSFedApp(t *testing.T) {
 		return nil
 	}
 
+	attribute := customAttributeName(a)
 	createStep := resource.TestStep{
+		PreConfig: defineCustomAttribute(t, projectID, attribute),
 		Config: a.Config(project,
 			`deletion_protection = false`,
 			`realm = "urn:example"`,
 			`reply_url = "https://sp.example.com/wsfed"`,
+			`dark_logo = "https://example.com/dark.png"`,
+			`custom_attributes = jsonencode({ `+attribute+` = "one" })`,
+			`attribute_mapping = [{ name = "email", value = "user.email", type = "urn:oasis:names:tc:SAML:2.0:attrname-format:basic" }]`,
 		),
 		Check: a.Check(map[string]any{
-			"id":             captureID,
-			"project_id":     projectID,
-			"name":           a.Name,
-			"realm":          "urn:example",
-			"reply_url":      "https://sp.example.com/wsfed",
-			"login_page_url": testacc.AttributeIsSet,
+			"id":                       captureID,
+			"project_id":               projectID,
+			"name":                     a.Name,
+			"realm":                    "urn:example",
+			"reply_url":                "https://sp.example.com/wsfed",
+			"login_page_url":           testacc.AttributeIsSet,
+			"dark_logo":                "https://example.com/dark.png",
+			"custom_attributes":        `{"` + attribute + `":"one"}`,
+			"attribute_mapping.0.type": "urn:oasis:names:tc:SAML:2.0:attrname-format:basic",
+			"created_time":             testacc.AttributeMatchesPattern(`^[1-9][0-9]*$`),
+			"idp_certificate":          testacc.AttributeIsSet,
+			"idp_metadata_url":         testacc.AttributeIsSet,
+			"idp_entity_id":            testacc.AttributeIsSet,
+			"idp_sso_url":              testacc.AttributeIsSet,
+			"idp_initiated_url":        testacc.AttributeIsSet,
+			"idp_logout_url":           testacc.AttributeIsSet,
 		}),
 	}
 
@@ -49,7 +64,9 @@ func TestWSFedApp(t *testing.T) {
 			`realm = "urn:example2"`,
 			`reply_url = "https://sp.example.com/wsfed2"`,
 			`reply_allowed_callback_urls = ["https://sp.example.com/*"]`,
-			`attribute_mapping = [{ name = "email", value = "user.email" }]`,
+			`attribute_mapping = [{ name = "email", value = "user.email", type = "urn:oasis:names:tc:SAML:2.0:attrname-format:uri" }]`,
+			`dark_logo = "https://example.com/dark2.png"`,
+			`custom_attributes = jsonencode({ `+attribute+` = "two" })`,
 			`groups_mapping = [{
 				name = "grp"
 				type = "roles"
@@ -66,6 +83,9 @@ func TestWSFedApp(t *testing.T) {
 			"realm":                         "urn:example2",
 			"reply_allowed_callback_urls":   []string{"https://sp.example.com/*"},
 			"attribute_mapping.0.name":      "email",
+			"attribute_mapping.0.type":      "urn:oasis:names:tc:SAML:2.0:attrname-format:uri",
+			"dark_logo":                     "https://example.com/dark2.png",
+			"custom_attributes":             `{"` + attribute + `":"two"}`,
 			"groups_mapping.0.name":         "grp",
 			"groups_mapping.0.roles.0.name": r.Name,
 			"logout_redirect_url":           "https://sp.example.com/logout",
@@ -81,5 +101,19 @@ func TestWSFedApp(t *testing.T) {
 		ImportStateVerifyIgnore: []string{"deletion_protection"},
 	}
 
-	testacc.RunWithDestroyCheck(t, "descope_wsfed_app", createStep, updateStep, importStep)
+	resetStep := resource.TestStep{
+		Config: a.Config(project,
+			`deletion_protection = false`,
+			`realm = "urn:example2"`,
+			`attribute_mapping = [{ name = "email", value = "user.email" }]`,
+		),
+		Check: a.Check(map[string]any{
+			"id":                       sameID,
+			"dark_logo":                "",
+			"custom_attributes":        "{}",
+			"attribute_mapping.0.type": "",
+		}),
+	}
+
+	testacc.RunWithDestroyCheck(t, "descope_wsfed_app", createStep, updateStep, importStep, resetStep)
 }

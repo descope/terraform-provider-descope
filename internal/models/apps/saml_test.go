@@ -12,6 +12,7 @@ import (
 func TestSAMLApp(t *testing.T) {
 	projectID := testacc.ProjectID(t)
 	a := testacc.SAMLApp(t)
+	r := testacc.Role(t)
 	project := `project_id = "` + projectID + `"`
 
 	var appID string
@@ -26,19 +27,32 @@ func TestSAMLApp(t *testing.T) {
 		return nil
 	}
 
+	attribute := customAttributeName(a)
 	createStep := resource.TestStep{
+		PreConfig: defineCustomAttribute(t, projectID, attribute),
 		Config: a.Config(project,
 			`deletion_protection = false`,
 			`manual_configuration = {
 				acs_url = "https://sp.example.com/acs"
 				entity_id = "sp-entity"
 			}`,
+			`dark_logo = "https://example.com/dark.png"`,
+			`custom_attributes = jsonencode({ `+attribute+` = "one" })`,
+			`attribute_mapping = [{ name = "email", value = "user.email", type = "urn:oasis:names:tc:SAML:2.0:attrname-format:basic" }]`,
 		),
 		Check: a.Check(map[string]any{
 			"id":                               captureID,
 			"project_id":                       projectID,
 			"name":                             a.Name,
 			"disabled":                         false,
+			"dark_logo":                        "https://example.com/dark.png",
+			"custom_attributes":                `{"` + attribute + `":"one"}`,
+			"attribute_mapping.0.type":         "urn:oasis:names:tc:SAML:2.0:attrname-format:basic",
+			"created_time":                     testacc.AttributeMatchesPattern(`^[1-9][0-9]*$`),
+			"idp_certificate":                  testacc.AttributeIsSet,
+			"idp_metadata_url":                 testacc.AttributeIsSet,
+			"idp_entity_id":                    testacc.AttributeIsSet,
+			"idp_sso_url":                      testacc.AttributeIsSet,
 			"login_page_url":                   testacc.AttributeIsSet,
 			"manual_configuration.acs_url":     "https://sp.example.com/acs",
 			"manual_configuration.entity_id":   "sp-entity",
@@ -59,8 +73,17 @@ func TestSAMLApp(t *testing.T) {
 
 	a.Name += "-renamed"
 	updateStep := resource.TestStep{
-		Config: a.Config(project,
+		Config: r.Config(project) + a.Config(project,
 			`deletion_protection = false`,
+			`dark_logo = "https://example.com/dark2.png"`,
+			`custom_attributes = jsonencode({ `+attribute+` = "two" })`,
+			`groups_mapping = [{
+				name = "grp"
+				type = "urn:oasis:names:tc:SAML:2.0:attrname-format:basic"
+				filter_type = "roles"
+				value = "grp-value"
+				roles = [{ id = `+r.Path()+`.id, name = `+r.Path()+`.name }]
+			}]`,
 			`manual_configuration = {
 				acs_url = "https://sp.example.com/acs2"
 				entity_id = "sp-entity-2"
@@ -69,7 +92,7 @@ func TestSAMLApp(t *testing.T) {
 			`subject_name_id_type = "email"`,
 			`default_signature_algorithm = "sha256"`,
 			`default_relay_state = "https://sp.example.com/home"`,
-			`attribute_mapping = [{ name = "email", value = "user.email" }]`,
+			`attribute_mapping = [{ name = "email", value = "user.email", type = "urn:oasis:names:tc:SAML:2.0:attrname-format:uri" }]`,
 			`force_authentication = true`,
 			`logout_redirect_url = "https://sp.example.com/logout"`,
 			`error_redirect_url = "https://sp.example.com/error"`,
@@ -91,6 +114,12 @@ func TestSAMLApp(t *testing.T) {
 			"default_relay_state":            "https://sp.example.com/home",
 			"attribute_mapping.0.name":       "email",
 			"attribute_mapping.0.value":      "user.email",
+			"attribute_mapping.0.type":       "urn:oasis:names:tc:SAML:2.0:attrname-format:uri",
+			"dark_logo":                      "https://example.com/dark2.png",
+			"custom_attributes":              `{"` + attribute + `":"two"}`,
+			"groups_mapping.0.name":          "grp",
+			"groups_mapping.0.filter_type":   "roles",
+			"groups_mapping.0.roles.0.name":  r.Name,
 			"force_authentication":           true,
 			"logout_redirect_url":            "https://sp.example.com/logout",
 			"error_redirect_url":             "https://sp.example.com/error",
@@ -115,6 +144,10 @@ func TestSAMLApp(t *testing.T) {
 		Check: a.Check(map[string]any{
 			"id":                                 sameID,
 			"dynamic_configuration.metadata_url": "https://example.com/metadata",
+			"dark_logo":                          "",
+			"custom_attributes":                  "{}",
+			"attribute_mapping.#":                0,
+			"groups_mapping.#":                   0,
 			"logout_redirect_url":                "",
 			"error_redirect_url":                 "",
 			"single_logout_enabled":              true,
@@ -134,7 +167,7 @@ func TestSAMLApp(t *testing.T) {
 		ImportStateVerifyIgnore: []string{"deletion_protection"},
 	}
 
-	testacc.RunWithDestroyCheck(t, "descope_saml_app", createStep, updateStep, dynamicStep, importStep)
+	testacc.RunWithDestroyCheck(t, "descope_saml_app", createStep, updateStep, importStep, dynamicStep, importStep)
 }
 
 func TestSAMLAppInvalid(t *testing.T) {

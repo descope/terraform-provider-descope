@@ -79,6 +79,12 @@ var generativeSkippedAttributes = map[string]string{
 	"descope_email_template.use_plain_text_body":          "requires plain_text_body pairing, exercised by templates scenarios",
 	"descope_oidc_app.client_id":                          "create-only pairing with client_secret",
 	"descope_oidc_app.client_secret":                      "create-only pairing with client_id",
+	"descope_oidc_app.custom_attributes":                  "keys must be custom attributes defined for applications, which have no resource to create one",
+	"descope_oidc_app.force_dpop":                         "needs a client type, and client_type rotates through the legacy one",
+	"descope_oidc_app.default_scopes":                     "requires no_scope_behavior=grantDefaultScopes pairing",
+	"descope_oidc_app.mtls_client_auth_methods":           "requires a real CNAME-verified domain",
+	"descope_saml_app.custom_attributes":                  "keys must be custom attributes defined for applications, which have no resource to create one",
+	"descope_saml_app.groups_mapping":                     "references real role ids, covered by the model acceptance test",
 	"descope_saml_app.dynamic_configuration":              "exactly one of dynamic/manual, manual is generated",
 	"descope_oauth_provider.apple_key_generator":          "apple-specific key material object",
 	"descope_oauth_provider.native_apple_key_generator":   "apple-specific key material object",
@@ -163,6 +169,7 @@ var attributeValueOverrides = map[string]string{
 	"descope_auth_access_policy.default_action": `"allow"|"block"`,
 	"descope_auth_access_policy.rule_ids":       `[descope_auth_access_rule.cov_auth_access_rule.id]`,
 	"descope_wellknown_settings.hidden_fields":  `["end_session_endpoint"]|["userinfo_endpoint", "revocation_endpoint"]`,
+	"descope_oidc_app.no_scope_behavior":        `"legacyNoScopePolicy"|"grantAllScopes"`,
 	"descope_inbound_app_attribute.type":        `"string"`,
 	"descope_inbound_app.custom_attributes":     `jsonencode({ (descope_inbound_app_attribute.cov_inbound_app_attribute.id) = "cov 0" })|jsonencode({ (descope_inbound_app_attribute.cov_inbound_app_attribute.id) = "cov 1" })`,
 	"descope_api_resource.uris":                 `["https://api.example.com/cov"]|["https://api.example.com/cov2", "https://api.example.com/cov"]`,
@@ -194,6 +201,10 @@ var nestedValueOverrides = map[string]string{
 	"descope_mcp_resource.dynamic_registration": `{}|{ disable_approved_scopes_as_default = true }`,
 	"descope_mcp_resource.cimd":                 `{ domain_policies = [{ domain_pattern = "*.example.com", enabled = true }] }|{ domain_policies = [{ domain_pattern = "blocked.example.com", enabled = false }, { domain_pattern = "*.example.com", enabled = true }] }`,
 	"descope_mcp_resource.session_settings":     `{}|{ session_token_expiration = "7 minutes", enable_inactivity = true, inactivity_time = "15 minutes" }`,
+
+	"descope_oidc_app.jwt_bearer_settings":      `{ issuers = [{ issuer = "https://cov.example.com", jwks_uri = "https://example.com/cov/jwks", sign_algorithm = "RS256" }] }|{ audience_to_use = "merged" }`,
+	"descope_oidc_app.session_settings":         `{ refresh_token_expiration = "3 weeks", session_token_expiration = "7 minutes" }|{ refresh_token_expiration = "4 weeks", session_token_expiration = "9 minutes", key_session_token_expiration = "7 minutes" }`,
+	"descope_oidc_app.well_known_customization": `{ enabled = true, hidden_fields = ["userinfo_endpoint"] }|{ removed_values = [{ field = "grant_types_supported", values = ["client_credentials"] }] }`,
 
 	"descope_password_settings.role_policies": `[{ roles = [descope_role.cov_role.name], min_length = 16 }]|[{ roles = [descope_role.cov_role.name], uppercase = true, enforce_strength = "strong" }]`,
 }

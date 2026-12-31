@@ -65,6 +65,15 @@ A logo for the OIDC application. Should be a hosted image URL.
 
 
 
+dark_logo
+---------
+
+- Type: `string`
+
+A logo for the application that is shown on dark backgrounds. Should be a hosted image URL.
+
+
+
 disabled
 --------
 
@@ -83,6 +92,30 @@ The IDs of project-level roles that grant access to this application. Users hold
 these roles can access the application, in addition to users assigned to it directly or
 through their tenant. Reference the `id` attribute of `descope_role` resources (e.g.,
 `descope_role.example.id`). Tenant-scoped roles are not supported.
+
+
+
+custom_attributes
+-----------------
+
+- Type: `string`
+- Default: `"{}"`
+
+A JSON-encoded object of custom attribute values for the application, such as `jsonencode({ team =
+"sales" })`, keyed by attribute name. The attributes must already be defined for the project's SSO
+applications, and a value for any other attribute fails the apply. Each value must already have the
+attribute's type, such as `5` rather than `"5"` for a number, and dates must be Unix timestamps in
+milliseconds, otherwise the apply fails.
+
+
+
+created_time
+------------
+
+- Type: `int`
+
+The time the application was created, as a Unix timestamp. This value is set by the server and is
+read-only.
 
 
 
@@ -283,3 +316,104 @@ trusted_apps_audience
 Controls the audience values appended to the issued token's `aud` claim for trusted sibling
 applications. One of `"projectId"`, `"clientId"`, `"appId"`, `"empty"` (add none), or `""`
 (default — both the project ID and the client ID). Independent of `default_audience`.
+
+
+
+force_dpop
+----------
+
+- Type: `bool`
+
+Require clients to use DPoP (Demonstrating Proof of Possession) at the token endpoint, binding
+tokens to a key held by the client so a stolen token cannot be used by anyone else. Needs a
+`client_type`, and is rejected for applications in the legacy mode.
+
+
+
+no_scope_behavior
+-----------------
+
+- Type: `string`
+- Default: `"legacyNoScopePolicy"`
+
+What is granted when a client requests no scopes. One of `"legacyNoScopePolicy"` (default, grants
+no scopes), `"grantDefaultScopes"` (grants the scopes in `default_scopes`) or `"grantAllScopes"`
+(grants every scope the application advertises).
+
+
+
+default_scopes
+--------------
+
+- Type: `set` of `string`
+
+The scopes granted to a client that requests none, when `no_scope_behavior` is
+`"grantDefaultScopes"`. Must include at least one scope other than `openid`, and `offline_access`
+is not allowed.
+
+
+
+jwt_bearer_settings
+-------------------
+
+- Type: `object` of `apps.OIDCAppJWTBearerSettings`
+
+The external token issuers that the application trusts for the JWT bearer grant type. Removing this
+attribute removes all of the trusted issuers.
+
+
+
+session_settings
+----------------
+
+- Type: `object` of `apps.OIDCAppSessionSettings`
+
+Overrides the project's token expirations and JWT templates for this application. The project's
+settings are used when this attribute is not set. A refresh token rotation setting made for the
+application outside Terraform is lost on every update of this resource, and the application goes
+back to following the project's rotation setting.
+
+
+
+mtls_client_auth_methods
+------------------------
+
+- Type: `object` of `apps.OIDCAppMTLSClientAuthMethods`
+
+The client certificates that authenticate the application at the token endpoint with mutual TLS.
+Once a certificate is set it is the only accepted client authentication and the client secret is
+refused, except for `public` clients, where certificates are saved but not required. Requires a
+custom domain in the project. Removing this attribute keeps the stored certificates, set it to `{}`
+to remove them. Mutual TLS may not be available for older projects, and then any value, including
+`{}`, fails the apply.
+
+
+
+well_known_customization
+------------------------
+
+- Type: `object` of `apps.OIDCAppWellKnownCustomization`
+
+Customizes what the application's own OIDC discovery document advertises, without changing what is
+allowed. Has no effect on applications with a `client_type`, which use the project's discovery
+document.
+
+
+
+issuer
+------
+
+- Type: `string`
+
+The issuer of the tokens that are issued for the application. This value is set by the server and
+is read-only.
+
+
+
+discovery_url
+-------------
+
+- Type: `string`
+
+The URL of the OIDC discovery document that the application's clients should use. This value is set
+by the server and is read-only.

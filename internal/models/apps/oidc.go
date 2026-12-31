@@ -4,12 +4,16 @@ import (
 	"context"
 
 	"github.com/descope/terraform-provider-descope/internal/attrs/boolattr"
+	"github.com/descope/terraform-provider-descope/internal/attrs/intattr"
+	"github.com/descope/terraform-provider-descope/internal/attrs/jsonattr"
+	"github.com/descope/terraform-provider-descope/internal/attrs/objattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/stringattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/strlistattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/strsetattr"
 	"github.com/descope/terraform-provider-descope/internal/helpers"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
@@ -26,8 +30,11 @@ var OIDCAppAttributes = map[string]schema.Attribute{
 	"name":                stringattr.Required(stringattr.StandardLenValidator),
 	"description":         stringattr.Default("", stringvalidator.LengthAtMost(100000)),
 	"logo":                stringattr.Default(""),
+	"dark_logo":           stringattr.Default(""),
 	"disabled":            boolattr.Default(false),
 	"assigned_role_ids":   strsetattr.Default(),
+	"custom_attributes":   jsonattr.Default("{}"),
+	"created_time":        intattr.Generated(),
 
 	"login_page_url":                      stringattr.Optional(),
 	"claims":                              strlistattr.Default(),
@@ -48,6 +55,15 @@ var OIDCAppAttributes = map[string]schema.Attribute{
 	"force_pkce":                          boolattr.Default(false),
 	"default_audience":                    stringattr.Default("", stringvalidator.OneOf("", "projectId", "clientId", "appId", "empty")),
 	"trusted_apps_audience":               stringattr.Default("", stringvalidator.OneOf("", "projectId", "clientId", "appId", "empty")),
+	"force_dpop":                          boolattr.Default(false),
+	"no_scope_behavior":                   stringattr.Default("legacyNoScopePolicy"),
+	"default_scopes":                      strsetattr.Default(),
+	"jwt_bearer_settings":                 objattr.Default(OIDCAppJWTBearerSettingsDefault, OIDCAppJWTBearerSettingsAttributes),
+	"session_settings":                    objattr.Default[OIDCAppSessionSettingsModel](nil, OIDCAppSessionSettingsAttributes),
+	"mtls_client_auth_methods":            objattr.Optional[OIDCAppMTLSClientAuthMethodsModel](OIDCAppMTLSClientAuthMethodsAttributes, objectplanmodifier.UseStateForUnknown()),
+	"well_known_customization":            objattr.Default(OIDCAppWellKnownCustomizationDefault, OIDCAppWellKnownCustomizationAttributes),
+	"issuer":                              stringattr.Generated(),
+	"discovery_url":                       stringattr.Generated(),
 }
 
 // Model
@@ -59,32 +75,44 @@ type OIDCAppModel struct {
 	Name               stringattr.Type `tfsdk:"name"`
 	Description        stringattr.Type `tfsdk:"description"`
 	Logo               stringattr.Type `tfsdk:"logo"`
+	DarkLogo           stringattr.Type `tfsdk:"dark_logo"`
 	Disabled           boolattr.Type   `tfsdk:"disabled"`
 	AssignedRoleIDs    strsetattr.Type `tfsdk:"assigned_role_ids"`
+	CustomAttributes   jsonattr.Type   `tfsdk:"custom_attributes"`
+	CreatedTime        intattr.Type    `tfsdk:"created_time"`
 
-	LoginPageURL                   stringattr.Type  `tfsdk:"login_page_url"`
-	Claims                         strlistattr.Type `tfsdk:"claims"`
-	ForceAuthentication            boolattr.Type    `tfsdk:"force_authentication"`
-	BackchannelLogoutURL           stringattr.Type  `tfsdk:"backchannel_logout_url"`
-	LogoutPropagation              stringattr.Type  `tfsdk:"logout_propagation"`
-	NotifyOnForceLogout            boolattr.Type    `tfsdk:"notify_on_force_logout"`
-	CustomIDPInitiatedLoginPageURL stringattr.Type  `tfsdk:"custom_idp_initiated_login_page_url"`
-	ClientID                       stringattr.Type  `tfsdk:"client_id"`
-	ClientSecret                   stringattr.Type  `tfsdk:"client_secret"`
-	ClientType                     stringattr.Type  `tfsdk:"client_type"`
-	ApprovedRedirectURLs           strsetattr.Type  `tfsdk:"approved_redirect_urls"`
-	AuthorizationCodeDisabled      boolattr.Type    `tfsdk:"authorization_code_disabled"`
-	ClientCredentialsDisabled      boolattr.Type    `tfsdk:"client_credentials_disabled"`
-	RefreshTokenDisabled           boolattr.Type    `tfsdk:"refresh_token_disabled"`
-	JWTBearerDisabled              boolattr.Type    `tfsdk:"jwt_bearer_disabled"`
-	DeviceCodeDisabled             boolattr.Type    `tfsdk:"device_code_disabled"`
-	ForcePkce                      boolattr.Type    `tfsdk:"force_pkce"`
-	DefaultAudience                stringattr.Type  `tfsdk:"default_audience"`
-	TrustedAppsAudience            stringattr.Type  `tfsdk:"trusted_apps_audience"`
+	LoginPageURL                   stringattr.Type                                  `tfsdk:"login_page_url"`
+	Claims                         strlistattr.Type                                 `tfsdk:"claims"`
+	ForceAuthentication            boolattr.Type                                    `tfsdk:"force_authentication"`
+	BackchannelLogoutURL           stringattr.Type                                  `tfsdk:"backchannel_logout_url"`
+	LogoutPropagation              stringattr.Type                                  `tfsdk:"logout_propagation"`
+	NotifyOnForceLogout            boolattr.Type                                    `tfsdk:"notify_on_force_logout"`
+	CustomIDPInitiatedLoginPageURL stringattr.Type                                  `tfsdk:"custom_idp_initiated_login_page_url"`
+	ClientID                       stringattr.Type                                  `tfsdk:"client_id"`
+	ClientSecret                   stringattr.Type                                  `tfsdk:"client_secret"`
+	ClientType                     stringattr.Type                                  `tfsdk:"client_type"`
+	ApprovedRedirectURLs           strsetattr.Type                                  `tfsdk:"approved_redirect_urls"`
+	AuthorizationCodeDisabled      boolattr.Type                                    `tfsdk:"authorization_code_disabled"`
+	ClientCredentialsDisabled      boolattr.Type                                    `tfsdk:"client_credentials_disabled"`
+	RefreshTokenDisabled           boolattr.Type                                    `tfsdk:"refresh_token_disabled"`
+	JWTBearerDisabled              boolattr.Type                                    `tfsdk:"jwt_bearer_disabled"`
+	DeviceCodeDisabled             boolattr.Type                                    `tfsdk:"device_code_disabled"`
+	ForcePkce                      boolattr.Type                                    `tfsdk:"force_pkce"`
+	DefaultAudience                stringattr.Type                                  `tfsdk:"default_audience"`
+	TrustedAppsAudience            stringattr.Type                                  `tfsdk:"trusted_apps_audience"`
+	ForceDpop                      boolattr.Type                                    `tfsdk:"force_dpop"`
+	NoScopeBehavior                stringattr.Type                                  `tfsdk:"no_scope_behavior"`
+	DefaultScopes                  strsetattr.Type                                  `tfsdk:"default_scopes"`
+	JWTBearerSettings              objattr.Type[OIDCAppJWTBearerSettingsModel]      `tfsdk:"jwt_bearer_settings"`
+	SessionSettings                objattr.Type[OIDCAppSessionSettingsModel]        `tfsdk:"session_settings"`
+	MTLSClientAuthMethods          objattr.Type[OIDCAppMTLSClientAuthMethodsModel]  `tfsdk:"mtls_client_auth_methods"`
+	WellKnownCustomization         objattr.Type[OIDCAppWellKnownCustomizationModel] `tfsdk:"well_known_customization"`
+	Issuer                         stringattr.Type                                  `tfsdk:"issuer"`
+	DiscoveryURL                   stringattr.Type                                  `tfsdk:"discovery_url"`
 }
 
 func (m *OIDCAppModel) Values(h *helpers.Handler) map[string]any {
-	data := sharedAppValues(h, m.ID, m.Name, m.Description, m.Logo, m.Disabled)
+	data := sharedAppValues(h, m.ID, m.Name, m.Description, m.Logo, m.DarkLogo, m.Disabled, m.CustomAttributes)
 	strsetattr.Get(m.AssignedRoleIDs, data, "assignedRoleIds", h)
 	stringattr.Get(m.LoginPageURL, data, "loginPageUrl")
 	strlistattr.Get(m.Claims, data, "claims", h)
@@ -106,11 +134,20 @@ func (m *OIDCAppModel) Values(h *helpers.Handler) map[string]any {
 	boolattr.Get(m.ForcePkce, data, "forcePkce")
 	stringattr.Get(m.DefaultAudience, data, "defaultAudience")
 	stringattr.Get(m.TrustedAppsAudience, data, "trustedAppsAudience")
+	boolattr.Get(m.ForceDpop, data, "forceDpop")
+	stringattr.Get(m.NoScopeBehavior, data, "noScopeBehavior")
+	strsetattr.Get(m.DefaultScopes, data, "defaultScopes", h)
+	objattr.Get(m.JWTBearerSettings, data, "jwtBearerSettings", h)
+	oidcAppSessionSettingsValues(h, data, m.SessionSettings)
+	if m.MTLSClientAuthMethods.IsSet() {
+		objattr.Get(m.MTLSClientAuthMethods, data, "mtlsClientAuthMethods", h)
+	}
+	objattr.Get(m.WellKnownCustomization, data, "wellKnownCustomization", h)
 	return data
 }
 
 func (m *OIDCAppModel) SetValues(h *helpers.Handler, data map[string]any) {
-	setSharedAppValues(h, data, &m.ID, &m.Name, &m.Description, &m.Logo, &m.Disabled)
+	setSharedAppValues(h, data, &m.ID, &m.Name, &m.Description, &m.Logo, &m.DarkLogo, &m.Disabled, &m.CustomAttributes, &m.CreatedTime)
 	strsetattr.Set(&m.AssignedRoleIDs, data, "assignedRoleIds", h)
 	if settings, ok := data["oidcSettings"].(map[string]any); ok {
 		stringattr.Set(&m.LoginPageURL, settings, "loginPageUrl")
@@ -137,12 +174,24 @@ func (m *OIDCAppModel) SetValues(h *helpers.Handler, data map[string]any) {
 		boolattr.Set(&m.ForcePkce, settings, "forcePkce")
 		stringattr.Set(&m.DefaultAudience, settings, "defaultAudience")
 		stringattr.Set(&m.TrustedAppsAudience, settings, "trustedAppsAudience")
+		boolattr.SetDefault(&m.ForceDpop, settings, "forceDpop", false)
+		stringattr.SetDefault(&m.NoScopeBehavior, settings, "noScopeBehavior", "legacyNoScopePolicy")
+		strsetattr.Set(&m.DefaultScopes, settings, "defaultScopes", h)
+		setOIDCAppObject(h, settings, "jwtBearerSettings", &m.JWTBearerSettings)
+		setOIDCAppSessionSettings(h, settings, &m.SessionSettings)
+		setOIDCAppMTLSClientAuthMethods(h, settings, &m.MTLSClientAuthMethods)
+		setOIDCAppObject(h, settings, "wellKnownCustomization", &m.WellKnownCustomization)
+		stringattr.Set(&m.Issuer, settings, "issuer")
+		stringattr.Set(&m.DiscoveryURL, settings, "discoveryUrl")
 	}
 }
 
 func (m *OIDCAppModel) ModifyPlan(h *helpers.Handler, config, state *OIDCAppModel) {
 	if config.ID.IsNull() {
 		m.validateDefaultApp(h, state.ID)
+	}
+	if m.ClientType.IsUnknown() || m.ClientType.ValueString() != state.ClientType.ValueString() {
+		m.Issuer, m.DiscoveryURL = types.StringUnknown(), types.StringUnknown()
 	}
 	// the backend materializes a client_secret and a client_id when an app without them is switched to a modern client type
 	if config.ClientID.IsNull() && state.ClientID.ValueString() == "" && (m.ClientType.IsUnknown() || m.ClientType.ValueString() != "") {

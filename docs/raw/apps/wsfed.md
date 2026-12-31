@@ -64,6 +64,15 @@ A logo for the WS-Federation application. Should be a hosted image URL.
 
 
 
+dark_logo
+---------
+
+- Type: `string`
+
+A logo for the application that is shown on dark backgrounds. Should be a hosted image URL.
+
+
+
 disabled
 --------
 
@@ -82,6 +91,30 @@ The IDs of project-level roles that grant access to this application. Users hold
 these roles can access the application, in addition to users assigned to it directly or
 through their tenant. Reference the `id` attribute of `descope_role` resources (e.g.,
 `descope_role.example.id`). Tenant-scoped roles are not supported.
+
+
+
+custom_attributes
+-----------------
+
+- Type: `string`
+- Default: `"{}"`
+
+A JSON-encoded object of custom attribute values for the application, such as `jsonencode({ team =
+"sales" })`, keyed by attribute name. The attributes must already be defined for the project's SSO
+applications, and a value for any other attribute fails the apply. Each value must already have the
+attribute's type, such as `5` rather than `"5"` for a number, and dates must be Unix timestamps in
+milliseconds, otherwise the apply fails.
+
+
+
+created_time
+------------
+
+- Type: `int`
+
+The time the application was created, as a Unix timestamp. This value is set by the server and is
+read-only.
 
 
 
@@ -169,6 +202,66 @@ The URL to redirect to when an error occurs.
 
 
 
+idp_certificate
+---------------
+
+- Type: `string`
+
+The certificate the service provider uses to verify what Descope signs. This value is set by the
+server and is read-only.
+
+
+
+idp_metadata_url
+----------------
+
+- Type: `string`
+
+The URL of the application's identity provider metadata, for service providers that load their
+configuration from it. This value is set by the server and is read-only.
+
+
+
+idp_entity_id
+-------------
+
+- Type: `string`
+
+The entity ID of Descope as the application's identity provider. This value is set by the server
+and is read-only.
+
+
+
+idp_sso_url
+-----------
+
+- Type: `string`
+
+The URL the service provider sends users to in order to sign in. This value is set by the server
+and is read-only.
+
+
+
+idp_initiated_url
+-----------------
+
+- Type: `string`
+
+The URL that starts a sign in to the application from Descope, without going through the service
+provider first. This value is set by the server and is read-only.
+
+
+
+idp_logout_url
+--------------
+
+- Type: `string`
+
+The logout URL of the application, to set as the sign-out URL in the service provider. This value
+is set by the server and is read-only.
+
+
+
 
 
 GroupsMapping
@@ -199,7 +292,11 @@ filter_type
 
 - Type: `string` (required)
 
-The filter type for the groups mapping.
+The filter type for the groups mapping, which sets the roles that are sent. One of `roles` (the
+project roles in `roles` that the user has), `tenantRoles` (the user's tenant roles as
+`<tenantId>:<role name>`, and the project roles in `roles` that the user has), `tenantRoleNames`
+(the same as `tenantRoles` with role names only) or `appRoles` (the application's own roles in
+`roles` that the user has).
 
 
 

@@ -24,6 +24,8 @@ var publicByDesign = map[string]bool{
 	"descope_veriff_connector.api_key":             true, // veriff api keys only name the client in a header, requests are signed with secret_key
 	"descope_vonage_connector.api_key":             true, // vonage api keys are the basic auth username, the credential is api_secret
 	"descope_splunk_on_call_connector.routing_key": true, // splunk on-call routing keys name the team an alert routes to, the credential is api_key
+	"descope_saml_app.idp_certificate":             true, // the public signing certificate that identity providers publish in their metadata
+	"descope_wsfed_app.idp_certificate":            true, // the public signing certificate that identity providers publish in their metadata
 }
 
 // knownMisclassified carry real secret material but are not marked sensitive - each entry is an open bug that must go once its template is fixed.
