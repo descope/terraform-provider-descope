@@ -3,12 +3,12 @@
 page_title: "descope_oidc_app Resource - descope"
 subcategory: ""
 description: |-
-  Manages a single OIDC federated application where Descope acts as the identity provider.
+  Manages a single OIDC federated application where Descope acts as the identity provider. Trusted applications and service account roles can't be managed here yet: every update of this resource clears the ones set outside Terraform, without showing it in the plan.
 ---
 
 # descope_oidc_app (Resource)
 
-Manages a single OIDC federated application where Descope acts as the identity provider.
+Manages a single OIDC federated application where Descope acts as the identity provider. Trusted applications and service account roles can't be managed here yet: every update of this resource clears the ones set outside Terraform, without showing it in the plan.
 
 
 

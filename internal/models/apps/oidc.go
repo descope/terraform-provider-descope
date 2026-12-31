@@ -22,7 +22,7 @@ import (
 )
 
 var OIDCAppSchema = schema.Schema{
-	MarkdownDescription: "Manages a single OIDC federated application where Descope acts as the identity provider.",
+	MarkdownDescription: "Manages a single OIDC federated application where Descope acts as the identity provider. Trusted applications and service account roles can't be managed here yet: every update of this resource clears the ones set outside Terraform, without showing it in the plan.",
 	Attributes:          OIDCAppAttributes,
 }
 
