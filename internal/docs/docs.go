@@ -3167,6 +3167,9 @@ var docsPasswordSettings = map[string]string{
 	"reuse_amount":     "The number of previous passwords whose hashes are kept to prevent users from reusing old passwords.",
 	"lock":             "Whether the user account should be locked after a specified number of failed login attempts.",
 	"lock_attempts":    "The number of failed login attempts allowed before an account is locked.",
+	"lock_method": "What happens to a user who exceeds `lock_attempts` when `lock` is enabled - `disable` to disable the " +
+		"user, or `revokePassword` to revoke only their password, which keeps their other authentication " +
+		"methods working.",
 	"temporary_lock": "Whether the user account should be temporarily locked after a specified number of failed login " +
 		"attempts.",
 	"temporary_lock_attempts": "The number of failed login attempts allowed before an account is temporarily locked.",
