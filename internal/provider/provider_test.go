@@ -117,8 +117,11 @@ var jsonAttributes = []string{
 	"descope_inbound_app custom_attributes",
 	"descope_jwt_template template",
 	"descope_list json",
+	"descope_oidc_app custom_attributes",
+	"descope_saml_app custom_attributes",
 	"descope_styles data",
 	"descope_widget data",
+	"descope_wsfed_app custom_attributes",
 }
 
 // Guards that JSON attributes compare by content, not formatting: the listed ones must carry the normalization modifier and any

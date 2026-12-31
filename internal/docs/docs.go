@@ -95,11 +95,19 @@ var docsOIDCApp = map[string]string{
 	"name":        "A name for the OIDC application.",
 	"description": "A description for the OIDC application.",
 	"logo":        "A logo for the OIDC application. Should be a hosted image URL.",
+	"dark_logo":   "A logo for the application that is shown on dark backgrounds. Should be a hosted image URL.",
 	"disabled":    "Whether the application should be enabled or disabled.",
 	"assigned_role_ids": "The IDs of project-level roles that grant access to this application. Users holding any of " +
 		"these roles can access the application, in addition to users assigned to it directly or " +
 		"through their tenant. Reference the `id` attribute of `descope_role` resources (e.g., " +
 		"`descope_role.example.id`). Tenant-scoped roles are not supported.",
+	"custom_attributes": "A JSON-encoded object of custom attribute values for the application, such as `jsonencode({ team = " +
+		"\"sales\" })`, keyed by attribute name. The attributes must already be defined for the project's SSO " +
+		"applications, and a value for any other attribute fails the apply. Each value must already have the " +
+		"attribute's type, such as `5` rather than `\"5\"` for a number, and dates must be Unix timestamps in " +
+		"milliseconds, otherwise the apply fails.",
+	"created_time": "The time the application was created, as a Unix timestamp. This value is set by the server and is " +
+		"read-only.",
 	"login_page_url": "The Flow Hosting URL. When left empty the project's default login page URL is used, and the " +
 		"computed value is reflected in this attribute. Read more about using this parameter with custom " +
 		"domain [here](https://docs.descope.com/sso-integrations/applications/saml-apps).",
@@ -148,6 +156,107 @@ var docsOIDCApp = map[string]string{
 	"trusted_apps_audience": "Controls the audience values appended to the issued token's `aud` claim for trusted sibling " +
 		"applications. One of `\"projectId\"`, `\"clientId\"`, `\"appId\"`, `\"empty\"` (add none), or `\"\"` " +
 		"(default — both the project ID and the client ID). Independent of `default_audience`.",
+	"force_dpop": "Require clients to use DPoP (Demonstrating Proof of Possession) at the token endpoint, binding " +
+		"tokens to a key held by the client so a stolen token cannot be used by anyone else. Needs a " +
+		"`client_type`, and is rejected for applications in the legacy mode.",
+	"no_scope_behavior": "What is granted when a client requests no scopes. One of `\"legacyNoScopePolicy\"` (default, grants " +
+		"no scopes), `\"grantDefaultScopes\"` (grants the scopes in `default_scopes`) or `\"grantAllScopes\"` " +
+		"(grants every scope the application advertises, and fails the apply when the application has no " +
+		"scopes).",
+	"default_scopes": "The scopes granted to a client that requests none, when `no_scope_behavior` is " +
+		"`\"grantDefaultScopes\"`. Must include at least one scope other than `openid`, and `offline_access` " +
+		"is not allowed.",
+	"jwt_bearer_settings": "The external token issuers that the application trusts for the JWT bearer grant type. Removing this " +
+		"attribute removes all of the trusted issuers.",
+	"session_settings": "Overrides the project's token expirations and JWT templates for this application. The project's " +
+		"settings are used when this attribute is not set. A refresh token rotation setting made for the " +
+		"application outside Terraform is lost on every update of this resource, and the application goes " +
+		"back to following the project's rotation setting.",
+	"mtls_client_auth_methods": "The client certificates that authenticate the application at the token endpoint with mutual TLS. " +
+		"Once a certificate is set it is the only accepted client authentication and the client secret is " +
+		"refused, except for `public` clients, where certificates are saved but not required. Requires a " +
+		"custom domain in the project. Removing this attribute keeps the stored certificates, set it to `{}` " +
+		"to remove them. Mutual TLS may not be available for older projects, and then any value, including " +
+		"`{}`, fails the apply.",
+	"well_known_customization": "Customizes what the application's own OIDC discovery document advertises, without changing what is " +
+		"allowed. Has no effect on applications with a `client_type`, which use the project's discovery " +
+		"document.",
+	"issuer": "The issuer of the tokens that are issued for the application. This value is set by the server and " +
+		"is read-only.",
+	"discovery_url": "The URL of the OIDC discovery document that the application's clients should use. This value is set " +
+		"by the server and is read-only.",
+}
+
+var docsOIDCAppJWTBearerSettings = map[string]string{
+	"issuers": "The issuers whose tokens are accepted as assertions. Each `issuer` can appear once.",
+	"audience_to_use": "Where the audience of the issued token comes from. One of `\"request\"`, `\"original\"` (the audience " +
+		"of the assertion) or `\"merged\"` (both).",
+	"scope_to_use": "Where the scopes of the issued token come from. One of `\"request\"`, `\"original\"` (the scopes of the " +
+		"assertion) or `\"merged\"` (both).",
+	"custom_claims_to_use": "Set to `\"original\"` to copy the custom claims of the assertion to the issued token. No custom " +
+		"claims are copied when empty.",
+}
+
+var docsOIDCAppJWTBearerIssuer = map[string]string{
+	"issuer": "The exact value of the `iss` claim in the issuer's assertions.",
+	"jwks_uri": "The URL of the issuer's signing keys. When omitted, the server looks it up in the issuer's " +
+		"`/.well-known/openid-configuration` document whenever the application is saved, and the URL it " +
+		"finds is reflected in this attribute.",
+	"sign_algorithm": "The algorithm the assertions are signed with. One of `RS256`, `ES256`, `ES384` or `ES512`.",
+	"user_info_uri": "A URL that the assertion is sent to in order to get the user's identifier, email and phone. When " +
+		"empty, the user's identifier is taken from the claims of the assertion.",
+	"external_id_field_name": "The name of the field that holds the user's login ID, in the `user_info_uri` response or in the " +
+		"claims of the assertion when `user_info_uri` is empty. In the claims, `sub` is used when this is " +
+		"empty.",
+}
+
+var docsOIDCAppMTLSClientAuthMethods = map[string]string{
+	"tls_client_auth": "Certificate authorities, to accept any client certificate that one of them issued. By default, " +
+		"projects only support exact client certificates, and then setting this attribute fails the apply: " +
+		"use `self_signed_tls_client_auth` instead.",
+	"self_signed_tls_client_auth": "Client certificates, to accept exactly these certificates.",
+}
+
+var docsOIDCAppMTLSCredential = map[string]string{
+	"id":         "An optional identifier for the certificate. The server doesn't generate one.",
+	"name":       "A name for the certificate.",
+	"subject_dn": "The subject that the client certificate must have or end with. Only used in `tls_client_auth`.",
+	"pem": "The certificate in PEM format. In `tls_client_auth` this is the certificate of the authority that " +
+		"issues the client certificates, and in `self_signed_tls_client_auth` the client certificate itself, " +
+		"without its private key or a certificate chain.",
+	"created_at": "An optional time for when the certificate was created, as a Unix timestamp. The server doesn't fill " +
+		"it in.",
+	"thumbprint": "The thumbprint of the certificate in `self_signed_tls_client_auth`, and empty in `tls_client_auth`. " +
+		"This value is set by the server and is read-only.",
+}
+
+var docsOIDCAppSessionSettings = map[string]string{
+	"refresh_token_expiration": "The expiration duration for refresh tokens issued to this application. Limited by the company's " +
+		"plan.",
+	"session_token_expiration": "The expiration duration for session tokens issued to this application. Must be between 3 minutes " +
+		"and 30 days, and not longer than `refresh_token_expiration`.",
+	"key_session_token_expiration": "The expiration duration for machine to machine tokens, issued for access keys and with the client " +
+		"credentials grant type. Must be between 3 minutes and 30 days, or `0 seconds` for the system " +
+		"default, which is not the project's setting.",
+	"user_template_id": "The ID of the JWT template to use for user JWTs issued to this application. No template is used " +
+		"when empty, even if the project has one.",
+	"key_template_id": "The ID of the JWT template to use for machine to machine JWTs, issued for access keys and with the " +
+		"client credentials grant type. No template is used when empty, even if the project has one.",
+}
+
+var docsOIDCAppWellKnownCustomization = map[string]string{
+	"enabled": "Setting this to `true` applies the customization to the application's discovery document. While " +
+		"`false` the customization is kept but the default document is served.",
+	"hidden_fields": "Fields to omit from the discovery document. Hiding a field only stops advertising it, the endpoint " +
+		"or capability itself stays enabled. Supported values are `backchannel_authentication_endpoint`, " +
+		"`pushed_authorization_request_endpoint`, `request_parameter_supported`, `registration_endpoint`, " +
+		"`end_session_endpoint`, `introspection_endpoint`, `device_authorization_endpoint`, " +
+		"`revocation_endpoint`, `userinfo_endpoint` and `backchannel_logout_supported`.",
+	"removed_values": "Values to remove from list fields in the discovery document, such as a grant type from " +
+		"`grant_types_supported`. A list is never emptied, removing every value keeps the full list. Each " +
+		"`field` can appear once.",
+	"scopes_supported": "Scopes to add to or exclude from `scopes_supported`.",
+	"claims_supported": "Claims to add to or exclude from `claims_supported`.",
 }
 
 var docsSAMLApp = map[string]string{
@@ -163,11 +272,19 @@ var docsSAMLApp = map[string]string{
 	"name":        "A name for the SAML application.",
 	"description": "A description for the SAML application.",
 	"logo":        "A logo for the SAML application. Should be a hosted image URL.",
+	"dark_logo":   "A logo for the application that is shown on dark backgrounds. Should be a hosted image URL.",
 	"disabled":    "Whether the application should be enabled or disabled.",
 	"assigned_role_ids": "The IDs of project-level roles that grant access to this application. Users holding any of " +
 		"these roles can access the application, in addition to users assigned to it directly or " +
 		"through their tenant. Reference the `id` attribute of `descope_role` resources (e.g., " +
 		"`descope_role.example.id`). Tenant-scoped roles are not supported.",
+	"custom_attributes": "A JSON-encoded object of custom attribute values for the application, such as `jsonencode({ team = " +
+		"\"sales\" })`, keyed by attribute name. The attributes must already be defined for the project's SSO " +
+		"applications, and a value for any other attribute fails the apply. Each value must already have the " +
+		"attribute's type, such as `5` rather than `\"5\"` for a number, and dates must be Unix timestamps in " +
+		"milliseconds, otherwise the apply fails.",
+	"created_time": "The time the application was created, as a Unix timestamp. This value is set by the server and is " +
+		"read-only.",
 	"login_page_url": "The Flow Hosting URL. When left empty the project's default login page URL is used, and the " +
 		"computed value is reflected in this attribute. Read more about using this parameter with custom " +
 		"domain [here](https://docs.descope.com/sso-integrations/applications/saml-apps).",
@@ -181,10 +298,22 @@ var docsSAMLApp = map[string]string{
 	"default_relay_state":         "The default relay state. When using IdP-initiated authentication, this value may be used as a URL to a resource in the Service Provider.",
 	"default_signature_algorithm": "The signature algorithm used to sign SAML responses. Choose one of `\"\"` (default, SHA-1) or `\"sha256\"` (SHA-256). Only applies to IdP-initiated flows — SP-initiated flows use the algorithm specified in the SP's SAML request.",
 	"attribute_mapping":           "A list of attribute mappings from Descope user attributes to SAML assertion attributes.",
+	"groups_mapping":              "A list of group mappings from Descope roles to SAML groups.",
 	"force_authentication":        "This configuration overrides the default behavior of the SSO application and forces the user to authenticate via the Descope flow, regardless of the SP's request.",
 	"logout_redirect_url": "The URL to redirect to after logout. When the service provider sends the user to the " +
 		"`idp_logout_url`, Descope logs the user out and then redirects them to this URL.",
 	"error_redirect_url": "The URL to redirect to when an error occurs.",
+	"idp_certificate": "A certificate with the public key that verifies what Descope signs. It can differ from the " +
+		"certificate in the application's metadata and signed messages, with another subject, expiry and " +
+		"fingerprint. A service provider that compares the certificate or its fingerprint, instead of only " +
+		"checking the signature, rejects sign-ins when it is configured with this value, and should load " +
+		"`idp_metadata_url` instead. This value is set by the server and is read-only.",
+	"idp_metadata_url": "The URL of the application's identity provider metadata, for service providers that load their " +
+		"configuration from it. This value is set by the server and is read-only.",
+	"idp_entity_id": "The entity ID of Descope as the application's identity provider. This value is set by the server " +
+		"and is read-only.",
+	"idp_sso_url": "The URL the service provider sends users to in order to sign in. This value is set by the server " +
+		"and is read-only.",
 	"idp_logout_url": "The logout URL of the application, to set as the sign-out URL in the service provider. This " +
 		"value is set by the server and is read-only.",
 	"single_logout_enabled": "Whether SAML Single Logout (SLO) is enabled for the application. When enabled, the service " +
@@ -234,6 +363,9 @@ var docsManualConfiguration = map[string]string{
 var docsAttributeMapping = map[string]string{
 	"name":  "The name of the attribute.",
 	"value": "The value of the attribute.",
+	"type": "The `NameFormat` URI of the SAML attribute, such as " +
+		"`urn:oasis:names:tc:SAML:2.0:attrname-format:uri`. When empty, the SAML 2.0 unspecified format is " +
+		"used.",
 }
 
 var docsWSFedApp = map[string]string{
@@ -249,11 +381,19 @@ var docsWSFedApp = map[string]string{
 	"name":        "A name for the WS-Federation application.",
 	"description": "A description for the WS-Federation application.",
 	"logo":        "A logo for the WS-Federation application. Should be a hosted image URL.",
+	"dark_logo":   "A logo for the application that is shown on dark backgrounds. Should be a hosted image URL.",
 	"disabled":    "Whether the application should be enabled or disabled.",
 	"assigned_role_ids": "The IDs of project-level roles that grant access to this application. Users holding any of " +
 		"these roles can access the application, in addition to users assigned to it directly or " +
 		"through their tenant. Reference the `id` attribute of `descope_role` resources (e.g., " +
 		"`descope_role.example.id`). Tenant-scoped roles are not supported.",
+	"custom_attributes": "A JSON-encoded object of custom attribute values for the application, such as `jsonencode({ team = " +
+		"\"sales\" })`, keyed by attribute name. The attributes must already be defined for the project's SSO " +
+		"applications, and a value for any other attribute fails the apply. Each value must already have the " +
+		"attribute's type, such as `5` rather than `\"5\"` for a number, and dates must be Unix timestamps in " +
+		"milliseconds, otherwise the apply fails.",
+	"created_time": "The time the application was created, as a Unix timestamp. This value is set by the server and is " +
+		"read-only.",
 	"realm":                       "The WS-Fed realm identifier for the application.",
 	"reply_url":                   "The default reply URL where WS-Fed responses are sent. Used for IdP-initiated flows and when no `wreply` is supplied by the RP.",
 	"reply_allowed_callback_urls": "Additional allowed `wreply` callback URLs beyond `reply_url`. Each entry may include the `*` wildcard. When the RP supplies a `wreply` parameter, it must match either the default `reply_url` or one of these patterns.",
@@ -266,14 +406,30 @@ var docsWSFedApp = map[string]string{
 		"authenticate via the Descope flow, regardless of the SP's request.",
 	"logout_redirect_url": "The URL to redirect to after logout.",
 	"error_redirect_url":  "The URL to redirect to when an error occurs.",
+	"idp_certificate": "The certificate the service provider uses to verify what Descope signs. This value is set by the " +
+		"server and is read-only.",
+	"idp_metadata_url": "The URL of the application's identity provider metadata, for service providers that load their " +
+		"configuration from it. This value is set by the server and is read-only.",
+	"idp_entity_id": "The entity ID of Descope as the application's identity provider. This value is set by the server " +
+		"and is read-only.",
+	"idp_sso_url": "The URL the service provider sends users to in order to sign in. This value is set by the server " +
+		"and is read-only.",
+	"idp_initiated_url": "The URL that starts a sign in to the application from Descope, without going through the service " +
+		"provider first. This value is set by the server and is read-only.",
+	"idp_logout_url": "The logout URL of the application, to set as the sign-out URL in the service provider. This value " +
+		"is set by the server and is read-only.",
 }
 
 var docsGroupsMapping = map[string]string{
-	"name":        "The name of the groups mapping.",
-	"type":        "The type of the groups mapping.",
-	"filter_type": "The filter type for the groups mapping.",
-	"value":       "The value of the groups mapping.",
-	"roles":       "The Descope roles that are included in the groups mapping.",
+	"name": "The name of the groups mapping.",
+	"type": "The type of the groups mapping.",
+	"filter_type": "The filter type for the groups mapping, which sets the roles that are sent. One of `roles` (the " +
+		"project roles in `roles` that the user has), `tenantRoles` (the user's tenant roles as " +
+		"`<tenantId>:<role name>`, and the project roles in `roles` that the user has), `tenantRoleNames` " +
+		"(the same as `tenantRoles` with role names only) or `appRoles` (the application's own roles in " +
+		"`roles` that the user has).",
+	"value": "The value of the groups mapping.",
+	"roles": "The Descope roles that are included in the groups mapping.",
 }
 
 var docsRoleGroupMapping = map[string]string{

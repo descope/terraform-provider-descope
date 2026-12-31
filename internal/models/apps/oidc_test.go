@@ -261,6 +261,152 @@ func TestOIDCApp(t *testing.T) {
 	testacc.Run(t, createStep, updateStep, importStep)
 }
 
+func TestOIDCAppSettings(t *testing.T) {
+	projectID := testacc.ProjectID(t)
+	a := testacc.OIDCApp(t)
+	j := testacc.JWTTemplate(t)
+	project := `project_id = "` + projectID + `"`
+	attribute := customAttributeName(a)
+	template := j.Config(project, `type = "user"`, `template = jsonencode({ custom = "value" })`)
+
+	createStep := resource.TestStep{
+		PreConfig: defineCustomAttribute(t, projectID, attribute),
+		Config: template + a.Config(project,
+			`deletion_protection = false`,
+			`client_type = "confidential"`,
+			`dark_logo = "https://example.com/dark.png"`,
+			`custom_attributes = jsonencode({ `+attribute+` = "one" })`,
+			`force_dpop = true`,
+			`no_scope_behavior = "grantDefaultScopes"`,
+			`default_scopes = ["openid", "email"]`,
+			`jwt_bearer_settings = {
+				issuers = [{
+					issuer = "https://issuer.example.com"
+					jwks_uri = "https://example.com/jwks"
+					sign_algorithm = "RS256"
+					user_info_uri = "https://example.com/userinfo"
+					external_id_field_name = "email"
+				}]
+				audience_to_use = "merged"
+				scope_to_use = "original"
+				custom_claims_to_use = "original"
+			}`,
+			`session_settings = {
+				refresh_token_expiration = "3 weeks"
+				session_token_expiration = "15 minutes"
+				key_session_token_expiration = "2 hours"
+				user_template_id = `+j.Path()+`.id
+				key_template_id = `+j.Path()+`.id
+			}`,
+			`well_known_customization = {
+				enabled = true
+				hidden_fields = ["userinfo_endpoint"]
+				removed_values = [{ field = "grant_types_supported", values = ["client_credentials"] }]
+				scopes_supported = { extra = ["custom"], excluded = ["phone"] }
+				claims_supported = { extra = ["custom"], excluded = ["phone"] }
+			}`,
+		),
+		Check: a.Check(map[string]any{
+			"dark_logo":                              "https://example.com/dark.png",
+			"custom_attributes":                      `{"` + attribute + `":"one"}`,
+			"created_time":                           testacc.AttributeMatchesPattern(`^[1-9][0-9]*$`),
+			"issuer":                                 testacc.AttributeIsSet,
+			"discovery_url":                          testacc.AttributeIsSet,
+			"force_dpop":                             true,
+			"no_scope_behavior":                      "grantDefaultScopes",
+			"default_scopes":                         []string{"openid", "email"},
+			"jwt_bearer_settings.issuers.#":          1,
+			"jwt_bearer_settings.issuers.0.issuer":   "https://issuer.example.com",
+			"jwt_bearer_settings.issuers.0.jwks_uri": "https://example.com/jwks",
+			"jwt_bearer_settings.issuers.0.sign_algorithm":         "RS256",
+			"jwt_bearer_settings.issuers.0.user_info_uri":          "https://example.com/userinfo",
+			"jwt_bearer_settings.issuers.0.external_id_field_name": "email",
+			"jwt_bearer_settings.audience_to_use":                  "merged",
+			"jwt_bearer_settings.scope_to_use":                     "original",
+			"jwt_bearer_settings.custom_claims_to_use":             "original",
+			"session_settings.refresh_token_expiration":            "3 weeks",
+			"session_settings.session_token_expiration":            "15 minutes",
+			"session_settings.key_session_token_expiration":        "2 hours",
+			"session_settings.user_template_id":                    testacc.AttributeIsSet,
+			"session_settings.key_template_id":                     testacc.AttributeIsSet,
+			"mtls_client_auth_methods":                             testacc.AttributeIsNotSet,
+			"well_known_customization.enabled":                     true,
+			"well_known_customization.hidden_fields":               []string{"userinfo_endpoint"},
+			"well_known_customization.removed_values.0.field":      "grant_types_supported",
+			"well_known_customization.scopes_supported.extra":      []string{"custom"},
+			"well_known_customization.claims_supported.excluded":   []string{"phone"},
+		}),
+	}
+
+	importStep := resource.TestStep{
+		ResourceName:            a.Path(),
+		ImportState:             true,
+		ImportStateVerify:       true,
+		ImportStateIdFunc:       testacc.GenerateImportStateID(a.Path(), "project_id", "id"),
+		ImportStateVerifyIgnore: []string{"deletion_protection"},
+	}
+
+	updateStep := resource.TestStep{
+		Config: template + a.Config(project,
+			`deletion_protection = false`,
+			`client_type = "confidential"`,
+			`custom_attributes = jsonencode({ `+attribute+` = "two" })`,
+			`no_scope_behavior = "grantDefaultScopes"`,
+			`default_scopes = ["profile"]`,
+			`jwt_bearer_settings = {
+				issuers = [
+					{ issuer = "https://second.example.com", jwks_uri = "https://example.com/jwks2" },
+					{ issuer = "https://issuer.example.com", jwks_uri = "https://example.com/jwks" },
+				]
+			}`,
+			`session_settings = {
+				refresh_token_expiration = "4 weeks"
+				session_token_expiration = "20 minutes"
+			}`,
+			`well_known_customization = {
+				hidden_fields = ["revocation_endpoint"]
+			}`,
+		),
+		Check: a.Check(map[string]any{
+			"dark_logo":                                     "",
+			"custom_attributes":                             `{"` + attribute + `":"two"}`,
+			"force_dpop":                                    false,
+			"no_scope_behavior":                             "grantDefaultScopes",
+			"default_scopes":                                []string{"profile"},
+			"jwt_bearer_settings.issuers.#":                 2,
+			"jwt_bearer_settings.issuers.0.issuer":          "https://second.example.com",
+			"jwt_bearer_settings.issuers.1.jwks_uri":        "https://example.com/jwks",
+			"jwt_bearer_settings.audience_to_use":           "request",
+			"session_settings.refresh_token_expiration":     "4 weeks",
+			"session_settings.key_session_token_expiration": "0 seconds",
+			"session_settings.user_template_id":             "",
+			"well_known_customization.enabled":              false,
+			"well_known_customization.hidden_fields":        []string{"revocation_endpoint"},
+			"well_known_customization.removed_values.#":     0,
+		}),
+	}
+
+	resetStep := resource.TestStep{
+		Config: a.Config(project, `deletion_protection = false`),
+		Check: a.Check(map[string]any{
+			"client_type":                              "confidential",
+			"dark_logo":                                "",
+			"custom_attributes":                        "{}",
+			"force_dpop":                               false,
+			"no_scope_behavior":                        "legacyNoScopePolicy",
+			"default_scopes":                           []string{},
+			"jwt_bearer_settings.issuers.#":            0,
+			"jwt_bearer_settings.audience_to_use":      "request",
+			"jwt_bearer_settings.custom_claims_to_use": "",
+			"session_settings":                         testacc.AttributeIsNotSet,
+			"well_known_customization.enabled":         false,
+			"well_known_customization.hidden_fields":   []string{},
+		}),
+	}
+
+	testacc.RunWithDestroyCheck(t, "descope_oidc_app", createStep, importStep, updateStep, resetStep)
+}
+
 func TestOIDCAppImportedClient(t *testing.T) {
 	projectID := testacc.ProjectID(t)
 	a := testacc.OIDCApp(t)
@@ -351,4 +497,17 @@ func TestOIDCAppDefaultApplication(t *testing.T) {
 			},
 		},
 	)
+}
+
+func customAttributeName(app *testacc.Resource) string {
+	return "tfattr" + app.Name[len(app.Name)-8:]
+}
+
+func defineCustomAttribute(t *testing.T, projectID, name string) func() {
+	return func() {
+		testacc.OutOfBandPost(t, projectID, "/v1/mgmt/apps/federated/customattributes/create", map[string]any{"attributes": []any{map[string]any{"name": name, "type": 1}}})
+		t.Cleanup(func() {
+			testacc.OutOfBandPost(t, projectID, "/v1/mgmt/apps/federated/customattributes/delete", map[string]any{"names": []string{name}})
+		})
+	}
 }

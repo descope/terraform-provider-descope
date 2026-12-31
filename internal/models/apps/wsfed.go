@@ -2,8 +2,11 @@ package apps
 
 import (
 	"context"
+	"reflect"
 
 	"github.com/descope/terraform-provider-descope/internal/attrs/boolattr"
+	"github.com/descope/terraform-provider-descope/internal/attrs/intattr"
+	"github.com/descope/terraform-provider-descope/internal/attrs/jsonattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/listattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/stringattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/strsetattr"
@@ -11,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 var WSFedAppSchema = schema.Schema{
@@ -25,8 +29,11 @@ var WSFedAppAttributes = map[string]schema.Attribute{
 	"name":                stringattr.Required(stringattr.StandardLenValidator),
 	"description":         stringattr.Default("", stringvalidator.LengthAtMost(100000)),
 	"logo":                stringattr.Default(""),
+	"dark_logo":           stringattr.Default(""),
 	"disabled":            boolattr.Default(false),
 	"assigned_role_ids":   strsetattr.Default(),
+	"custom_attributes":   stringattr.Default("{}", stringattr.NonEmptyValidator, stringattr.JSONValidator(), jsonattr.UseStateWhenEquivalent()),
+	"created_time":        intattr.Generated(),
 
 	"realm":                       stringattr.Default(""),
 	"reply_url":                   stringattr.Default(""),
@@ -37,6 +44,12 @@ var WSFedAppAttributes = map[string]schema.Attribute{
 	"force_authentication":        boolattr.Default(false),
 	"logout_redirect_url":         stringattr.Default(""),
 	"error_redirect_url":          stringattr.Default(""),
+	"idp_certificate":             stringattr.Generated(),
+	"idp_metadata_url":            stringattr.Generated(),
+	"idp_entity_id":               stringattr.Generated(),
+	"idp_sso_url":                 stringattr.Generated(),
+	"idp_initiated_url":           stringattr.Generated(),
+	"idp_logout_url":              stringattr.Generated(),
 }
 
 // Model
@@ -48,8 +61,11 @@ type WSFedAppModel struct {
 	Name               stringattr.Type `tfsdk:"name"`
 	Description        stringattr.Type `tfsdk:"description"`
 	Logo               stringattr.Type `tfsdk:"logo"`
+	DarkLogo           stringattr.Type `tfsdk:"dark_logo"`
 	Disabled           boolattr.Type   `tfsdk:"disabled"`
 	AssignedRoleIDs    strsetattr.Type `tfsdk:"assigned_role_ids"`
+	CustomAttributes   jsonattr.Type   `tfsdk:"custom_attributes"`
+	CreatedTime        intattr.Type    `tfsdk:"created_time"`
 
 	Realm                    stringattr.Type                      `tfsdk:"realm"`
 	ReplyURL                 stringattr.Type                      `tfsdk:"reply_url"`
@@ -60,10 +76,16 @@ type WSFedAppModel struct {
 	ForceAuthentication      boolattr.Type                        `tfsdk:"force_authentication"`
 	LogoutRedirectURL        stringattr.Type                      `tfsdk:"logout_redirect_url"`
 	ErrorRedirectURL         stringattr.Type                      `tfsdk:"error_redirect_url"`
+	IDPCertificate           stringattr.Type                      `tfsdk:"idp_certificate"`
+	IDPMetadataURL           stringattr.Type                      `tfsdk:"idp_metadata_url"`
+	IDPEntityID              stringattr.Type                      `tfsdk:"idp_entity_id"`
+	IDPSSOURL                stringattr.Type                      `tfsdk:"idp_sso_url"`
+	IDPInitiatedURL          stringattr.Type                      `tfsdk:"idp_initiated_url"`
+	IDPLogoutURL             stringattr.Type                      `tfsdk:"idp_logout_url"`
 }
 
 func (m *WSFedAppModel) Values(h *helpers.Handler) map[string]any {
-	data := sharedAppValues(h, m.ID, m.Name, m.Description, m.Logo, m.Disabled)
+	data := sharedAppValues(h, m.ID, m.Name, m.Description, m.Logo, m.DarkLogo, m.Disabled, m.CustomAttributes)
 	strsetattr.Get(m.AssignedRoleIDs, data, "assignedRoleIds", h)
 	stringattr.Get(m.Realm, data, "realm")
 	stringattr.Get(m.ReplyURL, data, "replyUrl")
@@ -78,7 +100,7 @@ func (m *WSFedAppModel) Values(h *helpers.Handler) map[string]any {
 }
 
 func (m *WSFedAppModel) SetValues(h *helpers.Handler, data map[string]any) {
-	setSharedAppValues(h, data, &m.ID, &m.Name, &m.Description, &m.Logo, &m.Disabled)
+	setSharedAppValues(h, data, &m.ID, &m.Name, &m.Description, &m.Logo, &m.DarkLogo, &m.Disabled, &m.CustomAttributes, &m.CreatedTime)
 	strsetattr.Set(&m.AssignedRoleIDs, data, "assignedRoleIds", h)
 	if settings, ok := data["wsfedSettings"].(map[string]any); ok {
 		stringattr.Set(&m.Realm, settings, "realm")
@@ -90,6 +112,19 @@ func (m *WSFedAppModel) SetValues(h *helpers.Handler, data map[string]any) {
 		boolattr.Set(&m.ForceAuthentication, settings, "forceAuthentication")
 		stringattr.Set(&m.LogoutRedirectURL, settings, "logoutRedirectUrl")
 		stringattr.Set(&m.ErrorRedirectURL, settings, "errorRedirectUrl")
+		stringattr.Set(&m.IDPCertificate, settings, "idpCert")
+		stringattr.Set(&m.IDPMetadataURL, settings, "idpMetadataUrl")
+		stringattr.Set(&m.IDPEntityID, settings, "idpEntityId")
+		stringattr.Set(&m.IDPSSOURL, settings, "idpSsoUrl")
+		stringattr.Set(&m.IDPInitiatedURL, settings, "idpInitiatedUrl")
+		stringattr.Set(&m.IDPLogoutURL, settings, "idpLogoutUrl")
+	}
+}
+
+func (m *WSFedAppModel) ModifyPlan(_ *helpers.Handler, _, state *WSFedAppModel) {
+	if !reflect.DeepEqual(m, state) {
+		m.IDPMetadataURL, m.IDPEntityID, m.IDPSSOURL = types.StringUnknown(), types.StringUnknown(), types.StringUnknown()
+		m.IDPInitiatedURL, m.IDPLogoutURL = types.StringUnknown(), types.StringUnknown()
 	}
 }
 
