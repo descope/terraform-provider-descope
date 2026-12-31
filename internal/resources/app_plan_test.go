@@ -17,15 +17,42 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+var oidcAppPlanConfig = map[string]any{
+	"client_type":              "public",
+	"jwt_bearer_settings":      map[string]any{"issuers": []any{map[string]any{"issuer": "https://issuer.example.com"}}},
+	"mtls_client_auth_methods": map[string]any{"self_signed_tls_client_auth": []any{map[string]any{"name": "cert", "pem": "pem"}}},
+}
+
 var appPlanTests = []struct {
 	resource string
 	schema   schema.Schema
 	config   map[string]any
 	urls     []string
 }{
-	{"descope_oidc_app", apps.OIDCAppSchema, map[string]any{"client_type": "public"}, []string{"issuer", "discovery_url"}},
+	{"descope_oidc_app", apps.OIDCAppSchema, oidcAppPlanConfig, []string{"issuer", "discovery_url"}},
 	{"descope_saml_app", apps.SAMLAppSchema, map[string]any{}, []string{"idp_metadata_url", "idp_entity_id", "idp_sso_url"}},
 	{"descope_wsfed_app", apps.WSFedAppSchema, map[string]any{}, []string{"idp_metadata_url", "idp_entity_id", "idp_sso_url", "idp_initiated_url", "idp_logout_url"}},
+}
+
+func appPlanValue(typ tftypes.Type, v any) tftypes.Value {
+	switch v := v.(type) {
+	case map[string]any:
+		objectType, _ := typ.(tftypes.Object)
+		attrs := map[string]tftypes.Value{}
+		for name, attrType := range objectType.AttributeTypes {
+			attrs[name] = appPlanValue(attrType, v[name])
+		}
+		return tftypes.NewValue(typ, attrs)
+	case []any:
+		listType, _ := typ.(tftypes.List)
+		elems := []tftypes.Value{}
+		for _, elem := range v {
+			elems = append(elems, appPlanValue(listType.ElementType, elem))
+		}
+		return tftypes.NewValue(typ, elems)
+	default:
+		return tftypes.NewValue(typ, v)
+	}
 }
 
 func TestAppURLsPlan(t *testing.T) {
@@ -65,19 +92,24 @@ func TestAppURLsPlan(t *testing.T) {
 
 			config := map[string]tftypes.Value{"project_id": text("P1"), "name": text("app"), "custom_attributes": text(`{"a":1}`)}
 			for name, v := range tc.config {
-				config[name] = tftypes.NewValue(appType.AttributeTypes[name], v)
+				config[name] = appPlanValue(appType.AttributeTypes[name], v)
 			}
 			_, state := plan(tftypes.NewValue(appType, nil), object(config), object(config))
 			for name, v := range state {
 				if !v.IsKnown() {
 					require.True(t, tc.schema.Attributes[name].IsComputed())
-					state[name] = tftypes.NewValue(appType.AttributeTypes[name], nil)
-					if appType.AttributeTypes[name].Is(tftypes.String) {
-						state[name] = text("stored")
-					} else if appType.AttributeTypes[name].Is(tftypes.Number) {
-						state[name] = tftypes.NewValue(tftypes.Number, 1)
-					}
 				}
+				state[name], err = tftypes.Transform(v, func(_ *tftypes.AttributePath, v tftypes.Value) (tftypes.Value, error) {
+					if v.IsKnown() {
+						return v, nil
+					} else if v.Type().Is(tftypes.String) {
+						return text("stored"), nil
+					} else if v.Type().Is(tftypes.Number) {
+						return tftypes.NewValue(tftypes.Number, 1), nil
+					}
+					return tftypes.NewValue(v.Type(), nil), nil
+				})
+				require.NoError(t, err)
 			}
 
 			update := func(name, value string) (tftypes.Value, map[string]tftypes.Value) {
@@ -93,6 +125,23 @@ func TestAppURLsPlan(t *testing.T) {
 
 			reformatted, _ := update("custom_attributes", `{ "a": 1 }`)
 			require.True(t, reformatted.Equal(object(state)), "expected no changes, got %s", reformatted)
+
+			if tc.resource != "descope_oidc_app" {
+				return
+			}
+			unknownURI := maps.Clone(config)
+			unknownURI["jwt_bearer_settings"], err = tftypes.Transform(config["jwt_bearer_settings"], func(p *tftypes.AttributePath, v tftypes.Value) (tftypes.Value, error) {
+				if p.LastStep() == tftypes.AttributeName("jwks_uri") {
+					return tftypes.NewValue(tftypes.String, tftypes.UnknownValue), nil
+				}
+				return v, nil
+			})
+			require.NoError(t, err)
+			proposed := maps.Clone(state)
+			proposed["jwt_bearer_settings"] = unknownURI["jwt_bearer_settings"]
+			_, planned := plan(object(state), object(proposed), object(unknownURI))
+			require.False(t, planned["jwt_bearer_settings"].IsFullyKnown())
+			require.False(t, planned["issuer"].IsKnown())
 		})
 	}
 }

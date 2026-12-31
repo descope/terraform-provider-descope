@@ -3,6 +3,7 @@ package apps
 import (
 	"context"
 	"reflect"
+	"slices"
 
 	"github.com/descope/terraform-provider-descope/internal/attrs/boolattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/intattr"
@@ -17,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
 var OIDCAppSchema = schema.Schema{
@@ -191,7 +193,12 @@ func (m *OIDCAppModel) ModifyPlan(h *helpers.Handler, config, state *OIDCAppMode
 	if config.ID.IsNull() {
 		m.validateDefaultApp(h, state.ID)
 	}
-	if !reflect.DeepEqual(m, state) {
+	restored := *m
+	restored.JWTBearerSettings = stateWhenOnlyComputedUnknown(h, config.JWTBearerSettings, m.JWTBearerSettings, state.JWTBearerSettings)
+	restored.MTLSClientAuthMethods = stateWhenOnlyComputedUnknown(h, config.MTLSClientAuthMethods, m.MTLSClientAuthMethods, state.MTLSClientAuthMethods)
+	if reflect.DeepEqual(&restored, state) {
+		*m = restored
+	} else {
 		m.Issuer, m.DiscoveryURL = types.StringUnknown(), types.StringUnknown()
 	}
 	// the backend materializes a client_secret and a client_id when an app without them is switched to a modern client type
@@ -204,6 +211,23 @@ func (m *OIDCAppModel) ModifyPlan(h *helpers.Handler, config, state *OIDCAppMode
 	if m.ClientType.IsUnknown() || m.ClientType.ValueString() == "confidential" {
 		m.ClientSecret = types.StringUnknown()
 	}
+}
+
+func stateWhenOnlyComputedUnknown[T any](h *helpers.Handler, config, plan, state objattr.Type[T]) objattr.Type[T] {
+	if !state.IsSet() {
+		return plan
+	}
+	configValue, configErr := config.ToTerraformValue(h.Ctx)
+	planValue, planErr := plan.ToTerraformValue(h.Ctx)
+	stateValue, stateErr := state.ToTerraformValue(h.Ctx)
+	if configErr != nil || planErr != nil || stateErr != nil || !configValue.IsFullyKnown() {
+		return plan
+	}
+	diffs, err := planValue.Diff(stateValue)
+	if err != nil || slices.ContainsFunc(diffs, func(d tftypes.ValueDiff) bool { return d.Value1 == nil || d.Value1.IsKnown() }) {
+		return plan
+	}
+	return state
 }
 
 const (
