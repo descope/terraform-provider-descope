@@ -137,10 +137,58 @@ func TestAccessKeyAttribute(t *testing.T) {
 				type = "string"
 			`),
 			Check: a.Check(map[string]any{
-				"id":   "tfaccakenv",
-				"name": "Environment",
-				"type": "string",
+				"id":           "tfaccakenv",
+				"name":         "Environment",
+				"type":         "string",
+				"tenant_level": false,
 			}),
+		},
+		// enabling tenant_level forces a replacement (the backend rejects an in-place change)
+		resource.TestStep{
+			Config: a.Block(`
+				project_id = "` + projectID + `"
+				id = "tfaccakenv"
+				name = "Environment"
+				type = "string"
+				tenant_level = true
+			`),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(a.Path(), plancheck.ResourceActionDestroyBeforeCreate)},
+			},
+			Check: a.Check(map[string]any{"tenant_level": true}),
+		},
+		// updating the display name of a tenant level attribute is an in-place update
+		resource.TestStep{
+			Config: a.Block(`
+				project_id = "` + projectID + `"
+				id = "tfaccakenv"
+				name = "Environment Updated"
+				type = "string"
+				tenant_level = true
+			`),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(a.Path(), plancheck.ResourceActionUpdate)},
+			},
+			Check: a.Check(map[string]any{"name": "Environment Updated", "tenant_level": true}),
+		},
+		resource.TestStep{
+			ResourceName:      a.Path(),
+			ImportState:       true,
+			ImportStateVerify: true,
+			ImportStateIdFunc: testacc.GenerateImportStateID(a.Path(), "project_id", "id"),
+		},
+		// removing tenant_level resets it, which also forces a replacement
+		resource.TestStep{
+			Config: a.Block(`
+				project_id = "` + projectID + `"
+				id = "tfaccakenv"
+				name = "Environment Updated"
+				type = "string"
+			`),
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(a.Path(), plancheck.ResourceActionDestroyBeforeCreate)},
+			},
+			Check: a.Check(map[string]any{"tenant_level": false}),
 		},
 	)
 }
@@ -197,6 +245,26 @@ func TestInboundAppAttribute(t *testing.T) {
 			ResourceName:      a.Path(),
 			ImportState:       true,
 			ImportStateIdFunc: testacc.GenerateImportStateID(a.Path(), "project_id", "id"),
+		},
+	)
+}
+
+func TestAccessKeyAttributeCreateTenantLevel(t *testing.T) {
+	projectID := testacc.ProjectID(t)
+	a := testacc.AccessKeyAttribute(t)
+	testacc.Run(t,
+		resource.TestStep{
+			Config: a.Block(`
+				project_id = "` + projectID + `"
+				id = "tfaccakregion"
+				name = "Region"
+				type = "string"
+				tenant_level = true
+			`),
+			Check: a.Check(map[string]any{
+				"id":           "tfaccakregion",
+				"tenant_level": true,
+			}),
 		},
 	)
 }

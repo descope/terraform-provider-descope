@@ -291,6 +291,11 @@ var docsAccessKeyAttribute = map[string]string{
 		"\"multiselect\", \"date\", \"monthday\". Changing this value will require the resource to be deleted and " +
 		"recreated.",
 	"select_options": "The list of options to choose from when the attribute type is \"singleselect\" or \"multiselect\".",
+	"tenant_level": "Whether the attribute holds a separate value for each tenant an access key belongs to, instead of a " +
+		"single project level value. Changing this value will require the resource to be deleted and " +
+		"recreated, which also deletes the values stored for the attribute on all access keys. For an " +
+		"attribute that was made tenant level outside Terraform and then imported, set this to `true` before " +
+		"applying.",
 	"widget_authorization": "Determines the permissions users are required to have to access this attribute in the user management " +
 		"widget.",
 }
