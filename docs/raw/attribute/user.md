@@ -59,8 +59,9 @@ tenant_level
 - Type: `bool`
 
 Whether the attribute holds a separate value for each tenant a user belongs to, instead of a single
-project level value. Changing this value will require the resource to be deleted and recreated, which
-also deletes the values stored for the attribute on all users.
+project level value. Changing this value will require the resource to be deleted and recreated,
+which also deletes the values stored for the attribute on all users. For an attribute that was made
+tenant level outside Terraform and then imported, set this to `true` before applying.
 
 
 
