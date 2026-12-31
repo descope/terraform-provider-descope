@@ -33,6 +33,7 @@ var replaceModifierAllowlist = map[string]bool{
 	"descope_voice_template method":         true,
 	"descope_user_attribute id":             true,
 	"descope_user_attribute type":           true,
+	"descope_user_attribute tenant_level":   true,
 	"descope_tenant_attribute id":           true,
 	"descope_tenant_attribute type":         true,
 	"descope_access_key_attribute id":       true,
