@@ -93,6 +93,7 @@ var generativeSkippedAttributes = map[string]string{
 	"descope_inbound_app.client_assertions":               "nested key objects, exercised by the inbound-app scenario",
 	"descope_inbound_app.workload_client_assertions":      "nested trust objects, exercised by the inbound-app scenario",
 	"descope_password_settings.expiration_weeks":          "requires expiration=true pairing, set explicitly",
+	"descope_password_settings.expiration_days":           "overrides expiration_weeks, exercised by the password settings test",
 	"descope_password_settings.lock_attempts":             "requires lock=true pairing, set explicitly",
 	"descope_password_settings.reuse_amount":              "requires reuse=true pairing, set explicitly",
 	"descope_session_settings.inactivity_time":            "requires enable_inactivity=true pairing",
