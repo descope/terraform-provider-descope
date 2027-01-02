@@ -29,6 +29,7 @@ Manages the project-level password authentication settings. This is a singleton 
 - `email_template_id` (String) The ID of the email template for password reset emails, taken from a `descope_email_template` resource with its `method` set to `password`. The same template serves both the magic link and enchanted link reset flows. An empty value (the default) selects the built-in System template.
 - `enforce_strength` (String) Use zxcvbn to calculate the strength of a given password and enforce a minimum level of strength.
 - `expiration` (Boolean) Whether users are required to change their password periodically.
+- `expiration_days` (Number) The number of days after which a user's password expires and they need to replace it, for a period that isn't a whole number of weeks, such as 90 days. When this is not `0` it takes precedence over `expiration_weeks`.
 - `expiration_weeks` (Number) The number of weeks after which a user's password expires and they need to replace it.
 - `external_email_template_id` (String) The ID of an email template hosted by the email connector's provider, to send instead of a Descope template. An empty value (the default) sends the Descope template selected by `email_template_id`.
 - `lock` (Boolean) Whether the user account should be locked after a specified number of failed login attempts.
