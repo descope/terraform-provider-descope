@@ -38,6 +38,7 @@ var PasswordSettingsAttributes = map[string]schema.Attribute{
 	"disallow_email_match":       boolattr.Default(false),
 	"expiration":                 boolattr.Default(false),
 	"expiration_weeks":           intattr.Default(20, int64validator.Between(1, 999)),
+	"expiration_days":            intattr.Default(0, int64validator.Between(0, 6993)),
 	"reuse":                      boolattr.Default(false),
 	"reuse_amount":               intattr.Default(10, int64validator.Between(1, 50)),
 	"lock":                       boolattr.Default(false),
@@ -67,6 +68,7 @@ type PasswordSettingsModel struct {
 	DisallowEmailMatch      boolattr.Type                          `tfsdk:"disallow_email_match"`
 	Expiration              boolattr.Type                          `tfsdk:"expiration"`
 	ExpirationWeeks         intattr.Type                           `tfsdk:"expiration_weeks"`
+	ExpirationDays          intattr.Type                           `tfsdk:"expiration_days"`
 	Reuse                   boolattr.Type                          `tfsdk:"reuse"`
 	ReuseAmount             intattr.Type                           `tfsdk:"reuse_amount"`
 	Lock                    boolattr.Type                          `tfsdk:"lock"`
@@ -95,6 +97,7 @@ func (m *PasswordSettingsModel) Values(h *helpers.Handler) map[string]any {
 	boolattr.Get(m.DisallowEmailMatch, data, "disallowEmailMatch")
 	boolattr.Get(m.Expiration, data, "expiration")
 	intattr.Get(m.ExpirationWeeks, data, "expirationWeeks")
+	intattr.Get(m.ExpirationDays, data, "expirationDays")
 	boolattr.Get(m.Reuse, data, "reuse")
 	intattr.Get(m.ReuseAmount, data, "reuseAmount")
 	boolattr.Get(m.Lock, data, "lock")
@@ -128,7 +131,13 @@ func (m *PasswordSettingsModel) SetValues(h *helpers.Handler, data map[string]an
 	stringattr.Set(&m.DisallowedCharacters, data, "disallowedCharacters")
 	boolattr.Set(&m.DisallowEmailMatch, data, "disallowEmailMatch")
 	boolattr.Set(&m.Expiration, data, "expiration")
-	intattr.Set(&m.ExpirationWeeks, data, "expirationWeeks")
+	intattr.SetDefault(&m.ExpirationDays, data, "expirationDays", 0)
+	if m.ExpirationDays.ValueInt64() == 0 {
+		intattr.Set(&m.ExpirationWeeks, data, "expirationWeeks")
+	} else if m.ExpirationWeeks.IsNull() || m.ExpirationWeeks.IsUnknown() {
+		// The backend derives the weeks from the days, so the configured value is kept and an import gets the default
+		m.ExpirationWeeks = intattr.Value(20)
+	}
 	boolattr.Set(&m.Reuse, data, "reuse")
 	intattr.Set(&m.ReuseAmount, data, "reuseAmount")
 	boolattr.Set(&m.Lock, data, "lock")

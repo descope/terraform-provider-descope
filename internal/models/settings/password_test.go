@@ -45,6 +45,7 @@ func TestPasswordSettings(t *testing.T) {
 				"disallow_email_match":    false,
 				"expiration":              false,
 				"expiration_weeks":        20,
+				"expiration_days":         0,
 				"reuse":                   false,
 				"reuse_amount":            10,
 				"lock":                    false,
@@ -89,6 +90,19 @@ func TestPasswordSettings(t *testing.T) {
 				"temporary_lock_duration": "10 minutes",
 				"enforce_strength":        "strong",
 				"mask_errors":             false,
+			}),
+		},
+		// the days take precedence, and the weeks keep their configured value
+		resource.TestStep{
+			Config: m.Block(`
+				project_id = "` + projectID + `"
+				expiration = true
+				expiration_days = 90
+			`),
+			Check: m.Check(map[string]any{
+				"expiration":       true,
+				"expiration_days":  90,
+				"expiration_weeks": 20,
 			}),
 		},
 		// removing optional fields reverts them to their defaults

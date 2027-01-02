@@ -124,6 +124,18 @@ The number of weeks after which a user's password expires and they need to repla
 
 
 
+expiration_days
+---------------
+
+- Type: `int`
+- Default: `0`
+
+The number of days after which a user's password expires and they need to replace it, for a
+period that isn't a whole number of weeks, such as 90 days. When this is not `0` it takes
+precedence over `expiration_weeks`.
+
+
+
 reuse
 -----
 

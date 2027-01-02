@@ -3175,10 +3175,13 @@ var docsPasswordSettings = map[string]string{
 		"time.",
 	"expiration":       "Whether users are required to change their password periodically.",
 	"expiration_weeks": "The number of weeks after which a user's password expires and they need to replace it.",
-	"reuse":            "Whether to forbid password reuse when users change their password.",
-	"reuse_amount":     "The number of previous passwords whose hashes are kept to prevent users from reusing old passwords.",
-	"lock":             "Whether the user account should be locked after a specified number of failed login attempts.",
-	"lock_attempts":    "The number of failed login attempts allowed before an account is locked.",
+	"expiration_days": "The number of days after which a user's password expires and they need to replace it, for a " +
+		"period that isn't a whole number of weeks, such as 90 days. When this is not `0` it takes " +
+		"precedence over `expiration_weeks`.",
+	"reuse":         "Whether to forbid password reuse when users change their password.",
+	"reuse_amount":  "The number of previous passwords whose hashes are kept to prevent users from reusing old passwords.",
+	"lock":          "Whether the user account should be locked after a specified number of failed login attempts.",
+	"lock_attempts": "The number of failed login attempts allowed before an account is locked.",
 	"temporary_lock": "Whether the user account should be temporarily locked after a specified number of failed login " +
 		"attempts.",
 	"temporary_lock_attempts": "The number of failed login attempts allowed before an account is temporarily locked.",
