@@ -23,7 +23,7 @@ var SAMLAppSchema = schema.Schema{
 var SAMLAppAttributes = map[string]schema.Attribute{
 	"id":                  stringattr.Optional(stringplanmodifier.RequiresReplace(), appIDValidator),
 	"project_id":          stringattr.Required(stringplanmodifier.RequiresReplace()),
-	"deletion_protection": boolattr.Tristate(),
+	"deletion_protection": boolattr.Nullable(),
 	"name":                stringattr.Required(stringattr.StandardLenValidator),
 	"description":         stringattr.Default("", stringvalidator.LengthAtMost(100000)),
 	"logo":                stringattr.Default(""),

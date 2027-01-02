@@ -20,16 +20,18 @@ func TestAmplitudeConnector(t *testing.T) {
 				api_key = "mhvece"
 				server_url = "wluvduhqc"
 				server_zone = "lr32nx7xfo"
+				browser_api_key = "i2wphbgf4wxvg"
 			`),
 			Check: c.Check(map[string]any{
-				"id":          testacc.AttributeIsSet,
-				"project_id":  testacc.AttributeIsSet,
-				"name":        c.Name,
-				"description": "",
-				"disabled":    false,
-				"api_key":     "mhvece",
-				"server_url":  "wluvduhqc",
-				"server_zone": "lr32nx7xfo",
+				"id":              testacc.AttributeIsSet,
+				"project_id":      testacc.AttributeIsSet,
+				"name":            c.Name,
+				"description":     "",
+				"disabled":        false,
+				"api_key":         "mhvece",
+				"server_url":      "wluvduhqc",
+				"server_zone":     "lr32nx7xfo",
+				"browser_api_key": "i2wphbgf4wxvg",
 			}),
 		},
 		// update the connector in place with changed field values
@@ -41,13 +43,15 @@ func TestAmplitudeConnector(t *testing.T) {
 				api_key = "24ynkg"
 				server_url = "s6qec2iy2"
 				server_zone = "f245iaqq5o"
+				browser_api_key = "v2sqwpoay2euu"
 			`),
 			Check: c.Check(map[string]any{
-				"description": "updated",
-				"disabled":    true,
-				"api_key":     "24ynkg",
-				"server_url":  "s6qec2iy2",
-				"server_zone": "f245iaqq5o",
+				"description":     "updated",
+				"disabled":        true,
+				"api_key":         "24ynkg",
+				"server_url":      "s6qec2iy2",
+				"server_zone":     "f245iaqq5o",
+				"browser_api_key": "v2sqwpoay2euu",
 			}),
 		},
 	)

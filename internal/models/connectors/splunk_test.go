@@ -24,6 +24,9 @@ func TestSplunkConnector(t *testing.T) {
 				audit_filters = [{ key = "actions", operator = "includes", values = ["kekpon4oj34w"] }]
 				company_audits_disabled = true
 				troubleshoot_log_enabled = false
+				auto_trigger = false
+				auto_trigger_flow_scope = "all"
+				auto_trigger_step_types = ["screens", "actions", "conditions", "connectors", "errors"]
 			`),
 			Check: c.Check(map[string]any{
 				"id":                       testacc.AttributeIsSet,
@@ -38,6 +41,9 @@ func TestSplunkConnector(t *testing.T) {
 				"audit_filters.0.values":   []string{"kekpon4oj34w"},
 				"company_audits_disabled":  true,
 				"troubleshoot_log_enabled": false,
+				"auto_trigger":             false,
+				"auto_trigger_flow_scope":  "all",
+				"auto_trigger_step_types":  []string{"screens", "actions", "conditions", "connectors", "errors"},
 			}),
 		},
 		// update the connector in place with changed field values
@@ -53,6 +59,9 @@ func TestSplunkConnector(t *testing.T) {
 				audit_filters = [{ key = "actions", operator = "includes", values = ["po4by43vyqpb"] }]
 				company_audits_disabled = false
 				troubleshoot_log_enabled = true
+				auto_trigger = false
+				auto_trigger_flow_scope = "all"
+				auto_trigger_step_types = ["screens", "actions", "conditions", "connectors", "errors"]
 			`),
 			Check: c.Check(map[string]any{
 				"description":              "updated",
@@ -64,6 +73,9 @@ func TestSplunkConnector(t *testing.T) {
 				"audit_filters.0.values":   []string{"po4by43vyqpb"},
 				"company_audits_disabled":  false,
 				"troubleshoot_log_enabled": true,
+				"auto_trigger":             false,
+				"auto_trigger_flow_scope":  "all",
+				"auto_trigger_step_types":  []string{"screens", "actions", "conditions", "connectors", "errors"},
 			}),
 		},
 	)

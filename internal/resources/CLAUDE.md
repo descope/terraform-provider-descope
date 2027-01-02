@@ -49,7 +49,8 @@ closures, as in `lists.go` and `authorization.go`, and the fix belongs in the ba
    `inboundapp`, and implement `helpers.DeletionProtectionDefaulter` returning true to protect by default. The
    attribute is never sent in `Values()` or read in `SetValues()`.
 6. **Documentation.** Run `make terragen`, which writes the placeholders in `docs/raw/<package>/` and exits with an
-   error by design. Replace every `//` placeholder with a description, then run `make terragen` and `make docs`.
+   error by design. Replace every `//` placeholder with a description, then run `make terragen`. Add the resource to
+   the table in `templates/index.md.tmpl`, which is written by hand and not checked by anything, and run `make docs`.
 7. **Acceptance test.** Add a helper for the resource in `tools/testacc/resource.go`, then a test in the model's
    package using `testacc.RunWithDestroyCheck`, or `testacc.Run` for singletons and method-scoped resources. Pack as
    many attributes into each step as possible, since every step is a full plan and apply, and include an import step
@@ -71,3 +72,14 @@ way, so a new shape changes both:
 - Entity: `<project_id>/<id>`
 - Entity scoped by `method` or `app_id`: `<project_id>/<scope>/<id>`
 - Resource without a `project_id` attribute, such as company-level resources and `descope_project` itself: `<id>`
+
+## Adding a data source
+
+Data sources live in `internal/datasources/` and use `newDataSource` with a read closure over `infra.Client`. The
+model goes in `internal/models/<package>/` and is declared like a resource model, with the resource `schema` package
+and the `*attr` helpers, so terragen documents it the same way. It implements `helpers.DataSourceModel`: `Values()`
+returns what the read closure needs, and `SetValues()` fills in the computed attributes.
+
+`toDataSourceSchema` converts the schema, dropping defaults and plan modifiers. It only supports string, bool and int64
+attributes and panics on any other type, so extend it when a data source needs one. Register the constructor in
+`DataSources()` in `internal/provider/provider.go`.

@@ -30,11 +30,12 @@ type Connector struct {
 	naming *Naming
 }
 
-// Template fields the provider deliberately doesn't model, by connector id. Segment's auto-trigger cluster needs a nested list type
-// (autoTriggerGroups) whose shape lives only in the backend, not the template metadata, so the whole cluster is excluded.
+// Template fields the provider deliberately doesn't model, by connector id. Segment's and mParticle's auto-trigger clusters need a nested
+// list type (autoTriggerGroups) whose shape lives only in the backend, not the template metadata, so each cluster is excluded whole.
 var excludedFields = map[string][]string{
 	"mparticle": {
 		"autoTrigger",
+		"autoTriggerFlowScope",
 		"autoTriggerStepTypes",
 		"autoTriggerIncludeStepData",
 		"autoTriggerEventProperties",
@@ -44,6 +45,7 @@ var excludedFields = map[string][]string{
 	},
 	"segment": {
 		"autoTrigger",
+		"autoTriggerFlowScope",
 		"autoTriggerStepTypes",
 		"autoTriggerAnonymousId",
 		"autoTriggerIncludeStepData",
@@ -55,7 +57,7 @@ var excludedFields = map[string][]string{
 	},
 }
 
-var companyExcludedFields = []string{"auditFilters", "troubleshootLogEnabled", "companyAuditsDisabled"}
+var companyExcludedFields = []string{"auditFilters", "troubleshootLogEnabled", "companyAuditsDisabled", "autoTrigger", "autoTriggerFlowScope", "autoTriggerStepTypes"}
 
 // The backend treats a missing auditEnabled as true, and a company connector exists only to stream audits.
 const companyAuditEnabledField = "auditEnabled"
@@ -71,6 +73,7 @@ var supportedFieldTypes = []string{
 	FieldTypeSecretObjectSecrets,
 	FieldTypeObject,
 	FieldTypeAuditFilters,
+	FieldTypeMultiSelect,
 }
 
 func (c *Connector) IsExperimental() bool {
@@ -178,7 +181,7 @@ func (c *Connector) HasField(typ string) bool {
 
 func (c *Connector) HasEnumFields() bool {
 	for _, f := range c.Fields {
-		if f.Type == FieldTypeString && len(f.Options) > 0 {
+		if (f.Type == FieldTypeString || f.Type == FieldTypeMultiSelect) && len(f.Options) > 0 {
 			return true
 		}
 	}
@@ -187,7 +190,7 @@ func (c *Connector) HasEnumFields() bool {
 
 func (c *Connector) HasValuesDependency() bool {
 	for _, f := range c.Fields {
-		if f.Dependency != nil && f.Dependency.Field.Type == FieldTypeString && len(f.Dependency.Values) > 0 {
+		if f.HasDependencyChecks() && f.Dependency.Field.Type == FieldTypeString && len(f.Dependency.Values) > 0 {
 			return true
 		}
 	}
@@ -343,6 +346,10 @@ func (c *Connector) Prepare() {
 			case FieldTypeBool:
 				if f.Required && f.Initial != nil && f.Initial != false {
 					log.Fatalf("Field %s of type %s has a non-zero initial value which is not supported", f.Name, f.Type)
+				}
+			case FieldTypeMultiSelect:
+				if f.Required {
+					log.Fatalf("Field %s of type %s is required and has a dependency which is not supported", f.Name, f.Type)
 				}
 			case FieldTypeAuditFilters:
 				if f.Required && f.Initial != nil {

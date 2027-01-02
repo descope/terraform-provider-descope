@@ -1,0 +1,68 @@
+---
+page_title: "{{ .Name }} {{ .Type }} - descope"
+subcategory: ""
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{ .Name }} ({{ .Type }})
+
+{{ .Description | trimspace }}
+
+## Example Usage
+
+This example reads the configuration file of a gateway after its routes are created, and outputs it so you can use it
+in your deployment. The gateway must have at least one route, otherwise reading the file fails.
+
+```hcl
+data "descope_gateway_config" "agents" {
+  project_id = descope_project.example.id
+  gateway_id = descope_gateway.agents.id
+
+  # Wait for the routes, so they are included in the file
+  depends_on = [
+    descope_gateway_route.tools,
+    descope_gateway_route.github,
+  ]
+}
+
+output "gateway_config" {
+  value = data.descope_gateway_config.agents.yaml
+}
+```
+
+### Deploying the file automatically
+
+If a pipeline deploys the file whenever it changes, we recommend creating the routes with `for_each`, as in the example
+below. When you remove one of the routes, the file is updated in the same `terraform apply`.
+
+With a separate resource for each route, removing a route also means removing it from `depends_on`. Terraform then reads
+the file before it deletes the route, so the route stays in the file until the next time you run `terraform apply`.
+
+```hcl
+variable "custom_routes" {
+  type = map(object({
+    name       = string
+    server_url = string
+  }))
+}
+
+resource "descope_gateway_route" "custom" {
+  for_each = var.custom_routes
+
+  project_id = descope_project.example.id
+  gateway_id = descope_gateway.agents.id
+  name       = each.value.name
+  type       = "custom"
+  slug       = each.key
+  server_url = each.value.server_url
+}
+
+data "descope_gateway_config" "custom" {
+  project_id = descope_project.example.id
+  gateway_id = descope_gateway.agents.id
+  depends_on = [descope_gateway_route.custom]
+}
+```
+
+{{ .SchemaMarkdown }}

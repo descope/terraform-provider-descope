@@ -169,3 +169,13 @@ inactivity_time
 - Type: `duration`
 
 How long a session can be inactive before it's closed, when `enable_inactivity` is set.
+
+
+
+restore_last_tenant
+-------------------
+
+- Type: `bool`
+
+Remember the tenant each user last selected in each application, and select it again at the user's
+next sign-in to that application when no tenant is specified.

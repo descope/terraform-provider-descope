@@ -24,17 +24,55 @@ func Snapshot(ctx context.Context, client *infra.Client, projectID string) (map[
 	return files, nil
 }
 
-func InboundApps(ctx context.Context, client *infra.Client, projectID string) ([]Instance, error) {
+func InboundApps(ctx context.Context, client *infra.Client, projectID string, gatewayClientIDs []string) ([]Instance, error) {
 	data, err := client.Get(ctx, projectID, "/v1/mgmt/thirdparty/apps/load", nil)
 	if err != nil {
 		return nil, err
 	}
+	return inboundAppInstances(anyObjectList(data["apps"]), gatewayClientIDs), nil
+}
+
+func inboundAppInstances(apps []map[string]any, gatewayClientIDs []string) []Instance {
 	var instances []Instance
-	for _, app := range anyObjectList(data["apps"]) {
+	for _, app := range apps {
 		id, _ := app["id"].(string)
 		name, _ := app["name"].(string)
-		if id != "" {
+		clientID, _ := app["clientId"].(string)
+		if id != "" && !slices.Contains(gatewayClientIDs, clientID) {
 			instances = append(instances, Instance{Resource: "descope_inbound_app", ID: id, Name: name})
+		}
+	}
+	return instances
+}
+
+func Gateways(ctx context.Context, client *infra.Client, projectID string) (instances []Instance, clientIDs []string, err error) {
+	data, err := client.Get(ctx, projectID, "/v1/mgmt/gateway/all", nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, gateway := range anyObjectList(data["gateways"]) {
+		id, _ := gateway["id"].(string)
+		name, _ := gateway["name"].(string)
+		clientID, _ := gateway["clientId"].(string)
+		if id != "" {
+			instances = append(instances, Instance{Resource: "descope_gateway", ID: id, Name: name})
+			clientIDs = append(clientIDs, clientID)
+		}
+	}
+	return instances, clientIDs, nil
+}
+
+func GatewayRoutes(ctx context.Context, client *infra.Client, projectID, gatewayID string) ([]Instance, error) {
+	data, err := client.Get(ctx, projectID, "/v1/mgmt/gateway/route/all", map[string]string{"gatewayId": gatewayID})
+	if err != nil {
+		return nil, err
+	}
+	var instances []Instance
+	for _, route := range anyObjectList(data["routes"]) {
+		id, _ := route["id"].(string)
+		name, _ := route["name"].(string)
+		if id != "" {
+			instances = append(instances, Instance{Resource: "descope_gateway_route", ID: id, Name: name})
 		}
 	}
 	return instances, nil
@@ -54,6 +92,52 @@ func AuthAccessRules(ctx context.Context, client *infra.Client, projectID string
 		}
 	}
 	return instances, nil
+}
+
+func Resources(ctx context.Context, client *infra.Client, projectID string) ([]Instance, []warn.Warning, error) {
+	data, err := client.Get(ctx, projectID, "/v1/mgmt/resources/load", nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	instances, warnings := resourceInstances(anyObjectList(data["resources"]))
+	return instances, warnings, nil
+}
+
+func resourceInstances(entities []map[string]any) (instances []Instance, warnings []warn.Warning) {
+	kinds := map[any]string{"api": "descope_api_resource", "mcp": "descope_mcp_resource"}
+	for _, entity := range entities {
+		id, _ := entity["id"].(string)
+		name, _ := entity["name"].(string)
+		resource := kinds[entity["type"]]
+		if id == "" || resource == "" || isGatewayResource(entity) {
+			continue
+		}
+		if subject, access := restrictedResourceAccess(entity); subject != "" {
+			warnings = append(warnings, warn.Lost("Skipped %s %s %q: its %s access is %q, and only resources that allow all users and clients are supported", resource, id, name, subject, access))
+			continue
+		}
+		if settings, _ := entity["dynamicRegistrationSettings"].(map[string]any); entity["type"] == "api" && settings != nil {
+			warnings = append(warnings, warn.Lost("Skipped %s %s %q: it has mcp server settings, which only mcp resources support", resource, id, name))
+			continue
+		}
+		instances = append(instances, Instance{Resource: resource, ID: id, Name: name})
+	}
+	return instances, warnings
+}
+
+func restrictedResourceAccess(entity map[string]any) (subject, access string) {
+	for _, field := range []struct{ key, subject string }{{"userAccess", "user"}, {"clientAccess", "client"}} {
+		if value, _ := entity[field.key].(string); value != "" && value != "allow" {
+			return field.subject, value
+		}
+	}
+	return "", ""
+}
+
+func isGatewayResource(entity map[string]any) bool {
+	settings, _ := entity["dynamicRegistrationSettings"].(map[string]any)
+	tags, _ := settings["tags"].([]any)
+	return slices.Contains(tags, any("gateway"))
 }
 
 func ResolveAuthorizationIDs(ctx context.Context, client *infra.Client, projectID string, instances []Instance) (resolved []Instance, warnings []warn.Warning) {

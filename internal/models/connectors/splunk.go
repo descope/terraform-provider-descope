@@ -6,7 +6,9 @@ import (
 	"github.com/descope/terraform-provider-descope/internal/attrs/boolattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/listattr"
 	"github.com/descope/terraform-provider-descope/internal/attrs/stringattr"
+	"github.com/descope/terraform-provider-descope/internal/attrs/strsetattr"
 	"github.com/descope/terraform-provider-descope/internal/helpers"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 )
@@ -32,6 +34,9 @@ var SplunkConnectorAttributes = map[string]schema.Attribute{
 	"audit_filters":            listattr.Default[AuditFilterFieldModel](AuditFilterFieldAttributes),
 	"company_audits_disabled":  boolattr.Default(false),
 	"troubleshoot_log_enabled": boolattr.Default(false),
+	"auto_trigger":             boolattr.Default(false),
+	"auto_trigger_flow_scope":  stringattr.Default("all", stringvalidator.OneOf("", "all", "optedIn")),
+	"auto_trigger_step_types":  strsetattr.Default([]string{"screens", "actions", "conditions", "connectors", "errors"}, stringvalidator.OneOf("screens", "actions", "conditions", "connectors", "errors", "clientValidation")),
 }
 
 // Model
@@ -50,6 +55,9 @@ type SplunkConnectorModel struct {
 	AuditFilters           listattr.Type[AuditFilterFieldModel] `tfsdk:"audit_filters"`
 	CompanyAuditsDisabled  boolattr.Type                        `tfsdk:"company_audits_disabled"`
 	TroubleshootLogEnabled boolattr.Type                        `tfsdk:"troubleshoot_log_enabled"`
+	AutoTrigger            boolattr.Type                        `tfsdk:"auto_trigger"`
+	AutoTriggerFlowScope   stringattr.Type                      `tfsdk:"auto_trigger_flow_scope"`
+	AutoTriggerStepTypes   strsetattr.Type                      `tfsdk:"auto_trigger_step_types"`
 }
 
 func (m *SplunkConnectorModel) Values(h *helpers.Handler) map[string]any {
@@ -100,6 +108,9 @@ func (m *SplunkConnectorModel) ConfigurationValues(h *helpers.Handler) map[strin
 	listattr.Get(m.AuditFilters, c, "auditFilters", h)
 	boolattr.Get(m.CompanyAuditsDisabled, c, "companyAuditsDisabled")
 	boolattr.Get(m.TroubleshootLogEnabled, c, "troubleshootLogEnabled")
+	boolattr.Get(m.AutoTrigger, c, "autoTrigger")
+	stringattr.Get(m.AutoTriggerFlowScope, c, "autoTriggerFlowScope")
+	strsetattr.Get(m.AutoTriggerStepTypes, c, "autoTriggerStepTypes", h)
 	return c
 }
 
@@ -111,6 +122,9 @@ func (m *SplunkConnectorModel) SetConfigurationValues(c map[string]any, h *helpe
 	listattr.Set(&m.AuditFilters, c, "auditFilters", h)
 	boolattr.Set(&m.CompanyAuditsDisabled, c, "companyAuditsDisabled")
 	boolattr.Set(&m.TroubleshootLogEnabled, c, "troubleshootLogEnabled")
+	boolattr.Set(&m.AutoTrigger, c, "autoTrigger")
+	stringattr.Set(&m.AutoTriggerFlowScope, c, "autoTriggerFlowScope")
+	strsetattr.Set(&m.AutoTriggerStepTypes, c, "autoTriggerStepTypes", h)
 }
 
 func (m *SplunkConnectorModel) GetID() stringattr.Type        { return m.ID }
